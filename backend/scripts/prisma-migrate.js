@@ -2,21 +2,34 @@
 'use strict';
 
 /**
- * Applies Prisma migrations during deploy.
+ * Applies Prisma migrations during deploy, recovering from the one-time states
+ * this project can hit on a freshly created production database.
  *
- * Background: an earlier runtime bootstrap (ensureGallerySchema) created the
- * `gallery_venues` table directly via raw SQL, so a database could be
- * non-empty while having no migration history. Prisma then refuses to run
- * `migrate deploy` with error P3005 ("The database schema is not empty").
+ * Background:
+ *  - An earlier runtime bootstrap (ensureGallerySchema) created the
+ *    `gallery_venues` table via raw SQL, so the database could be non-empty
+ *    while having no migration history. Prisma then refuses to run
+ *    `migrate deploy` with P3005 ("The database schema is not empty").
+ *  - A bootstrap (_init) migration can also fail part-way (P3018). MySQL DDL
+ *    auto-commits, so the database is left with a partial schema; the next
+ *    deploy then reports P3009 ("found failed migrations").
  *
- * This wrapper handles that one-time condition by baselining the existing
- * table as the migration that owns it, then re-running the deploy. On a
- * normal database it is a transparent passthrough to `prisma migrate deploy`.
+ * Recovery:
+ *  - P3005 → baseline the out-of-band table as the migration that owns it,
+ *    then retry.
+ *  - P3018/P3009 on a bootstrap (_init) migration → the schema is necessarily
+ *    incomplete (init migrations only ever run against a fresh database), so
+ *    the database is wiped and rebuilt from migrations. Any other failure is
+ *    reported and the deploy is aborted, which also guards against resetting a
+ *    database that holds real data.
+ *
+ * On a healthy database this is a transparent passthrough to `migrate deploy`.
  */
 
 const { spawnSync } = require('node:child_process');
 
 const BASELINE_MIGRATION = '20260613120000_add_gallery_venues';
+const BOOTSTRAP_MIGRATIONS = ['20260318021916_init', '20260322035556_init'];
 
 function prisma(args, { capture = false } = {}) {
   return spawnSync('npx', ['prisma', ...args], {
@@ -29,35 +42,92 @@ function deploy({ capture = false } = {}) {
   return prisma(['migrate', 'deploy'], { capture });
 }
 
-function main() {
+function outputOf(result) {
+  return `${result.stdout || ''}${result.stderr || ''}`;
+}
+
+/**
+ * Drops every table in the current schema so the migrations can be replayed.
+ * Uses `DROP TABLE` rather than `DROP DATABASE` because managed MySQL
+ * providers (e.g. Aiven) commonly grant table privileges but not database
+ * create/drop privileges.
+ */
+async function wipeSchema() {
+  const { PrismaClient } = require('@prisma/client');
+  const client = new PrismaClient();
+
+  try {
+    await client.$executeRawUnsafe('SET FOREIGN_KEY_CHECKS = 0');
+
+    const tables = await client.$queryRawUnsafe(
+      'SELECT table_name AS name FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = \'BASE TABLE\''
+    );
+
+    for (const { name } of tables) {
+      await client.$executeRawUnsafe(`DROP TABLE IF EXISTS \`${name}\``);
+    }
+
+    await client.$executeRawUnsafe('SET FOREIGN_KEY_CHECKS = 1');
+    console.log(`   dropped ${tables.length} table(s)`);
+  } finally {
+    await client.$disconnect();
+  }
+}
+
+async function main() {
   let result = deploy({ capture: true });
-  const output = `${result.stdout || ''}${result.stderr || ''}`;
 
   if (result.status === 0) {
-    process.stdout.write(output);
+    process.stdout.write(outputOf(result));
     console.log('✅ Database migrations applied');
     return;
   }
 
-  if (!output.includes('P3005')) {
+  let output = outputOf(result);
+
+  if (output.includes('P3005')) {
     process.stdout.write(output);
-    process.exit(result.status || 1);
+    console.log('⚠️  P3005: database schema is not empty but has no migration history.');
+    console.log(`▶ Baselining existing tables as "${BASELINE_MIGRATION}" and retrying…`);
+
+    const resolve = prisma(['migrate', 'resolve', '--applied', BASELINE_MIGRATION]);
+    if (resolve.status !== 0) {
+      process.exit(resolve.status || 1);
+    }
+
+    result = deploy({ capture: true });
+    if (result.status === 0) {
+      process.stdout.write(outputOf(result));
+      console.log('✅ Database migrations applied after baseline');
+      return;
+    }
+    output = outputOf(result);
   }
 
-  console.log('⚠️  P3005: database schema is not empty but has no migration history.');
-  console.log(`▶ Baselining existing tables as "${BASELINE_MIGRATION}" and retrying…`);
+  const failedMigration = output.includes('P3018') || output.includes('P3009');
+  const failedBootstrap = BOOTSTRAP_MIGRATIONS.find((name) => output.includes(name));
 
-  const resolve = prisma(['migrate', 'resolve', '--applied', BASELINE_MIGRATION]);
-  if (resolve.status !== 0) {
-    process.exit(resolve.status || 1);
+  if (failedMigration && failedBootstrap) {
+    process.stdout.write(output);
+    console.log(`⚠️  Bootstrap migration "${failedBootstrap}" did not apply cleanly.`);
+    console.log('▶ Wiping the partial schema and replaying all migrations…');
+
+    await wipeSchema();
+
+    result = deploy({ capture: true });
+    process.stdout.write(outputOf(result));
+    if (result.status !== 0) {
+      process.exit(result.status || 1);
+    }
+    console.log('✅ Database rebuilt and migrations applied');
+    return;
   }
 
-  result = deploy();
-  if (result.status !== 0) {
-    process.exit(result.status || 1);
-  }
-
-  console.log('✅ Database migrations applied after baseline');
+  process.stdout.write(output);
+  process.exit(result.status || 1);
 }
 
-main();
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

@@ -221,8 +221,8 @@ CREATE TABLE `_RoomTypeAmenities` (
     `A` INTEGER NOT NULL,
     `B` INTEGER NOT NULL,
 
-    UNIQUE INDEX `_RoomTypeAmenities_AB_unique`(`A`, `B`),
-    INDEX `_RoomTypeAmenities_B_index`(`B`)
+    INDEX `_RoomTypeAmenities_B_index`(`B`),
+    PRIMARY KEY (`A`, `B`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
@@ -230,8 +230,8 @@ CREATE TABLE `_RoomAmenities` (
     `A` INTEGER NOT NULL,
     `B` INTEGER NOT NULL,
 
-    UNIQUE INDEX `_RoomAmenities_AB_unique`(`A`, `B`),
-    INDEX `_RoomAmenities_B_index`(`B`)
+    INDEX `_RoomAmenities_B_index`(`B`),
+    PRIMARY KEY (`A`, `B`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateIndex

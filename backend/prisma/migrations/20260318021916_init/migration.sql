@@ -154,8 +154,8 @@ CREATE TABLE `_AmenityToRoomType` (
     `A` INTEGER NOT NULL,
     `B` INTEGER NOT NULL,
 
-    UNIQUE INDEX `_AmenityToRoomType_AB_unique`(`A`, `B`),
-    INDEX `_AmenityToRoomType_B_index`(`B`)
+    INDEX `_AmenityToRoomType_B_index`(`B`),
+    PRIMARY KEY (`A`, `B`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- AddForeignKey

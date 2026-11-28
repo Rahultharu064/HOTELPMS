@@ -24,6 +24,11 @@
  *    database that holds real data.
  *
  * On a healthy database this is a transparent passthrough to `migrate deploy`.
+ *
+ * After migrations succeed, the script also makes sure the database has starter
+ * content: when the database is empty (or FORCE_SEED=true) it runs the Prisma
+ * seed. This is best-effort and never fails the deploy, so a database that has
+ * already been seeded - or edited later in the admin panel - is left untouched.
  */
 
 const { spawnSync } = require('node:child_process');
@@ -74,7 +79,7 @@ async function wipeSchema() {
   }
 }
 
-async function main() {
+async function applyMigrations() {
   let result = deploy({ capture: true });
 
   if (result.status === 0) {
@@ -125,6 +130,47 @@ async function main() {
 
   process.stdout.write(output);
   process.exit(result.status || 1);
+}
+
+/**
+ * Seeds starter content when the database is empty (or FORCE_SEED=true).
+ * Best-effort: any failure is logged and the deploy is allowed to continue.
+ */
+async function seedIfNeeded() {
+  const force = process.env.FORCE_SEED === 'true';
+  let empty;
+
+  try {
+    const { PrismaClient } = require('@prisma/client');
+    const client = new PrismaClient();
+    try {
+      // `room` is a core content table; rows present means the DB is seeded.
+      empty = (await client.room.count()) === 0;
+    } finally {
+      await client.$disconnect();
+    }
+  } catch (error) {
+    console.log(`ℹ️  Skipping seed check (${error.message}).`);
+    return;
+  }
+
+  if (!force && !empty) {
+    console.log('ℹ️  Database already has content — skipping seed.');
+    return;
+  }
+
+  console.log('▶ Seeding initial content…');
+  const result = spawnSync('npx', ['tsx', 'prisma/seed.ts'], { stdio: 'inherit' });
+  if (result.status === 0) {
+    console.log('✅ Seed complete');
+  } else {
+    console.log('⚠️  Seed step failed; continuing so the deploy is not blocked.');
+  }
+}
+
+async function main() {
+  await applyMigrations();
+  await seedIfNeeded();
 }
 
 main().catch((error) => {

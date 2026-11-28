@@ -10,7 +10,6 @@ import http from 'http';
 import { Server } from 'socket.io';
 import { config } from './config';
 import { prisma } from './config/database';
-import { ensureGallerySchema } from './utils/ensureGallerySchema';
 import { verifyEmailConfig } from './utils/mail';
 import { ensureDevAccounts } from './utils/ensureDevAccounts';
 import { validateEnvironment } from './utils/validateEnv';
@@ -304,7 +303,6 @@ process.on('unhandledRejection', (reason: any, promise: Promise<any>) => {
 const startServer = async (): Promise<void> => {
   try {
     validateEnvironment();
-    await ensureGallerySchema();
     await ensureDevAccounts();
     const emailReady = await verifyEmailConfig();
     if (config.isProduction && !emailReady) {

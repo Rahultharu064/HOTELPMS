@@ -4,7 +4,7 @@
   "description": "Hotel Property Management System Backend",
   "main": "dist/server.js",
   "scripts": {
-    "build": "prisma generate && prisma migrate deploy && tsc",
+    "build": "prisma generate && node scripts/prisma-migrate.js && tsc",
     "start": "node dist/server.js",
     "dev": "tsx watch src/server.ts",
     "prod": "NODE_ENV=production node dist/server.js",

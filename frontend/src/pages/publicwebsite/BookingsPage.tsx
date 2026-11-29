@@ -358,7 +358,7 @@ export const BookingsPage: React.FC = () => {
                        <div className="h-12 w-12 rounded-2xl bg-primary-green/10 flex items-center justify-center text-primary-green"><Users size={24} /></div>
                        <div>
                           <h2 className="text-xl font-semibold tracking-tight text-primary-dark sm:text-2xl">Guest information</h2>
-                          <p className="mt-1 text-xs font-medium text-neutral-text-secondary">Lead traveller details</p>
+                          <p className="mt-1 text-xs font-medium text-neutral-text-secondary">Lead guest details</p>
                        </div>
                     </div>
                     
@@ -421,8 +421,8 @@ export const BookingsPage: React.FC = () => {
                      <div className="flex items-center gap-4 mb-2">
                        <div className="h-12 w-12 rounded-2xl bg-primary-gold/10 flex items-center justify-center text-primary-gold"><Calendar size={24} /></div>
                        <div>
-                          <h2 className="text-3xl font-black text-primary-dark tracking-tight">Stay Logistics</h2>
-                          <p className="text-xs font-bold text-neutral-text-secondary uppercase tracking-widest mt-1">Timeline & Occupancy</p>
+                          <h2 className="text-3xl font-black text-primary-dark tracking-tight">Your Stay</h2>
+                          <p className="text-xs font-bold text-neutral-text-secondary uppercase tracking-widest mt-1">Dates and guests</p>
                        </div>
                     </div>
 
@@ -449,7 +449,7 @@ export const BookingsPage: React.FC = () => {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[11px] font-black text-neutral-text-secondary uppercase tracking-[0.2em] ml-1 flex items-center gap-2"><MessageSquare size={12} /> Special Proposals</label>
+                      <label className="text-[11px] font-black text-neutral-text-secondary uppercase tracking-[0.2em] ml-1 flex items-center gap-2"><MessageSquare size={12} /> Special Requests</label>
                       <textarea name="specialRequests" value={formData.specialRequests} onChange={handleInputChange} className="w-full h-32 px-6 py-4 rounded-2xl border-none text-sm font-medium bg-neutral-light focus:bg-white focus:ring-2 focus:ring-primary-green transition-all outline-none resize-none" placeholder="E.g. Anniversary setup, Late check-in, Airport pickup request..." title="Special Requests" />
                     </div>
                   </div>
@@ -460,8 +460,8 @@ export const BookingsPage: React.FC = () => {
                     <div className="flex items-center gap-4 mb-2">
                        <div className="h-12 w-12 rounded-2xl bg-primary-green/10 flex items-center justify-center text-primary-green"><CreditCard size={24} /></div>
                        <div>
-                          <h2 className="text-3xl font-black text-primary-dark tracking-tight">Financial Checkout</h2>
-                          <p className="text-xs font-bold text-neutral-text-secondary uppercase tracking-widest mt-1">Secure Payment Gateway</p>
+                          <h2 className="text-3xl font-black text-primary-dark tracking-tight">Payment</h2>
+                          <p className="text-xs font-bold text-neutral-text-secondary uppercase tracking-widest mt-1">Choose how you'll pay</p>
                        </div>
                     </div>
                     
@@ -539,8 +539,8 @@ export const BookingsPage: React.FC = () => {
                            <ShieldCheck />
                          </div>
                          <div>
-                            <p className="text-sm font-black text-primary-dark">Enterprise Grade Security</p>
-                            <p className="text-xs font-medium text-neutral-text-secondary">Your data is secured with AES-256 bit military-grade encryption during the entire transaction process.</p>
+                            <p className="text-sm font-black text-primary-dark">Secure Payment</p>
+                            <p className="text-xs font-medium text-neutral-text-secondary">Your payment and details are protected with bank-level encryption.</p>
                          </div>
                        </div>
                     </div>
@@ -560,11 +560,11 @@ export const BookingsPage: React.FC = () => {
                     
                     <div className="space-y-3">
                       <h2 className="text-4xl font-black text-primary-dark tracking-tighter">Stay Confirmed!</h2>
-                      <p className="text-neutral-text-secondary font-medium">Invitation has been dispatched to <span className="text-primary-green font-bold">{formData.email}</span></p>
+                      <p className="text-neutral-text-secondary font-medium">A confirmation has been sent to <span className="text-primary-green font-bold">{formData.email}</span></p>
                     </div>
 
                     <div className="bg-neutral-light/50 p-8 rounded-[40px] border border-neutral-border/50 max-w-sm mx-auto shadow-inner">
-                       <p className="text-[10px] font-black text-neutral-text-secondary uppercase tracking-[0.3em] mb-3">Reservation Identifier</p>
+                       <p className="text-[10px] font-black text-neutral-text-secondary uppercase tracking-[0.3em] mb-3">Booking Reference</p>
                        <p className="font-mono font-black text-3xl text-primary-dark tracking-widest">{bookingResult.bookingNumber}</p>
                     </div>
 
@@ -587,7 +587,7 @@ export const BookingsPage: React.FC = () => {
                       disabled={step === 0 || isSubmitting} 
                       className="px-10 h-14 rounded-2xl font-black text-xs uppercase tracking-widest text-neutral-text-secondary hover:bg-neutral-light transition-all"
                     >
-                      Retrieve
+                      Back
                     </Button>
                     
                     <Button 
@@ -602,7 +602,7 @@ export const BookingsPage: React.FC = () => {
                           <span>Finalizing...</span>
                         </div>
                       ) : (
-                        <span>{step === 2 ? "Finalize & Secure" : "Advance Process"}</span>
+                        <span>{step === 2 ? "Confirm & Pay" : "Continue"}</span>
                       )}
                     </Button>
                   </div>
@@ -620,7 +620,7 @@ export const BookingsPage: React.FC = () => {
                   
                   <h3 className="mb-5 flex items-center gap-3 text-lg font-semibold tracking-tight text-primary-dark sm:mb-8 sm:text-xl">
                     <div className="h-8 w-8 rounded-xl bg-primary-green text-white flex items-center justify-center"><Check size={16} strokeWidth={4} /></div>
-                    Concierge Summary
+                    Booking Summary
                   </h3>
                   
                   <div className="group relative mb-5 aspect-video overflow-hidden rounded-xl border border-neutral-border/50 shadow-soft sm:mb-8 sm:rounded-2xl">
@@ -637,19 +637,19 @@ export const BookingsPage: React.FC = () => {
 
                     <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end">
                        <span className="bg-white/95 backdrop-blur-md text-primary-dark text-[10px] font-black px-4 py-2 rounded-xl shadow-xl uppercase tracking-widest border border-white/20">
-                          {selectedRoom?.roomNumber ? `No. ${selectedRoom.roomNumber}` : 'Selected Sanctuary'}
+                          {selectedRoom?.roomNumber ? `No. ${selectedRoom.roomNumber}` : 'Selected Room'}
                        </span>
                     </div>
                   </div>
                   
                   <div className="mb-8 pb-8 border-b border-neutral-border/50">
-                     <span className="text-[10px] font-black text-primary-gold uppercase tracking-[0.2em] mb-2 block">{selectedRoom?.roomType?.name || 'Luxury Category'}</span>
-                     <h4 className="font-black text-2xl text-primary-dark leading-tight tracking-tight">{selectedRoom?.name || 'Your Luxury Room'}</h4>
+                     <span className="text-[10px] font-black text-primary-gold uppercase tracking-[0.2em] mb-2 block">{selectedRoom?.roomType?.name || 'Room Type'}</span>
+                     <h4 className="font-black text-2xl text-primary-dark leading-tight tracking-tight">{selectedRoom?.name || 'Your Room'}</h4>
                   </div>
 
                   <div className="space-y-5">
                     <div className="flex justify-between items-center text-sm">
-                       <span className="text-neutral-text-secondary font-bold">Standard Nightly Rate</span>
+                       <span className="text-neutral-text-secondary font-bold">Price per Night</span>
                        <span className="font-black text-primary-dark">Rs. {Number(selectedRoom?.basePrice || 0).toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between items-center text-sm">
@@ -659,21 +659,21 @@ export const BookingsPage: React.FC = () => {
                     
                     <div className="pt-5 mt-2 space-y-4 border-t border-neutral-border border-dashed">
                       <div className="flex justify-between items-center text-[13px]">
-                         <span className="text-neutral-text-secondary font-bold italic">Boutique Service Fee</span>
+                         <span className="text-neutral-text-secondary font-bold italic">Service Fee</span>
                          <span className="font-bold text-primary-dark">Rs. {calculation.serviceFee.toLocaleString()}</span>
                       </div>
                       <div className="flex justify-between items-center text-[13px]">
-                         <span className="text-neutral-text-secondary font-bold italic">Government Levy (13%)</span>
+                         <span className="text-neutral-text-secondary font-bold italic">Tax (13%)</span>
                          <span className="font-bold text-primary-dark">Rs. {calculation.tax.toLocaleString()}</span>
                       </div>
                     </div>
 
                     <div className="-mx-5 mt-5 border-t border-neutral-border bg-neutral-light/50 px-5 pb-2 pt-5 sm:-mx-7 sm:mt-6 sm:px-7">
                        <div className="flex justify-between items-center mb-1">
-                          <span className="text-xs font-black text-neutral-text-secondary uppercase tracking-[0.2em]">Grand Investment</span>
+                          <span className="text-xs font-black text-neutral-text-secondary uppercase tracking-[0.2em]">Total</span>
                           <span className="text-2xl font-black text-primary-green tracking-tight">Rs. {calculation.grandTotal.toLocaleString()}</span>
                        </div>
-                       <p className="text-[9px] font-bold text-neutral-text-secondary/60 uppercase tracking-widest">Inclusive of all environmental and heritage charges</p>
+                       <p className="text-[9px] font-bold text-neutral-text-secondary/60 uppercase tracking-widest">Includes all fees and taxes</p>
                     </div>
                   </div>
                 </div>
@@ -693,7 +693,7 @@ export const BookingsPage: React.FC = () => {
               </div>
               <div className="text-right">
                  <p className="text-[10px] font-black text-neutral-text-secondary uppercase tracking-widest">Step</p>
-                 <p className="text-sm font-black text-primary-dark">{step + 1} of 3</p>
+                 <p className="text-sm font-black text-primary-dark">{step + 1} of 4</p>
               </div>
            </div>
            <div className="flex gap-3">

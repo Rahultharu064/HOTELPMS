@@ -12,7 +12,7 @@ export const BillBreakdown: React.FC<BillBreakdownProps> = ({ folio }) => {
       <div className="space-y-6">
         <div className="flex items-center gap-3 px-2">
             <div className="w-1.5 h-6 bg-[#111827] rounded-full" />
-            <h4 className="text-[12px] font-black uppercase tracking-[0.3em] text-gray-400">Primary Accommodation</h4>
+            <h4 className="text-[12px] font-black uppercase tracking-[0.3em] text-gray-400">Room Charges</h4>
         </div>
         <div className="bg-white p-10 rounded-[40px] border border-gray-100 shadow-xl shadow-gray-200/10 flex justify-between items-center group hover:shadow-2xl hover:border-[#111827]/5 transition-all duration-700 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50/50 rounded-bl-[60px] pointer-events-none group-hover:bg-[#111827]/5 transition-colors duration-700" />
@@ -24,7 +24,7 @@ export const BillBreakdown: React.FC<BillBreakdownProps> = ({ folio }) => {
               <div>
                   <p className="text-xl font-black text-[#111827] tracking-tight">{folio.roomType}</p>
                   <p className="text-[10px] font-bold text-gray-400 mt-1.5 uppercase tracking-widest flex items-center gap-2">
-                    <Info size={12} className="text-[#111827]" /> Core Stay Component
+                    <Info size={12} className="text-[#111827]" /> Room Charge
                   </p>
               </div>
           </div>
@@ -51,7 +51,7 @@ export const BillBreakdown: React.FC<BillBreakdownProps> = ({ folio }) => {
                   </div>
                   <div>
                     <p className="text-[16px] font-black text-[#111827] tracking-tight">{item.extraService.name}</p>
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1.5">{item.quantity} Unit(s) • Provisioned</p>
+                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1.5">{item.quantity} added</p>
                   </div>
                 </div>
                 <div className="text-right">
@@ -100,7 +100,7 @@ export const BillBreakdown: React.FC<BillBreakdownProps> = ({ folio }) => {
           
           <div className="grid grid-cols-2 gap-12 relative z-10 mb-12 border-b border-white/10 pb-12">
               <div className="space-y-3">
-                  <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/30 block">Gross Consumption</span>
+                  <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/30 block">Total Charges</span>
                   <span className="text-3xl font-black tracking-tighter">Rs. {Number(folio.totalCharges).toFixed(2)}</span>
               </div>
               <div className="text-right space-y-3">
@@ -112,7 +112,7 @@ export const BillBreakdown: React.FC<BillBreakdownProps> = ({ folio }) => {
           <div className="flex justify-between items-end relative z-10">
               <div className="space-y-1">
                 <span className="text-[12px] font-black uppercase tracking-[0.4em] text-[#F59E0B]">Total Net Balance</span>
-                <p className="text-[9px] font-bold text-white/20 uppercase tracking-[0.2em]">Final settlement required for release</p>
+                <p className="text-[9px] font-bold text-white/20 uppercase tracking-[0.2em]">Payment required before checkout</p>
               </div>
               <div className="flex items-baseline gap-3">
                 <span className="text-[14px] font-black text-[#F59E0B]/50 uppercase">Rs.</span>

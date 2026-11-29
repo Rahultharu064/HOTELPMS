@@ -18,19 +18,19 @@ export const SettlementTerminal: React.FC<SettlementTerminalProps> = ({
   isSettling,
 }) => {
   const methods = [
-    { id: 'cash', label: 'Cash Payment', icon: Wallet, desc: 'Direct physical settlement' },
-    { id: 'esewa', label: 'eSewa Digital', icon: Zap, desc: 'Secure online gateway' },
-    { id: 'khalti', label: 'Khalti Wallet', icon: CreditCard, desc: 'Digital wallet transfer' },
+    { id: 'cash', label: 'Cash Payment', icon: Wallet, desc: 'Pay with cash' },
+    { id: 'esewa', label: 'eSewa Digital', icon: Zap, desc: 'Pay via eSewa' },
+    { id: 'khalti', label: 'Khalti Wallet', icon: CreditCard, desc: 'Pay via Khalti' },
   ];
 
   return (
     <div className="flex flex-col h-full space-y-12 animate-fade-in">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-black text-[#111827] tracking-tight uppercase leading-none">Settlement</h2>
+          <h2 className="text-2xl font-black text-[#111827] tracking-tight uppercase leading-none">Payment</h2>
           <div className="flex items-center gap-2 px-3 py-1 bg-gray-50 border border-gray-100 rounded-full">
             <ShieldCheck size={12} className="text-emerald-500" />
-            <span className="text-[8px] font-black uppercase tracking-widest text-gray-400">Secure Node</span>
+            <span className="text-[8px] font-black uppercase tracking-widest text-gray-400">Secure</span>
           </div>
         </div>
         
@@ -39,7 +39,7 @@ export const SettlementTerminal: React.FC<SettlementTerminalProps> = ({
           
           <div className="relative z-10 space-y-6">
             <div className="flex justify-between items-start">
-              <span className="text-[10px] font-black text-white/30 uppercase tracking-[0.4em] block">Net Collectible</span>
+              <span className="text-[10px] font-black text-white/30 uppercase tracking-[0.4em] block">Amount Due</span>
               <div className="w-8 h-5 bg-white/10 rounded flex items-center justify-center">
                 <div className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse" />
               </div>
@@ -53,11 +53,11 @@ export const SettlementTerminal: React.FC<SettlementTerminalProps> = ({
             <div className="flex items-center gap-3">
                 {folio.isSettled ? (
                     <div className="px-4 py-2 bg-emerald-500/20 text-emerald-400 rounded-2xl text-[10px] font-black uppercase tracking-widest border border-emerald-500/30 inline-flex items-center gap-2 shadow-lg shadow-emerald-500/10">
-                        <CheckCircle2 size={14} strokeWidth={3} /> Account Reconciled
+                        <CheckCircle2 size={14} strokeWidth={3} /> Bill Paid
                     </div>
                 ) : (
                     <div className="px-4 py-2 bg-[#F59E0B]/20 text-[#F59E0B] rounded-2xl text-[10px] font-black uppercase tracking-widest border border-[#F59E0B]/30 inline-flex items-center gap-2">
-                        <div className="w-2 h-2 rounded-full bg-[#F59E0B] animate-pulse" /> Awaiting Payment
+                        <div className="w-2 h-2 rounded-full bg-[#F59E0B] animate-pulse" /> Payment Due
                     </div>
                 )}
             </div>
@@ -68,7 +68,7 @@ export const SettlementTerminal: React.FC<SettlementTerminalProps> = ({
       {!folio.isSettled ? (
         <div className="flex-1 space-y-8">
           <div className="space-y-5">
-            <label className="text-[11px] font-black uppercase tracking-[0.4em] text-gray-400 px-2 block">Choose Settlement Channel</label>
+            <label className="text-[11px] font-black uppercase tracking-[0.4em] text-gray-400 px-2 block">Choose Payment Method</label>
             <div className="space-y-4">
               {methods.map((method) => (
                 <button
@@ -118,9 +118,9 @@ export const SettlementTerminal: React.FC<SettlementTerminalProps> = ({
           <div className="w-24 h-24 rounded-[36px] bg-emerald-500 text-white flex items-center justify-center mb-8 shadow-2xl transform transition-all duration-1000 group-hover:scale-110 group-hover:rotate-12 relative z-10">
             <CheckCircle2 size={44} strokeWidth={3} />
           </div>
-          <h5 className="text-xl font-black text-emerald-900 uppercase tracking-[0.2em] mb-3 relative z-10">Account Reconciled</h5>
+          <h5 className="text-xl font-black text-emerald-900 uppercase tracking-[0.2em] mb-3 relative z-10">Bill Paid</h5>
           <p className="text-[11px] font-bold text-emerald-700/60 uppercase tracking-[0.2em] max-w-[240px] leading-relaxed relative z-10">
-            The financial core has successfully verified all applied payments and credits.
+            Payment received. This stay is fully settled.
           </p>
         </div>
       )}
@@ -142,19 +142,19 @@ export const SettlementTerminal: React.FC<SettlementTerminalProps> = ({
           ) : folio.isSettled ? (
             <>
               <LogOut size={26} strokeWidth={3} className="relative z-10" />
-              <span className="relative z-10">Authorize Release</span>
+              <span className="relative z-10">Complete Payment</span>
             </>
           ) : (
             <>
               <CreditCard size={26} strokeWidth={3} className="relative z-10" />
-              <span className="relative z-10">Process Settlement</span>
+              <span className="relative z-10">Complete Payment</span>
             </>
           )}
         </Button>
         <div className="flex items-center justify-center gap-3 mt-8">
           <div className="w-8 h-[1px] bg-gray-100" />
           <p className="text-[9px] font-black text-gray-300 uppercase tracking-[0.4em]">
-            Protocol L3 Authentication Active
+            Secure Payment
           </p>
           <div className="w-8 h-[1px] bg-gray-100" />
         </div>

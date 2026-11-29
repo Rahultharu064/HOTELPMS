@@ -104,7 +104,7 @@ export const ThermalReceipt: React.FC<Props> = ({
                 <span className="text-[8px] text-gray-400">QR CODE</span>
             </div>
         </div>
-        <p className="text-[8px] mt-2 text-gray-400">Software by Antigravity PMS</p>
+        <p className="text-[8px] mt-2 text-gray-400">Powered by Hotel PMS</p>
       </div>
 
       {/* Print Specific CSS */}

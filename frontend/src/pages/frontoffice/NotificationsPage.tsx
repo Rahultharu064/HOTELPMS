@@ -43,19 +43,19 @@ const NotificationsPage: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <h1 className="text-3xl font-black text-[#111827] tracking-tight text-center sm:text-left">Communication Hub</h1>
+            <h1 className="text-3xl font-black text-[#111827] tracking-tight text-center sm:text-left">Notifications</h1>
             <span className="px-2.5 py-1 rounded-full bg-[#14532D] text-white text-[10px] font-black uppercase tracking-widest hidden sm:inline-block">
               {allNotifications.filter(n => n.unread).length} New
             </span>
           </div>
-          <p className="text-gray-400 text-sm font-bold uppercase tracking-widest text-center sm:text-left">Live system updates and message logs</p>
+          <p className="text-gray-400 text-sm font-bold uppercase tracking-widest text-center sm:text-left">Your latest updates and messages</p>
         </div>
         <div className="flex items-center justify-center sm:justify-end gap-3">
           <button className="hidden sm:flex px-5 py-3 bg-white border border-gray-100 rounded-2xl text-[11px] font-black uppercase tracking-widest text-gray-500 hover:text-[#111827] hover:bg-gray-50 transition-all shadow-sm">
             Mark all read
           </button>
           <button className="px-6 py-4 bg-[#14532D] text-white rounded-2xl text-[11px] font-black uppercase tracking-widest hover:bg-[#1F7A3A] transition-all shadow-xl shadow-[#1F7A3A]/20 flex items-center gap-2">
-            <CheckCircle2 size={16} strokeWidth={3} /> Clear Center
+            <CheckCircle2 size={16} strokeWidth={3} /> Clear All
           </button>
         </div>
       </div>
@@ -63,7 +63,7 @@ const NotificationsPage: React.FC = () => {
       {/* Advanced Filter Bar */}
       <div className="bg-white p-5 rounded-[32px] border border-gray-100 shadow-sm flex flex-col md:flex-row items-center gap-6">
         <div className="flex items-center gap-2 overflow-x-auto pb-4 md:pb-0 w-full md:w-auto custom-scrollbar">
-          {["All", "Unread", "Bookings", "System"].map((f) => (
+          {["All", "Unread", "Bookings", "Updates"].map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
@@ -80,7 +80,7 @@ const NotificationsPage: React.FC = () => {
         <div className="relative flex-1 w-full">
           <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" strokeWidth={2.5} />
           <input 
-            placeholder="Search within alert history..." 
+            placeholder="Search notifications..." 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-14 pr-4 py-4 bg-gray-50/50 border border-transparent rounded-[24px] text-sm font-medium placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-[#1F7A3A]/5 focus:border-[#1F7A3A]/20 focus:bg-white transition-all shadow-inner" 
@@ -133,8 +133,8 @@ const NotificationsPage: React.FC = () => {
                 <Bell size={40} strokeWidth={1.5} />
               </div>
               <div>
-                <h3 className="text-xl font-black text-[#111827] tracking-tight">System All Clear</h3>
-                <p className="text-gray-400 text-[11px] font-bold uppercase tracking-widest mt-1">No pending notifications found in your history.</p>
+                <h3 className="text-xl font-black text-[#111827] tracking-tight">You're all caught up</h3>
+                <p className="text-gray-400 text-[11px] font-bold uppercase tracking-widest mt-1">Nothing new to show right now.</p>
               </div>
             </div>
           )}
@@ -147,21 +147,21 @@ const NotificationsPage: React.FC = () => {
             
             <div>
               <MessageSquare className="text-[#F59E0B] mb-8" size={40} />
-              <h2 className="text-3xl font-black mb-4 leading-tight">Emergency<br /><span className="text-white/40">Alerts</span></h2>
-              <p className="text-white/40 text-[11px] font-bold uppercase tracking-widest leading-relaxed mb-12">Critical system and safety alerts center.</p>
+              <h2 className="text-3xl font-black mb-4 leading-tight">Urgent<br /><span className="text-white/40">Alerts</span></h2>
+              <p className="text-white/40 text-[11px] font-bold uppercase tracking-widest leading-relaxed mb-12">Important safety and system alerts.</p>
 
               <div className="space-y-6">
                 <div className="p-6 rounded-[32px] bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-all group/card cursor-pointer">
                   <h4 className="text-[12px] font-black uppercase tracking-widest text-red-500 mb-2 flex items-center gap-2">
-                    <AlertCircle size={14} strokeWidth={3} /> Backup Needed
+                    <AlertCircle size={14} strokeWidth={3} /> Backup Failed
                   </h4>
-                  <p className="text-white/40 text-[11px] font-medium leading-relaxed uppercase tracking-widest">Main database sync failed 5 mins ago. Automatic retry in progress.</p>
+                  <p className="text-white/40 text-[11px] font-medium leading-relaxed uppercase tracking-widest">Server backup failed 5 mins ago. Retrying automatically.</p>
                 </div>
               </div>
             </div>
 
             <button className="relative z-10 w-full flex items-center justify-between p-6 bg-white/5 border border-white/5 hover:bg-white/10 hover:border-white/10 rounded-[32px] group/btn transition-all mt-10">
-              <span className="text-[13px] font-black uppercase tracking-widest">View System Logs</span>
+              <span className="text-[13px] font-black uppercase tracking-widest">View Activity Log</span>
               <ChevronRight size={20} strokeWidth={3} className="group-hover/btn:translate-x-2 transition-transform" />
             </button>
           </div>
@@ -175,7 +175,7 @@ const NotificationsPage: React.FC = () => {
                 {[1, 2, 3].map((_, i) => (
                   <div key={i} className="flex items-center justify-between p-4 rounded-2xl bg-white border border-gray-100 group cursor-pointer hover:border-[#1F7A3A]/30 transition-all">
                     <div className="flex flex-col">
-                      <span className="text-[11px] font-black uppercase tracking-widest text-[#111827]">Log #4192{i}</span>
+                      <span className="text-[11px] font-black uppercase tracking-widest text-[#111827]">Record #4192{i}</span>
                       <span className="text-[9px] font-bold text-gray-400 uppercase">Archived 2 days ago</span>
                     </div>
                     <Download size={14} className="text-gray-300 group-hover:text-[#1F7A3A]" strokeWidth={3} />

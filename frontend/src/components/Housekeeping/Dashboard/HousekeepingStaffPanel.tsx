@@ -11,7 +11,7 @@ const HousekeepingStaffPanel: React.FC<HousekeepingStaffPanelProps> = ({ staff, 
     <div className="bg-gradient-to-br from-[#111827] to-[#1F2937] p-10 rounded-[48px] text-white relative overflow-hidden group border border-white/5 shadow-2xl">
       <div className="absolute top-0 right-0 w-64 h-64 bg-[#F59E0B]/10 rounded-full blur-[100px] pointer-events-none group-hover:scale-150 transition-transform duration-[2000ms]" />
       <UserSquare2 className="text-[#F59E0B] mb-8" size={32} />
-      <h3 className="text-3xl font-black mb-2 leading-tight">Staff Core</h3>
+      <h3 className="text-3xl font-black mb-2 leading-tight">Housekeeping Staff</h3>
       <p className="text-white/40 text-[11px] font-black uppercase tracking-widest mb-10 leading-relaxed">
         Manage active cleaning shifts and assignments.
       </p>
@@ -40,7 +40,7 @@ const HousekeepingStaffPanel: React.FC<HousekeepingStaffPanelProps> = ({ staff, 
 
     <div className="space-y-8">
       <h2 className="text-xl font-black text-[#111827] flex items-center gap-3 tracking-tighter uppercase">
-        <Clock className="text-[#F59E0B]" size={24} /> Real-time Logs
+        <Clock className="text-[#F59E0B]" size={24} /> Recent Activity
       </h2>
       <div className="space-y-4">
         {rooms

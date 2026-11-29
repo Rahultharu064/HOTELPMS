@@ -85,7 +85,7 @@ const RoomDetailsPage: React.FC = () => {
            </Link>
            <div>
               <h1 className="text-3xl font-black text-[#111827] tracking-tight">Room {room.roomNumber} Details</h1>
-              <p className="text-gray-400 text-[11px] font-bold uppercase tracking-widest mt-2">View and manage cleaning history for this unit</p>
+              <p className="text-gray-400 text-[11px] font-bold uppercase tracking-widest mt-2">View and manage cleaning history for this room</p>
            </div>
         </div>
         <div className="flex items-center gap-4">
@@ -113,7 +113,7 @@ const RoomDetailsPage: React.FC = () => {
                       isClean ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-amber-50 text-amber-600 border-amber-100'
                     }`}>{room.status}</span>
                  </div>
-                 <h3 className="text-[11px] font-black uppercase tracking-widest text-gray-400">Current Unit Status</h3>
+                 <h3 className="text-[11px] font-black uppercase tracking-widest text-gray-400">Current Room Status</h3>
                  <p className="text-2xl font-black text-[#111827] mt-1">{isClean ? 'Ready for Guest' : 'Awaiting Service'}</p>
               </div>
               
@@ -191,7 +191,7 @@ const RoomDetailsPage: React.FC = () => {
       {/* History Table */}
       <div className="bg-white p-10 rounded-[48px] border border-gray-100 shadow-sm overflow-hidden">
          <div className="flex items-center justify-between mb-10">
-            <h2 className="text-2xl font-black text-[#111827] uppercase tracking-tight">Action Logs</h2>
+            <h2 className="text-2xl font-black text-[#111827] uppercase tracking-tight">History</h2>
             <Button className="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-400 hover:bg-[#111827] hover:text-white transition-all">
                <Plus size={18} />
             </Button>

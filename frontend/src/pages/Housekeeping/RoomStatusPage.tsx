@@ -118,7 +118,7 @@ const RoomStatusPage: React.FC = () => {
             Room Status
           </h1>
           <p style={{ fontFamily: 'var(--font-ui)', fontSize: '14px', color: 'var(--color-muted)', marginTop: '2px' }}>
-            Real-time housekeeping and room occupancy overview
+            All rooms and their cleaning status
           </p>
         </div>
         <div className="flex items-center gap-2">

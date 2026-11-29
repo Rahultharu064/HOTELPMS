@@ -125,14 +125,14 @@ export const QuickCheckOutModal: React.FC<Props> = ({
   /* ── Loading state ── */
   if (loading) {
     return (
-      <Modal isOpen={isOpen} onClose={onClose} title="Settlement Terminal" size="xl">
+      <Modal isOpen={isOpen} onClose={onClose} title="Check Out" size="xl">
         <div className="flex flex-col items-center justify-center py-24 gap-6 bg-[#F9FAFB]">
           <div className="relative">
             <div className="w-16 h-16 rounded-full border-4 border-gray-200 border-t-[#14532D] animate-spin" />
             <ShieldCheck size={20} className="absolute inset-0 m-auto text-[#14532D]/30" />
           </div>
           <div className="text-center space-y-1">
-            <p className="text-[11px] font-black uppercase tracking-[0.35em] text-[#111827]">Syncing Folio</p>
+            <p className="text-[11px] font-black uppercase tracking-[0.35em] text-[#111827]">Loading bill</p>
             <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Fetching real-time billing data…</p>
           </div>
         </div>
@@ -143,12 +143,12 @@ export const QuickCheckOutModal: React.FC<Props> = ({
   if (!folio) return null;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Guest Settlement Terminal" size="xl">
+    <Modal isOpen={isOpen} onClose={onClose} title="Check Out" size="xl">
       {/* ── Step Progress ── */}
       <div className="flex items-center gap-0 border-b border-gray-100 bg-white px-8 py-3 shrink-0">
         {[
           { num: '01', label: 'Bill Review',  done: true },
-          { num: '02', label: 'Settlement',   done: folio.isSettled },
+          { num: '02', label: 'Payment',   done: folio.isSettled },
           { num: '03', label: 'Completion',   done: false },
         ].map((step, i) => (
           <React.Fragment key={step.num}>
@@ -165,7 +165,7 @@ export const QuickCheckOutModal: React.FC<Props> = ({
         ))}
         <div className="ml-auto flex items-center gap-2 bg-[#14532D]/5 border border-[#14532D]/10 rounded-xl px-3 py-1.5">
           <ShieldCheck size={11} className="text-[#14532D]" />
-          <span className="text-[8px] font-black uppercase tracking-widest text-[#14532D]">Secure Terminal</span>
+          <span className="text-[8px] font-black uppercase tracking-widest text-[#14532D]">Secure</span>
         </div>
       </div>
 
@@ -188,7 +188,7 @@ export const QuickCheckOutModal: React.FC<Props> = ({
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[8px] font-black uppercase tracking-[0.3em] text-[#14532D] mb-0.5">Account Folio</p>
+                <p className="text-[8px] font-black uppercase tracking-[0.3em] text-[#14532D] mb-0.5">Bill</p>
                 <h2 className="text-[13px] font-black text-[#111827] tracking-tight truncate leading-tight">{folio.guestName}</h2>
                 <div className="flex items-center gap-2.5 mt-1 flex-wrap">
                   <span className="flex items-center gap-1 text-[8px] font-bold text-gray-400 uppercase tracking-wider">
@@ -287,7 +287,7 @@ export const QuickCheckOutModal: React.FC<Props> = ({
               <div className="flex justify-between items-end">
                 <div>
                   <span className="text-[9px] font-black uppercase tracking-[0.3em] text-[#F59E0B] block">Net Balance Due</span>
-                  <p className="text-[7px] font-bold text-white/20 uppercase tracking-wider mt-0.5">Settlement required for departure</p>
+                  <p className="text-[7px] font-bold text-white/20 uppercase tracking-wider mt-0.5">Payment due before checkout</p>
                 </div>
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-[9px] font-black text-[#F59E0B]/50 uppercase">Rs.</span>
@@ -299,11 +299,11 @@ export const QuickCheckOutModal: React.FC<Props> = ({
             {/* Audit Footer */}
             <div className="flex items-center justify-between pt-2 pb-1">
               <div>
-                <p className="text-[9px] font-black text-[#111827] uppercase tracking-widest">Audit Reference</p>
+                <p className="text-[9px] font-black text-[#111827] uppercase tracking-widest">Reference</p>
                 <p className="text-[8px] font-bold text-gray-400 uppercase tracking-wider mt-0.5">#{folio.id || 'N/A'} · System Generated</p>
               </div>
               <div className="text-right">
-                <p className="text-[9px] font-black text-[#111827] uppercase tracking-widest">Terminal ID</p>
+                <p className="text-[9px] font-black text-[#111827] uppercase tracking-widest">Receipt No.</p>
                 <p className="text-[8px] font-bold text-gray-400 uppercase tracking-wider mt-0.5">POS-TRM-882-X</p>
               </div>
             </div>
@@ -320,7 +320,7 @@ export const QuickCheckOutModal: React.FC<Props> = ({
               <div className="absolute -top-6 -right-6 w-28 h-28 bg-[#F59E0B]/20 rounded-full blur-2xl pointer-events-none" />
               <div className="relative z-10">
                 <div className="flex justify-between items-start mb-3">
-                  <span className="text-[8px] font-black uppercase tracking-[0.35em] text-white/50">Net Collectible</span>
+                  <span className="text-[8px] font-black uppercase tracking-[0.35em] text-white/50">Amount Due</span>
                   <div className="flex items-center gap-1 bg-white/10 rounded-md px-2 py-0.5">
                     <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     <span className="text-[7px] font-black uppercase tracking-widest text-white/60">Live</span>
@@ -332,11 +332,11 @@ export const QuickCheckOutModal: React.FC<Props> = ({
                 </div>
                 {folio.isSettled ? (
                   <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-400/20 text-emerald-300 rounded-xl text-[9px] font-black uppercase tracking-widest border border-emerald-400/20">
-                    <CheckCircle2 size={12} strokeWidth={3} /> Account Reconciled
+                    <CheckCircle2 size={12} strokeWidth={3} /> Bill Paid
                   </div>
                 ) : (
                   <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#F59E0B]/20 text-[#F59E0B] rounded-xl text-[9px] font-black uppercase tracking-widest border border-[#F59E0B]/20">
-                    <div className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] animate-pulse" /> Awaiting Settlement
+                    <div className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] animate-pulse" /> Payment Due
                   </div>
                 )}
               </div>
@@ -380,7 +380,7 @@ export const QuickCheckOutModal: React.FC<Props> = ({
                 <div className="w-16 h-16 rounded-2xl bg-emerald-500 flex items-center justify-center text-white mb-4 shadow-lg shadow-emerald-500/30">
                   <CheckCircle2 size={32} strokeWidth={2.5} />
                 </div>
-                <h5 className="text-[14px] font-black text-emerald-800 uppercase tracking-widest mb-2">Reconciled</h5>
+                <h5 className="text-[14px] font-black text-emerald-800 uppercase tracking-widest mb-2">Paid</h5>
                 <p className="text-[9px] font-bold text-emerald-600/70 uppercase tracking-wider max-w-[180px] leading-relaxed">
                   All payments verified. Ready for guest departure.
                 </p>
@@ -403,14 +403,14 @@ export const QuickCheckOutModal: React.FC<Props> = ({
                 {isSettling ? (
                   <Loader2 size={16} strokeWidth={3} className="animate-spin" />
                 ) : folio.isSettled ? (
-                  <><LogOut size={15} strokeWidth={3} className="relative z-10" /><span className="relative z-10">Authorize Departure</span></>
+                  <><LogOut size={15} strokeWidth={3} className="relative z-10" /><span className="relative z-10">Complete Checkout</span></>
                 ) : (
-                  <><CreditCard size={15} strokeWidth={3} className="relative z-10" /><span className="relative z-10">Process Settlement</span></>
+                  <><CreditCard size={15} strokeWidth={3} className="relative z-10" /><span className="relative z-10">Complete Payment</span></>
                 )}
               </button>
               <div className="flex items-center justify-center gap-2">
                 <div className="h-[1px] w-6 bg-gray-100" />
-                <p className="text-[8px] font-black text-gray-300 uppercase tracking-[0.4em]">Protocol L3 · Encrypted</p>
+                <p className="text-[8px] font-black text-gray-300 uppercase tracking-[0.4em]">Secure</p>
                 <div className="h-[1px] w-6 bg-gray-100" />
               </div>
             </div>

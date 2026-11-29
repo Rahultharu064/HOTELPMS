@@ -142,7 +142,7 @@ export const QuickCheckInModal: React.FC<QuickCheckInModalProps> = ({ isOpen, on
   const guestInitials = formData.firstName ? (formData.firstName[0] + (formData.lastName?.[0] || '')).toUpperCase() : 'G';
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Guest Arrival Terminal" size="xl">
+    <Modal isOpen={isOpen} onClose={onClose} title="Check In" size="xl">
       <div className="flex flex-col h-full bg-[#F9FAFB]/60">
         {/* Step Progress */}
         <div className="flex items-center gap-0 border-b border-gray-100 bg-white px-8 py-3 shrink-0">
@@ -258,7 +258,7 @@ export const QuickCheckInModal: React.FC<QuickCheckInModalProps> = ({ isOpen, on
                     onClick={handleVerify} 
                     className="w-full h-11 bg-[#111827] text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#14532D] transition-all shadow-md flex items-center justify-center gap-2"
                   >
-                    {verifying ? <Loader2 size={16} className="animate-spin" /> : <><ShieldCheck size={14} /> Verify Metadata</>}
+                    {verifying ? <Loader2 size={16} className="animate-spin" /> : <><ShieldCheck size={14} /> Verify Details</>}
                   </button>
                 )}
               </div>
@@ -285,7 +285,7 @@ export const QuickCheckInModal: React.FC<QuickCheckInModalProps> = ({ isOpen, on
             <div className="pl-5 pr-5 pt-5 pb-5 flex flex-col gap-5 h-full">
               
               <div className="space-y-2">
-                <p className="text-[9px] font-black uppercase tracking-[0.4em] text-gray-400">Unit Designation</p>
+                <p className="text-[9px] font-black uppercase tracking-[0.4em] text-gray-400">Room</p>
                 <div className="bg-[#111827] rounded-xl p-5 text-white relative overflow-hidden shadow-xl shadow-black/20">
                   <div className="absolute -top-6 -right-6 w-24 h-24 bg-[#F59E0B]/10 rounded-full blur-2xl pointer-events-none" />
                   <div className="relative z-10 flex flex-col gap-4">
@@ -294,7 +294,7 @@ export const QuickCheckInModal: React.FC<QuickCheckInModalProps> = ({ isOpen, on
                         <BedDouble size={20} />
                       </div>
                       <div>
-                        <p className="text-[9px] font-black text-white/40 uppercase tracking-widest">Assigned Unit</p>
+                        <p className="text-[9px] font-black text-white/40 uppercase tracking-widest">Assigned Room</p>
                         <p className="text-xl font-black">Room {booking.room?.roomNumber}</p>
                       </div>
                     </div>
@@ -303,7 +303,7 @@ export const QuickCheckInModal: React.FC<QuickCheckInModalProps> = ({ isOpen, on
                       <div className="space-y-3 pt-3 border-t border-white/5">
                         <div className="flex items-center justify-between">
                           <p className="text-[8px] font-black uppercase tracking-widest text-white/30">Available Swaps</p>
-                          <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 text-[7px] font-black rounded-md uppercase border border-emerald-500/10">Optimization Ready</span>
+                          <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 text-[7px] font-black rounded-md uppercase border border-emerald-500/10">Ready</span>
                         </div>
                         <div className="flex flex-wrap gap-2">
                           <button 
@@ -311,7 +311,7 @@ export const QuickCheckInModal: React.FC<QuickCheckInModalProps> = ({ isOpen, on
                             onClick={() => setSelectedRoomId(booking.roomId)} 
                             className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all 
                               ${selectedRoomId === booking.roomId ? 'bg-[#F59E0B] text-white shadow-lg shadow-[#F59E0B]/20' : 'bg-white/5 text-white/40 hover:bg-white/10'}`}>
-                            Unit {booking.room?.roomNumber}
+                            Room {booking.room?.roomNumber}
                           </button>
                           {alternativeRooms.map(r => (
                             <button 
@@ -320,7 +320,7 @@ export const QuickCheckInModal: React.FC<QuickCheckInModalProps> = ({ isOpen, on
                               onClick={() => setSelectedRoomId(r.id)} 
                               className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all 
                                 ${selectedRoomId === r.id ? 'bg-[#1F7A3A] text-white shadow-lg shadow-[#1F7A3A]/20' : 'bg-white/5 text-white/40 hover:bg-white/10'}`}>
-                              Unit {r.roomNumber}
+                              Room {r.roomNumber}
                             </button>
                           ))}
                         </div>
@@ -337,7 +337,7 @@ export const QuickCheckInModal: React.FC<QuickCheckInModalProps> = ({ isOpen, on
                     <span className="text-[9px] font-black uppercase tracking-widest text-gray-400">Identity Status</span>
                     {isVerified ? (
                       <span className="text-emerald-500 flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest">
-                        <Check size={12} strokeWidth={3} /> Reconciled
+                        <Check size={12} strokeWidth={3} /> Confirmed
                       </span>
                     ) : (
                       <span className="text-rose-500 flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest">
@@ -364,13 +364,13 @@ export const QuickCheckInModal: React.FC<QuickCheckInModalProps> = ({ isOpen, on
                     disabled={submitting}
                     className="`flex-[2] h-11 bg-[#111827] hover:bg-[#14532D] text-white rounded-xl font-black uppercase tracking-[0.35em] text-[10px] shadow-lg shadow-black/10 flex items-center justify-center gap-2.5 transition-all disabled:opacity-60"
                   >
-                    {submitting ? <Loader2 className="animate-spin" size={16} /> : <><Check size={16} strokeWidth={3} /> Finalize Check-in</>}
+                    {submitting ? <Loader2 className="animate-spin" size={16} /> : <><Check size={16} strokeWidth={3} /> Complete Check-in</>}
                   </button>
                 </div>
 
                 <div className="flex items-center justify-center gap-2">
                   <div className="`h-[1px]` w-6 bg-gray-100" />
-                  <p className="text-[8px] font-black text-gray-300 uppercase tracking-[0.4em]">Protocol L3 · Arrival Node</p>
+                  <p className="text-[8px] font-black text-gray-300 uppercase tracking-[0.4em]">Front Desk</p>
                   <div className="`h-[1px]` w-6 bg-gray-100" />
                 </div>
               </div>

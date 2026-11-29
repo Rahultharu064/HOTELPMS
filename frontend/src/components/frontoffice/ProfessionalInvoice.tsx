@@ -55,7 +55,7 @@ export const ProfessionalInvoice: React.FC<Props> = ({
         <div className="guest-info">
             <p className="guest-label"><strong>To:</strong></p>
             <p className="guest-name">{folio.guestName}</p>
-            <p>{folio.guestAddress || 'Registered Guest'}</p>
+            <p>{folio.guestAddress || 'Guest'}</p>
             <p>{folio.guestPhone || ''}</p>
         </div>
         <div className="meta-info">
@@ -160,7 +160,7 @@ export const ProfessionalInvoice: React.FC<Props> = ({
         </div>
         <div className="signature-box">
             <div className="signature-line">
-                <strong>Authorized Signatory</strong>
+                <strong>Authorized Signature</strong>
             </div>
         </div>
       </div>

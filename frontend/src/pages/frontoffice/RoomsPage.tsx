@@ -56,13 +56,13 @@ const RoomsPageFO: React.FC = () => {
     <div className="space-y-10 animate-fade-in pb-10">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-black text-[#111827] tracking-tight">Room Inventory</h1>
-          <p className="text-gray-400 text-sm font-bold uppercase tracking-widest">Real-time room occupancy and maintenance monitoring</p>
+          <h1 className="text-3xl font-black text-[#111827] tracking-tight">Rooms</h1>
+          <p className="text-gray-400 text-sm font-bold uppercase tracking-widest">All rooms and their current status</p>
         </div>
         <div className="flex items-center gap-3">
           <button onClick={fetchRooms} className="px-5 py-3 bg-white border border-gray-100 rounded-2xl text-[11px] font-black uppercase tracking-widest text-gray-500 hover:text-[#111827] transition-all">
             <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-            Sync Ledger
+            Refresh
           </button>
           <button 
             onClick={() => {
@@ -78,9 +78,9 @@ const RoomsPageFO: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
-          { label: "Vacant Units", count: stats.vacant, style: roomStatusStyles.vacant },
-          { label: "Active Presence", count: stats.occupied, style: roomStatusStyles.occupied },
-          { label: "Confirmed Arrivals", count: stats.reserved, style: roomStatusStyles.reserved },
+          { label: "Vacant", count: stats.vacant, style: roomStatusStyles.vacant },
+          { label: "Occupied", count: stats.occupied, style: roomStatusStyles.occupied },
+          { label: "Reserved", count: stats.reserved, style: roomStatusStyles.reserved },
         ].map((s, i) => (
           <div key={i} className={`p-6 rounded-[32px] border ${s.style.border} ${s.style.bg} relative overflow-hidden group hover:shadow-lg transition-all`}>
             <div className="flex items-center justify-between mb-2">

@@ -14,8 +14,8 @@ const ProfilePage: React.FC = () => {
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-black text-[#111827] tracking-tight">Management Profile</h1>
-          <p className="text-gray-400 text-sm font-bold uppercase tracking-widest mt-1">Configure your personal and security credentials</p>
+          <h1 className="text-3xl font-black text-[#111827] tracking-tight">My Profile</h1>
+          <p className="text-gray-400 text-sm font-bold uppercase tracking-widest mt-1">Your profile and login settings</p>
         </div>
         <div className="flex items-center gap-3">
           <button className="px-6 py-4 bg-[#14532D] text-white rounded-2xl text-[11px] font-black uppercase tracking-widest hover:bg-[#1F7A3A] transition-all shadow-xl shadow-[#1F7A3A]/20 flex items-center gap-2">
@@ -48,21 +48,21 @@ const ProfilePage: React.FC = () => {
               <div className="flex -space-x-3">
                 {[1, 2, 3].map(i => <div key={i} className="w-8 h-8 rounded-xl bg-gray-100 border-2 border-white flex items-center justify-center text-[10px] font-black">{i}</div>)}
               </div>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">3 Systems Managed</p>
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">3 Areas Managed</p>
             </div>
 
             <div className="space-y-3">
               <button className="w-full flex items-center justify-between p-4 rounded-2xl bg-gray-50 border border-gray-100 hover:bg-white transition-all group/btn text-left overflow-hidden">
                 <div className="flex items-center gap-3">
                   <Star size={16} className="text-[#F59E0B]" strokeWidth={2.5} />
-                  <span className="text-[11px] font-black uppercase tracking-widest text-gray-500">Verified Admin</span>
+                  <span className="text-[11px] font-black uppercase tracking-widest text-gray-500">Verified Account</span>
                 </div>
                 <ChevronRight size={14} className="text-gray-300 group-hover/btn:translate-x-1 group-hover/btn:text-[#111827] transition-all" />
               </button>
               <button className="w-full flex items-center justify-between p-4 rounded-2xl bg-white border border-gray-100 hover:bg-red-50 hover:border-red-100 transition-all group/btn text-left overflow-hidden">
                 <div className="flex items-center gap-3">
                   <LogOut size={16} className="text-red-500" strokeWidth={2.5} />
-                  <span className="text-[11px] font-black uppercase tracking-widest text-red-500">Logout Everywhere</span>
+                  <span className="text-[11px] font-black uppercase tracking-widest text-red-500">Sign Out of All Devices</span>
                 </div>
                 <ChevronRight size={14} className="text-gray-300 group-hover/btn:translate-x-1 group-hover/btn:text-red-500 transition-all" />
               </button>
@@ -72,7 +72,7 @@ const ProfilePage: React.FC = () => {
           <div className="p-10 rounded-[48px] bg-gray-50 border border-gray-100">
              <div className="flex items-center gap-3 mb-6">
                 <Zap className="text-[#1F7A3A]" size={24} />
-                <h3 className="text-lg font-black text-[#111827] uppercase tracking-tight">Activity Log</h3>
+                <h3 className="text-lg font-black text-[#111827] uppercase tracking-tight">Recent Activity</h3>
              </div>
              <div className="space-y-4">
                 {[
@@ -99,22 +99,22 @@ const ProfilePage: React.FC = () => {
                   <User size={20} strokeWidth={2.5} />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-black text-[#111827] tracking-tight">Identity Details</h2>
-                  <p className="text-gray-400 text-[10px] font-bold uppercase tracking-widest mt-0.5 font-mono">Profile visible to system administrators</p>
+                  <h2 className="text-2xl font-black text-[#111827] tracking-tight">Personal Details</h2>
+                  <p className="text-gray-400 text-[10px] font-bold uppercase tracking-widest mt-0.5 font-mono">Visible to system administrators</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-2">
-                  <Input.Label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1">Full Legal Name</Input.Label>
+                  <Input.Label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1">Full Name</Input.Label>
                   <Input type="text" readOnly value={admin?.name || ''} className="w-full px-8 py-5 bg-gray-50 border border-gray-100 rounded-[28px] text-[13px] font-black text-[#111827] focus:outline-none shadow-inner" />
                 </div>
                 <div className="space-y-2">
-                  <Input.Label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1">Official Email</Input.Label>
+                  <Input.Label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1">Email Address</Input.Label>
                   <Input type="email" readOnly value={admin?.email || ''} className="w-full px-8 py-5 bg-gray-50 border border-gray-100 rounded-[28px] text-[13px] font-black text-[#111827] focus:outline-none shadow-inner" />
                 </div>
                 <div className="space-y-2">
-                  <Input.Label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1">Workstation Role</Input.Label>
+                  <Input.Label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1">Role</Input.Label>
                   <div className="w-full px-8 py-5 bg-gray-50 border border-gray-100 rounded-[28px] text-[13px] font-black text-[#F59E0B] uppercase tracking-widest flex items-center gap-2">
                     <Shield size={14} /> {admin?.role.replace('_', ' ')}
                   </div>
@@ -129,16 +129,16 @@ const ProfilePage: React.FC = () => {
                   <Key size={20} strokeWidth={2.5} />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-black text-[#111827] tracking-tight">Security Credentials</h2>
+                  <h2 className="text-2xl font-black text-[#111827] tracking-tight">Password & Security</h2>
                   <p className="text-gray-400 text-[10px] font-bold uppercase tracking-widest mt-0.5 font-mono">Last updated 14 days ago</p>
                 </div>
               </div>
 
               <div className="space-y-4">
                 {[
-                  { label: "Change Admin Password", desc: "Update your system access credentials", icon: Key },
+                  { label: "Change Password", desc: "Update your login password", icon: Key },
                   { label: "Two-Factor Auth", desc: "Currently disabled - Recommended", icon: Globe },
-                  { label: "Login Sessions", desc: "Manage current active login locations", icon: Clock },
+                  { label: "Active Sessions", desc: "See where you're signed in", icon: Clock },
                 ].map((item, i) => (
                   <button key={i} className="w-full flex items-center justify-between p-8 rounded-[36px] bg-gray-50/50 border border-gray-100 hover:bg-white hover:border-gray-200 transition-all group group-hover:shadow-lg text-left">
                     <div className="flex items-center gap-6">

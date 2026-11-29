@@ -28,7 +28,7 @@ const HousekeepingRoomGrid: React.FC<HousekeepingRoomGridProps> = ({
     <div className="space-y-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <h2 className="text-xl font-black text-[#111827] flex items-center gap-3 tracking-tighter uppercase">
-          <Sparkles className="text-[#F59E0B]" size={24} /> Room Command Center
+          <Sparkles className="text-[#F59E0B]" size={24} /> Rooms
         </h2>
         <div className="flex items-center bg-gray-50 p-1.5 rounded-2xl border border-gray-100">
           {['All', 'Dirty', 'Clean', 'Occupied'].map((f) => (
@@ -96,11 +96,11 @@ const HousekeepingRoomGrid: React.FC<HousekeepingRoomGridProps> = ({
                       onClick={() => onStartCleaning(room)}
                       className="w-full py-4 bg-[#14532D] text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-[#111827] transition-all shadow-lg shadow-[#14532D]/10 active:scale-95"
                     >
-                      Assign Task
+                      Assign
                     </button>
                   ) : (
                     <div className="w-full py-4 bg-blue-50 text-blue-600 rounded-2xl text-[9px] font-black uppercase tracking-widest text-center border border-blue-100">
-                      Guest In Unit
+                      Guest In Room
                     </div>
                   )}
                 </div>

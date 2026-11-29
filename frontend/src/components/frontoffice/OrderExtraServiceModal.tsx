@@ -110,14 +110,14 @@ export const OrderExtraServiceModal: React.FC<Props> = ({
 
   if (loading) {
     return (
-      <Modal isOpen={isOpen} onClose={onClose} title="Concierge Terminal" size="xl">
+      <Modal isOpen={isOpen} onClose={onClose} title="Add Service" size="xl">
         <div className="flex flex-col items-center justify-center py-24 gap-6 bg-[#F9FAFB]">
           <div className="relative">
             <div className="w-16 h-16 rounded-full border-4 border-gray-200 border-t-[#14532D] animate-spin" />
             <ShoppingCart size={20} className="absolute inset-0 m-auto text-[#14532D]/30" />
           </div>
           <div className="text-center space-y-1">
-            <p className="text-[11px] font-black uppercase tracking-[0.35em] text-[#111827]">Syncing Catalog</p>
+            <p className="text-[11px] font-black uppercase tracking-[0.35em] text-[#111827]">Loading services</p>
             <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Fetching premium service data…</p>
           </div>
         </div>
@@ -126,18 +126,18 @@ export const OrderExtraServiceModal: React.FC<Props> = ({
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Guest Concierge Desk" size="xl">
+    <Modal isOpen={isOpen} onClose={onClose} title="Add Service" size="xl">
       {/* Step Progress / Header */}
       <div className="flex items-center gap-0 border-b border-gray-100 bg-white px-8 py-3 shrink-0">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-full bg-[#14532D] text-white flex items-center justify-center text-[9px] font-black shadow-md shadow-[#14532D]/20">
             <ShoppingCart size={13} strokeWidth={3} />
           </div>
-          <span className="text-[9px] font-black uppercase tracking-widest text-[#14532D]">Service Marketplace</span>
+          <span className="text-[9px] font-black uppercase tracking-widest text-[#14532D]">Available Services</span>
         </div>
         <div className="ml-auto flex items-center gap-2 bg-[#14532D]/5 border border-[#14532D]/10 rounded-xl px-3 py-1.5">
           <ShieldCheck size={11} className="text-[#14532D]" />
-          <span className="text-[8px] font-black uppercase tracking-widest text-[#14532D]">Secure Node</span>
+          <span className="text-[8px] font-black uppercase tracking-widest text-[#14532D]">Secure</span>
         </div>
       </div>
 
@@ -189,7 +189,7 @@ export const OrderExtraServiceModal: React.FC<Props> = ({
                     </div>
                     <div>
                       <h5 className="text-[12px] font-black text-[#111827] leading-tight">{service.name}</h5>
-                      <p className="text-[8px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">Concierge Service</p>
+                      <p className="text-[8px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">Service</p>
                     </div>
                     <button
                       onClick={() => handleAddService(service.id)}
@@ -245,7 +245,7 @@ export const OrderExtraServiceModal: React.FC<Props> = ({
                 <p className="text-[9px] font-black uppercase tracking-[0.4em] text-gray-400">Order History</p>
                 <div className="flex items-center gap-1.5 bg-white rounded-lg px-2 py-0.5 border border-gray-100">
                   <div className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-[7px] font-black uppercase tracking-widest text-gray-400">Live Feed</span>
+                  <span className="text-[7px] font-black uppercase tracking-widest text-gray-400">Current Charges</span>
                 </div>
               </div>
               
@@ -278,7 +278,7 @@ export const OrderExtraServiceModal: React.FC<Props> = ({
                 ) : (
                   <div className="flex flex-col items-center justify-center py-10 opacity-30 grayscale gap-3">
                     <ShoppingCart size={24} />
-                    <p className="text-[8px] font-black uppercase tracking-widest text-center">Protocol Idle<br />No logs detected</p>
+                    <p className="text-[8px] font-black uppercase tracking-widest text-center">Idle<br />No services added yet</p>
                   </div>
                 )}
               </div>
@@ -290,11 +290,11 @@ export const OrderExtraServiceModal: React.FC<Props> = ({
                 onClick={onClose}
                 className="w-full h-11 bg-white hover:bg-[#111827] text-gray-400 hover:text-white rounded-xl font-black uppercase tracking-[0.35em] text-[10px] border border-gray-100 hover:border-[#111827] transition-all shadow-sm active:scale-95"
               >
-                Close Terminal
+                Close
               </button>
               <div className="flex items-center justify-center gap-2">
                 <div className="h-[1px] w-6 bg-gray-100" />
-                <p className="text-[8px] font-black text-gray-300 uppercase tracking-[0.4em]">Protocol L3 · Concierge Node</p>
+                <p className="text-[8px] font-black text-gray-300 uppercase tracking-[0.4em]">Front Desk</p>
                 <div className="h-[1px] w-6 bg-gray-100" />
               </div>
             </div>

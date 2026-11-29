@@ -52,7 +52,7 @@ const CheckInOutForm: React.FC = () => {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search Ledger..."
+              placeholder="Search guests..."
               className="w-full pl-14 pr-6 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-[13px] font-medium transition-all outline-none focus:ring-4 focus:ring-[#14532D]/5 focus:border-[#14532D]/20 focus:bg-white shadow-inner"
             />
           </div>
@@ -97,7 +97,7 @@ const CheckInOutForm: React.FC = () => {
             disabled={loading}
             className="w-full py-5 bg-[#111827] text-white text-[11px] font-black uppercase tracking-[0.3em] rounded-3xl shadow-xl shadow-black/10 flex items-center justify-center gap-3 transition-all mt-6"
           >
-            {loading ? <Loader2 className="animate-spin" size={18} /> : 'Search Ledger'}
+            {loading ? <Loader2 className="animate-spin" size={18} /> : 'Search guests'}
             <ArrowRight size={18} strokeWidth={3} />
           </Button>
         )}

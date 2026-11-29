@@ -123,10 +123,10 @@ const PaymentsPage: React.FC = () => {
               <Landmark size={24} strokeWidth={2.5} />
             </div>
             <div>
-              <h1 className="text-3xl font-black text-[#111827] tracking-tighter uppercase italic">Treasury Ledger</h1>
+              <h1 className="text-3xl font-black text-[#111827] tracking-tighter uppercase italic">Payments</h1>
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Real-time Financial Audit</p>
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">All payments and balances</p>
               </div>
             </div>
           </div>
@@ -173,7 +173,7 @@ const PaymentsPage: React.FC = () => {
             <p className="text-[10px] font-black text-white/50 uppercase tracking-[0.3em] mb-4 text-emerald-200">Collected Revenue</p>
             <div className="flex items-baseline gap-2">
               <h3 className="text-3xl font-black text-white">Rs. {stats.totalCollected.toLocaleString()}</h3>
-              <div className="px-2 py-0.5 rounded-lg bg-white/10 text-[9px] font-black text-emerald-300">SECURE</div>
+              <div className="px-2 py-0.5 rounded-lg bg-white/10 text-[9px] font-black text-emerald-300">RECEIVED</div>
             </div>
           </div>
           <div className="absolute right-[-20px] bottom-[-20px] text-white/5">
@@ -188,11 +188,11 @@ const PaymentsPage: React.FC = () => {
           className="bg-rose-600 p-8 rounded-[40px] shadow-2xl shadow-rose-900/20 relative overflow-hidden group"
         >
           <div className="relative z-10">
-            <p className="text-[10px] font-black text-rose-200 uppercase tracking-[0.3em] mb-4">Net Outstanding</p>
+            <p className="text-[10px] font-black text-rose-200 uppercase tracking-[0.3em] mb-4">Balance Due</p>
             <div className="flex items-baseline gap-2">
               <h3 className="text-3xl font-black text-white">Rs. {stats.totalOutstanding.toLocaleString()}</h3>
               <span className="text-[10px] font-bold text-rose-200 flex items-center gap-1">
-                <AlertCircle size={12} /> Critical
+                <AlertCircle size={12} /> Due
               </span>
             </div>
           </div>
@@ -210,14 +210,14 @@ const PaymentsPage: React.FC = () => {
             className={`flex-1 lg:flex-none flex items-center justify-center gap-3 px-8 py-4 rounded-[20px] text-[11px] font-black uppercase tracking-widest transition-all
               ${activeTab === "accommodation" ? "bg-white text-[#111827] shadow-xl shadow-black/5" : "text-gray-400 hover:text-gray-600"}`}
           >
-            <BedDoubleIcon size={16} /> Accommodation Folios
+            <BedDoubleIcon size={16} /> Room Charges
           </button>
           <button 
             onClick={() => setActiveTab("services")}
             className={`flex-1 lg:flex-none flex items-center justify-center gap-3 px-8 py-4 rounded-[20px] text-[11px] font-black uppercase tracking-widest transition-all
               ${activeTab === "services" ? "bg-white text-[#111827] shadow-xl shadow-black/5" : "text-gray-400 hover:text-gray-600"}`}
           >
-            <Utensils size={16} /> Service Settlements
+            <Utensils size={16} /> Service Bills
           </button>
         </div>
 
@@ -232,7 +232,7 @@ const PaymentsPage: React.FC = () => {
         </div>
         
         <button className="h-16 px-8 bg-white border border-gray-100 rounded-[28px] text-[11px] font-black uppercase tracking-widest text-gray-500 hover:text-[#111827] transition-all shadow-sm flex items-center gap-3">
-          <Filter size={16} strokeWidth={2.5} /> Advanced Audit
+          <Filter size={16} strokeWidth={2.5} /> Filter
         </button>
       </div>
 
@@ -246,7 +246,7 @@ const PaymentsPage: React.FC = () => {
               <thead>
                 <tr className="bg-gray-50/50">
                   <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.3em] text-gray-400">Reference</th>
-                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.3em] text-gray-400">Recipient & Unit</th>
+                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.3em] text-gray-400">Guest & Room</th>
                   <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.3em] text-gray-400">Total amount</th>
                   <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.3em] text-gray-400">Collected</th>
                   <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.3em] text-gray-400">Balance Due</th>
@@ -334,7 +334,7 @@ const PaymentsPage: React.FC = () => {
                <Receipt size={40} strokeWidth={1.5} />
             </div>
             <div className="text-center">
-                <p className="text-[11px] font-black uppercase tracking-[0.4em]">Vault Ledger is Empty</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.4em]">No payments yet</p>
                 <p className="text-xs font-bold mt-2">No {activeTab} records found for the current query</p>
             </div>
             <Button 
@@ -349,7 +349,7 @@ const PaymentsPage: React.FC = () => {
         {data.length > 0 && (
             <div className="p-10 bg-gray-50/50 border-t border-gray-100 flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Audit Stream v2.1</p>
+                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">All Payments</p>
                   <p className="text-[9px] font-bold text-gray-300 mt-1 uppercase">Showing {data.length} records</p>
                 </div>
                 <div className="flex gap-3">
@@ -357,7 +357,7 @@ const PaymentsPage: React.FC = () => {
                         Previous Page
                     </button>
                     <button className="h-12 px-10 rounded-2xl bg-[#111827] text-white text-[10px] font-black uppercase tracking-widest shadow-xl shadow-black/10 transition-all hover:bg-[#14532D]">
-                        Next Segment
+                        Next Page
                     </button>
                 </div>
             </div>

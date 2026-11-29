@@ -168,10 +168,10 @@ const GuestFolioPage: React.FC = () => {
             <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${
               booking.status === "checked_in" ? "bg-emerald-100 text-emerald-600" : "bg-gray-100 text-gray-400"
             }`}>
-              {booking.status} LEDGER
+              {booking.status} DETAILS
             </span>
           </div>
-          <p className="text-gray-400 text-sm font-bold uppercase tracking-widest">Comprehensive billing & financial audit for {booking.guest.firstName} {booking.guest.lastName}</p>
+          <p className="text-gray-400 text-sm font-bold uppercase tracking-widest">Bill details for {booking.guest.firstName} {booking.guest.lastName}</p>
         </div>
         <div className="flex items-center gap-3">
           <button 
@@ -205,7 +205,7 @@ const GuestFolioPage: React.FC = () => {
                     <Bed size={20} strokeWidth={2.5} />
                  </div>
                  <div>
-                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Unit Assigned</p>
+                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Room</p>
                    <p className="text-sm font-black text-[#111827]">Room {booking.room.roomNumber} - {booking.room.roomType.name}</p>
                  </div>
                </div>
@@ -283,7 +283,7 @@ const GuestFolioPage: React.FC = () => {
                     className="w-full py-5 bg-[#111827] text-white rounded-[24px] text-[11px] font-black uppercase tracking-[0.2em] hover:bg-[#14532D] transition-all shadow-xl shadow-black/10 flex items-center justify-center gap-3"
                   >
                     {processingPayment ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
-                    Finalize Settlement
+                    Complete Payment
                   </button>
                 ) : (
                   <div className="w-full py-5 bg-emerald-50 text-emerald-600 rounded-[24px] text-[11px] font-black uppercase tracking-[0.2em] flex items-center justify-center gap-3 border border-emerald-100">
@@ -335,7 +335,7 @@ const GuestFolioPage: React.FC = () => {
                 </div>
                 <div>
                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Book Spa</p>
-                  <p className="text-xs font-black text-[#111827]">Wellness Hub</p>
+                  <p className="text-xs font-black text-[#111827]">Services</p>
                 </div>
               </div>
               <ArrowRight size={16} className="text-gray-300 group-hover:text-[#14532D] group-hover:translate-x-1 transition-all" />
@@ -348,17 +348,17 @@ const GuestFolioPage: React.FC = () => {
             className="bg-[#14532D] rounded-[40px] p-10 text-white flex flex-col md:flex-row items-center justify-between gap-10 shadow-2xl shadow-green-900/20 relative overflow-hidden"
           >
             <div className="relative z-10 flex-1 border-r border-white/20 md:pr-10">
-               <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80 mb-2">Gross Indebtedness</p>
+               <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80 mb-2">Total Charges</p>
                <h3 className="text-4xl font-black tracking-tighter">Rs. {totalAmount.toLocaleString()}</h3>
             </div>
             
             <div className="relative z-10 flex-1 border-r border-white/20 md:px-10">
-               <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80 mb-2">Paid Aggregate</p>
+               <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80 mb-2">Amount Paid</p>
                <h3 className="text-4xl font-black tracking-tighter">Rs. {paidAmount.toLocaleString()}</h3>
             </div>
 
             <div className="relative z-10 flex-1 md:pl-10">
-               <p className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-200 mb-2">Net Outstanding</p>
+               <p className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-200 mb-2">Balance Due</p>
                <h3 className="text-4xl font-black tracking-tighter">Rs. {balanceDue.toLocaleString()}</h3>
             </div>
 
@@ -367,7 +367,7 @@ const GuestFolioPage: React.FC = () => {
 
           <div className="bg-white rounded-[40px] border border-gray-100 shadow-sm overflow-hidden">
             <div className="px-10 py-7 border-b border-gray-50 flex items-center justify-between">
-              <h3 className="text-xs font-black uppercase tracking-widest text-[#111827]">Transaction Ledger</h3>
+              <h3 className="text-xs font-black uppercase tracking-widest text-[#111827]">Payment History</h3>
               <div className="flex items-center gap-2">
                  <DeleteIconButton title="Remove charge" />
               </div>
@@ -421,7 +421,7 @@ const GuestFolioPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               className="bg-white rounded-[40px] p-10 border border-gray-100 shadow-sm"
             >
-               <h3 className="text-xs font-black uppercase tracking-widest text-[#111827] mb-8 pb-4 border-b border-gray-50">Financial Reconciliation</h3>
+               <h3 className="text-xs font-black uppercase tracking-widest text-[#111827] mb-8 pb-4 border-b border-gray-50">Payment Summary</h3>
                
                <div className="space-y-4">
                   <div className="flex justify-between items-center text-gray-400">

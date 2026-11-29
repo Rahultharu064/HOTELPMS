@@ -123,16 +123,16 @@ const DashboardPage: React.FC = () => {
         <div className="relative z-10">
           <h1 className="text-3xl font-black text-primary-dark tracking-tight flex items-center gap-4">
             <div className="w-2 h-8 bg-primary-green rounded-full" />
-            Housekeeping Command
+            Housekeeping
           </h1>
-          <p className="text-neutral-text-secondary text-[11px] font-bold uppercase tracking-[0.2em] mt-2 ml-6">Live operational control for room turnover</p>
+          <p className="text-neutral-text-secondary text-[11px] font-bold uppercase tracking-[0.2em] mt-2 ml-6">Manage room cleaning and readiness</p>
         </div>
         <div className="flex items-center gap-3 relative z-10">
           <Button onClick={fetchData} className="p-4 bg-white border border-neutral-border/50 rounded-2xl text-neutral-text-secondary hover:text-primary-dark transition-all shadow-sm">
             <RefreshCcw size={18} />
           </Button>
           <Button className="px-6 py-4 bg-primary-dark text-white rounded-2xl text-[11px] font-bold uppercase tracking-widest hover:bg-primary-green transition-all shadow-xl shadow-primary-dark/10">
-            Daily Log Report
+            Daily Report
           </Button>
         </div>
       </div>
@@ -186,7 +186,7 @@ const DashboardPage: React.FC = () => {
         <div className="space-y-6 p-2">
           <div className="p-6 bg-[#14532D]/5 rounded-3xl border border-[#14532D]/10">
             <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Room to assign</p>
-            <h3 className="text-2xl font-black text-[#111827]">Unit {selectedRoom?.roomNumber}</h3>
+            <h3 className="text-2xl font-black text-[#111827]">Room {selectedRoom?.roomNumber}</h3>
             <p className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">{selectedRoom?.roomType}</p>
           </div>
 

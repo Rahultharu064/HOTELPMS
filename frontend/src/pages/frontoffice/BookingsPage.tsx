@@ -153,7 +153,7 @@ const BookingsPage: React.FC = () => {
                           </div>
                           <div>
                             <p className="text-sm font-black text-[#111827]">Room {b.room}</p>
-                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Tier Level</p>
+                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Tier</p>
                           </div>
                         </div>
                       </td>

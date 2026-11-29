@@ -149,7 +149,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: AppS
               className="hk-assign-btn"
             >
               <Plus size={14} strokeWidth={2.5} />
-              <span>Assign Task</span>
+              <span>Assign</span>
             </button>
           </div>
         )}

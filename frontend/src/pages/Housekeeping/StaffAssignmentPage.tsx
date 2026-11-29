@@ -225,7 +225,7 @@ const StaffAssignmentPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Role / Designation</label>
+              <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Role</label>
               <Select
                 value={formData.role}
                 onChange={(e) => setFormData({ ...formData, role: e.target.value })}

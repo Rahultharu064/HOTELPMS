@@ -174,7 +174,7 @@ const FrontOfficeTerminal: React.FC = () => {
                {loadingFolio ? (
                  <div className="bg-white rounded-[40px] p-20 border border-gray-100 shadow-sm flex flex-col items-center justify-center space-y-6">
                     <Loader2 size={32} className="animate-spin text-[#1F7A3A]" />
-                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em]">Syncing Records...</p>
+                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em]">Loading...</p>
                  </div>
                ) : folio ? (
                  <div className="space-y-10">
@@ -194,7 +194,7 @@ const FrontOfficeTerminal: React.FC = () => {
                  </div>
                ) : (
                  <div className="bg-white rounded-[40px] p-20 border border-gray-100 shadow-sm flex items-center justify-center">
-                    <p className="font-black uppercase tracking-[0.2em] text-gray-400">No Data Synchronized</p>
+                    <p className="font-black uppercase tracking-[0.2em] text-gray-400">Nothing to show yet</p>
                  </div>
                )}
             </div>
@@ -225,9 +225,9 @@ const FrontOfficeTerminal: React.FC = () => {
         <div className="space-y-3">
           <div className="flex items-center gap-3">
             <div className="w-1.5 h-10 bg-[#111827] rounded-full" />
-            <h1 className="text-4xl font-black text-[#111827] tracking-tight">Concierge Terminal</h1>
+            <h1 className="text-4xl font-black text-[#111827] tracking-tight">Front Desk</h1>
           </div>
-          <p className="text-gray-400 text-[11px] font-black uppercase tracking-[0.2em] ml-5">Guest Movement & Settlement control hub</p>
+          <p className="text-gray-400 text-[11px] font-black uppercase tracking-[0.2em] ml-5">Check guests in and out</p>
         </div>
 
         <div className="flex items-center gap-3 bg-white p-3 rounded-[32px] shadow-sm border border-gray-100">
@@ -261,7 +261,7 @@ const FrontOfficeTerminal: React.FC = () => {
           <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-[#111827] transition-colors" size={20} strokeWidth={3} />
           <input
             type="text"
-            placeholder="Search feed..."
+            placeholder="Search guests..."
             className="w-full bg-gray-50 border-none focus:bg-white rounded-[28px] py-4 pl-16 pr-8 text-[14px] font-bold text-[#111827] transition-all outline-none shadow-inner group-focus-within:shadow-none border border-transparent focus:border-gray-100"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -276,7 +276,7 @@ const FrontOfficeTerminal: React.FC = () => {
             {activeTab === "checkin" ? "Today's Arrivals" : "Active Residents"}
           </h2>
           <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
-            {loading ? <Loader2 size={14} className="animate-spin" /> : `${data.length} Records Found`}
+            {loading ? <Loader2 size={14} className="animate-spin" /> : `${data.length} Guests`}
           </span>
         </div>
 
@@ -328,7 +328,7 @@ const FrontOfficeTerminal: React.FC = () => {
                       activeTab === 'checkin' ? 'bg-[#1F7A3A] text-white shadow-[#1F7A3A]/20' : 'bg-[#111827] text-white shadow-black/20'
                   }`}>
                     {activeTab === 'checkin' ? <LogIn size={18} strokeWidth={3} /> : <LogOut size={18} strokeWidth={3} />}
-                    {activeTab === 'checkin' ? 'Initiate Session' : 'Process Account'}
+                    {activeTab === 'checkin' ? 'Check In' : 'Check Out'}
                   </button>
                 </div>
               </div>
@@ -336,7 +336,7 @@ const FrontOfficeTerminal: React.FC = () => {
           </div>
         ) : (
           <div className="py-40 text-center bg-white rounded-[56px] border border-dashed border-gray-200">
-            <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">All data synchronized with core</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">No guests to show right now</p>
           </div>
         )}
       </div>

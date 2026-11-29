@@ -102,7 +102,7 @@ export default function GalleryVenuesPage() {
             Gallery &amp; Venues
           </h1>
           <p className="text-gray-400 text-[11px] font-black uppercase tracking-[0.2em] mt-2 ml-6">
-            Manage homepage gallery cards &amp; venue highlights
+            Manage your homepage gallery and venues
           </p>
         </div>
 
@@ -207,7 +207,7 @@ export default function GalleryVenuesPage() {
       <Modal
         isOpen={isModalOpen}
         onClose={handleCloseModal}
-        title={editingVenue ? "Edit Gallery Venue" : "Create Gallery Venue"}
+        title={editingVenue ? "Edit Venue" : "Add Venue"}
         size="lg"
       >
         <GalleryVenueForm

@@ -32,7 +32,7 @@ export default function RoomTypesPage() {
         setRoomTypes(response.data.roomTypes || []);
       }
     } catch (error: any) {
-      toast.error(error.message || 'Failed to fetch room types');
+      toast.error(error.message || "Couldn't load room types");
     } finally {
       setIsLoading(false);
     }
@@ -48,7 +48,7 @@ export default function RoomTypesPage() {
       if (editingRoomType) {
         const response = await roomTypeService.updateRoomType(editingRoomType.id, data);
         if (response.success) {
-          toast.success('Room type updated successfully');
+          toast.success('Room type updated');
           fetchRoomTypes();
           handleCloseModal();
         }
@@ -105,11 +105,11 @@ export default function RoomTypesPage() {
             <Building2 size={32} strokeWidth={2.5} />
           </div>
           <div className="min-w-0">
-            <h1 className="text-2xl md:text-3xl font-black text-neutral-text-primary tracking-tight truncate">Room Categories</h1>
+            <h1 className="text-2xl md:text-3xl font-black text-neutral-text-primary tracking-tight truncate">Room Types</h1>
             <div className="flex items-center gap-2 mt-1">
               <span className="w-2 h-2 rounded-full bg-primary-green animate-pulse" />
               <p className="text-[10px] font-black text-neutral-text-secondary uppercase tracking-[0.2em] opacity-80">
-                Inventory Configuration
+                Room types and details
               </p>
             </div>
           </div>
@@ -121,7 +121,7 @@ export default function RoomTypesPage() {
         >
           <div className="absolute top-0 right-0 w-12 h-12 bg-white/10 rounded-full -mr-6 -mt-6 transition-all duration-500 group-hover:scale-150 group-hover:bg-white/20" />
           <Plus size={18} className="relative z-10 stroke-[3]" />
-          <span className="relative z-10 transition-transform group-hover:translate-x-1">Create Category</span>
+          <span className="relative z-10 transition-transform group-hover:translate-x-1">Add Room Type</span>
         </Button>
       </div>
 

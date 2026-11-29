@@ -169,14 +169,14 @@ export const CreateOfflineReservationModal: React.FC<CreateOfflineReservationMod
             <div className="h-16 w-16 rounded-3xl bg-[#14532D] text-white flex items-center justify-center mb-8 shadow-xl shadow-[#14532D]/20">
               <Calendar size={32} />
             </div>
-            <h2 className="text-3xl font-black text-primary-dark tracking-tight leading-tight mb-4 uppercase">Walk-in Registry</h2>
-            <p className="text-xs font-bold text-neutral-text-secondary uppercase tracking-widest leading-relaxed">Official internal reservation management for onsite arrivals.</p>
+            <h2 className="text-3xl font-black text-primary-dark tracking-tight leading-tight mb-4 uppercase">Walk-in Booking</h2>
+            <p className="text-xs font-bold text-neutral-text-secondary uppercase tracking-widest leading-relaxed">Create a booking for guests who arrive without a reservation.</p>
             
             <div className="mt-12 space-y-6">
               {[
-                { step: 1, label: 'Guest Profiling', icon: User },
+                { step: 1, label: 'Guest Details', icon: User },
                 { step: 2, label: 'Room & Dates', icon: BedDouble },
-                { step: 3, label: 'Security & Assets', icon: ShieldCheck }
+                { step: 3, label: 'Verification', icon: ShieldCheck }
               ].map((s) => (
                 <div key={s.step} className={`flex items-center gap-4 transition-all duration-300 ${step >= s.step ? 'opacity-100' : 'opacity-40'}`}>
                   <div className={`h-10 w-10 rounded-xl flex items-center justify-center text-sm font-black ${step === s.step ? 'bg-[#14532D] text-white shadow-lg' : 'bg-white text-gray-400'}`}>
@@ -189,7 +189,7 @@ export const CreateOfflineReservationModal: React.FC<CreateOfflineReservationMod
           </div>
           
           <Button onClick={onClose} className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-red-500 transition-colors">
-            <X size={14} strokeWidth={3} /> Abort Operation
+            <X size={14} strokeWidth={3} /> Cancel
           </Button>
         </div>
 
@@ -222,7 +222,7 @@ export const CreateOfflineReservationModal: React.FC<CreateOfflineReservationMod
                 </div>
                 <div className="flex justify-end pt-4">
                   <Button onClick={() => setStep(2)} type="button" className="bg-[#111827] hover:bg-[#14532D] text-white px-10 h-14 rounded-2xl font-black uppercase tracking-widest text-[11px] shadow-xl">
-                    Configure Occupancy
+                    Continue
                   </Button>
                 </div>
               </div>
@@ -262,7 +262,7 @@ export const CreateOfflineReservationModal: React.FC<CreateOfflineReservationMod
                     Back
                   </Button>
                   <Button onClick={() => setStep(3)} type="button" className="bg-[#111827] hover:bg-[#14532D] text-white px-10 h-14 rounded-2xl font-black uppercase tracking-widest text-[11px] shadow-xl">
-                    Security & Verification
+                    Continue
                   </Button>
                 </div>
               </div>
@@ -283,18 +283,18 @@ export const CreateOfflineReservationModal: React.FC<CreateOfflineReservationMod
                       <input id="idNumber" title="ID Number" name="idNumber" value={formData.idNumber} onChange={handleInputChange} className="w-full h-14 px-6 rounded-2xl bg-white border border-gray-100 text-sm font-bold focus:ring-2 focus:ring-[#14532D] transition-all" placeholder="NID-XXXX-XXXX" />
                     </div>
                     <div className="space-y-2 sm:col-span-2">
-                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Physical ID Proof Scan</label>
+                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Upload ID Photo</label>
                       <div className="relative w-full h-32 border-2 border-dashed border-gray-200 rounded-3xl flex flex-col items-center justify-center bg-white hover:bg-gray-50 transition-all cursor-pointer overflow-hidden border-[#14532D]/20">
                         <Input type="file" accept="image/*" onChange={handleFileChange} className="absolute inset-0 opacity-0 cursor-pointer z-10" />
                         {formData.idProofImage ? (
                           <div className="flex flex-col items-center gap-2 text-[#14532D]">
                             <div className="h-10 w-10 rounded-full bg-[#14532D]/10 flex items-center justify-center"><Check size={20} /></div>
-                            <span className="text-[11px] font-black uppercase tracking-widest">Document Secured</span>
+                            <span className="text-[11px] font-black uppercase tracking-widest">Photo Uploaded</span>
                           </div>
                         ) : (
                           <div className="flex flex-col items-center gap-2 text-gray-400">
                             <Upload size={24} />
-                            <span className="text-[11px] font-black uppercase tracking-widest">Scan and Upload Identity</span>
+                            <span className="text-[11px] font-black uppercase tracking-widest">Upload ID Photo</span>
                           </div>
                         )}
                       </div>
@@ -310,9 +310,9 @@ export const CreateOfflineReservationModal: React.FC<CreateOfflineReservationMod
                   <div className="space-y-2">
                     <label htmlFor="paymentMethod" className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Payment Method</label>
                     <select id="paymentMethod" title="Payment Method" name="paymentMethod" value={formData.paymentMethod} onChange={handleInputChange} className="w-full h-14 px-6 rounded-2xl bg-gray-50 border-none text-sm font-bold focus:ring-2 focus:ring-[#14532D] transition-all">
-                      <option value="cash">Onside Cash</option>
-                      <option value="esewa">Digital eSewa</option>
-                      <option value="khalti">Digital Khalti</option>
+                      <option value="cash">Cash</option>
+                      <option value="esewa">eSewa</option>
+                      <option value="khalti">Khalti</option>
                     </select>
                   </div>
                 </div>
@@ -323,7 +323,7 @@ export const CreateOfflineReservationModal: React.FC<CreateOfflineReservationMod
                   </Button>
                   <Button disabled={submitting} type="submit" className="bg-[#14532D] hover:bg-[#0C2012] text-white px-12 h-14 rounded-2xl font-black uppercase tracking-widest text-[11px] shadow-2xl shadow-[#14532D]/30 flex items-center gap-3">
                     {submitting ? <Loader2 className="animate-spin" size={18} /> : <CheckCircle2 size={18} />}
-                    {submitting ? 'Securing Base...' : 'Finalize Reservation'}
+                    {submitting ? 'Saving...' : 'Create Booking'}
                   </Button>
                 </div>
               </div>

@@ -16,7 +16,7 @@ export const AdminAuthGuard: React.FC<AdminAuthGuardProps> = ({ children, allowe
       <div className="min-h-screen bg-[#FAFBFF] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-[#14532D]"></div>
-          <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Verifying Security Protocols...</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Loading your dashboard...</p>
         </div>
       </div>
     );

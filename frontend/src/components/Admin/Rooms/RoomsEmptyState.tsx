@@ -8,8 +8,8 @@ export function RoomsEmptyState() {
           <LayoutGrid size={40} />
         </div>
         <div className="text-center">
-          <p className="text-sm font-black uppercase tracking-widest text-neutral-text-secondary">No Rooms Registered</p>
-          <p className="text-xs font-bold text-neutral-text-secondary/60 mt-1">Start building your inventory by clicking 'Add New Room'</p>
+          <p className="text-sm font-black uppercase tracking-widest text-neutral-text-secondary">No rooms yet</p>
+          <p className="text-xs font-bold text-neutral-text-secondary/60 mt-1">Add your first room to get started</p>
         </div>
       </div>
     </div>

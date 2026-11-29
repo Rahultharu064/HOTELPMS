@@ -27,7 +27,7 @@ export default function RoomsPage() {
       }
     } catch (error) {
       console.error('Error fetching rooms:', error);
-      toast.error('Failed to load rooms');
+      toast.error("Couldn't load rooms");
     } finally {
       setLoading(false);
     }
@@ -41,10 +41,10 @@ export default function RoomsPage() {
     if (!window.confirm('Are you sure you want to delete this room?')) return;
     try {
       await roomService.deleteRoom(id);
-      toast.success('Room deleted successfully');
+      toast.success('Room deleted');
       fetchRooms();
     } catch (error) {
-      toast.error('Failed to delete room');
+      toast.error("Couldn't delete room");
     }
   };
 
@@ -60,9 +60,9 @@ export default function RoomsPage() {
       {!showCreateForm ? (
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div className="space-y-2">
-            <h1 className="text-4xl font-black text-neutral-text-primary tracking-tight">Room Inventory</h1>
+            <h1 className="text-4xl font-black text-neutral-text-primary tracking-tight">Rooms</h1>
             <p className="text-sm font-bold text-neutral-text-secondary uppercase tracking-[0.3em] flex items-center gap-2">
-               Management System <span className="w-2 h-2 rounded-full bg-primary-green animate-pulse" /> Live
+               All rooms and their status <span className="w-2 h-2 rounded-full bg-primary-green animate-pulse" /> Live
             </p>
           </div>
           
@@ -89,8 +89,8 @@ export default function RoomsPage() {
              <ArrowLeft size={20} />
            </Button>
            <div>
-             <h2 className="text-2xl font-black text-neutral-text-primary">Inventory Addition</h2>
-             <p className="text-[10px] font-black uppercase tracking-widest text-primary-gold">Back to rooms list</p>
+             <h2 className="text-2xl font-black text-neutral-text-primary">Add New Room</h2>
+             <p className="text-[10px] font-black uppercase tracking-widest text-primary-gold">Back to rooms</p>
            </div>
         </div>
       )}
@@ -122,7 +122,7 @@ export default function RoomsPage() {
                </div>
                <button className="px-6 h-[56px] bg-white rounded-[20px] shadow-soft flex items-center gap-3 font-black text-[11px] uppercase tracking-widest text-neutral-text-secondary hover:bg-neutral-light transition-all border border-neutral-border/10">
                   <SlidersHorizontal size={18} />
-                  Advanced Filters
+                  Filters
                </button>
             </div>
 

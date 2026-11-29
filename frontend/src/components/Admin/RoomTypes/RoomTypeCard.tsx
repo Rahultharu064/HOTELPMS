@@ -46,7 +46,7 @@ export function RoomTypeCard({ roomType, onEdit, onDelete, animationDelay }: Roo
         
         <div className="p-6 flex flex-col flex-1">
           <div className="flex justify-between items-start mb-2">
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary-gold">Room Category</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary-gold">Room Type</p>
             <p className="text-[10px] font-black text-neutral-text-secondary">ID: {roomType.id}</p>
           </div>
           <h3 className="text-lg font-black text-neutral-text-primary leading-tight mb-4 group-hover:text-primary-green transition-colors">{roomType.name}</h3>
@@ -57,7 +57,7 @@ export function RoomTypeCard({ roomType, onEdit, onDelete, animationDelay }: Roo
 
           <div className="mt-auto pt-4 border-t border-neutral-border/10 flex justify-between items-center">
             <div>
-              <p className="text-[9px] font-black uppercase tracking-widest text-neutral-text-secondary mb-0.5">Last Sync</p>
+              <p className="text-[9px] font-black uppercase tracking-widest text-neutral-text-secondary mb-0.5">Last Updated</p>
               <p className="text-sm font-black text-primary-dark">{roomType.updatedAt ? new Date(roomType.updatedAt).toLocaleDateString() : 'N/A'}</p>
             </div>
             <Button 

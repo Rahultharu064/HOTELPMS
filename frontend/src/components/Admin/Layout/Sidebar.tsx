@@ -100,7 +100,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: AppS
               letterSpacing: '0.12em',
             }}
           >
-            Management
+            Main Menu
           </p>
         )}
 

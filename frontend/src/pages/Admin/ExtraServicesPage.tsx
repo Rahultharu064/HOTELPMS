@@ -102,14 +102,14 @@ export default function ExtraServicesPage() {
             <div className="w-2 h-8 bg-[#14532D] rounded-full" />
             Extra Services
           </h1>
-          <p className="text-gray-400 text-[11px] font-black uppercase tracking-[0.2em] mt-2 ml-6">Manage additional guest offerings & pricing</p>
+          <p className="text-gray-400 text-[11px] font-black uppercase tracking-[0.2em] mt-2 ml-6">Manage extra services and prices</p>
         </div>
 
         <Button
           onClick={() => handleOpenModal()}
           className="bg-[#14532D] hover:bg-[#111827] text-white px-8 h-14 rounded-2xl text-[11px] font-black uppercase tracking-widest transition-all shadow-xl shadow-[#14532D]/10 flex items-center gap-3"
         >
-          <Plus size={20} strokeWidth={3} /> Create Service Node
+          <Plus size={20} strokeWidth={3} /> Add Service
         </Button>
       </div>
 
@@ -196,7 +196,7 @@ export default function ExtraServicesPage() {
         <Modal 
           isOpen={isModalOpen} 
           onClose={handleCloseModal}
-          title={editingService ? 'Edit Service' : 'Create Service'}
+          title={editingService ? 'Edit Service' : 'Add Service'}
         >
           <ExtraServiceForm
             initialData={editingService}

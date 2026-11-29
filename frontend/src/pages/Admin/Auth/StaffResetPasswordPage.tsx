@@ -45,7 +45,7 @@ export const StaffResetPasswordPage: React.FC = () => {
       });
 
       if (response.success) {
-        toast.success("Security credentials updated successfully.");
+        toast.success("Password updated successfully.");
         // Update local context so mustChangePassword is false
         if (admin) {
           updateAdminUser({ ...admin, mustChangePassword: false });
@@ -57,7 +57,7 @@ export const StaffResetPasswordPage: React.FC = () => {
         else navigate('/admin');
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Failed to update security credentials.");
+      toast.error(error.response?.data?.message || "Couldn't update your password.");
     } finally {
       setLoading(false);
     }
@@ -77,7 +77,7 @@ export const StaffResetPasswordPage: React.FC = () => {
         else navigate('/admin');
       }
     } catch (error: any) {
-      toast.error("Failed to skip security setup.");
+      toast.error("Couldn't skip this step.");
     } finally {
       setLoading(false);
     }
@@ -94,8 +94,8 @@ export const StaffResetPasswordPage: React.FC = () => {
           <div className="inline-flex items-center justify-center h-16 w-16 rounded-[22px] bg-[#1F7A3A] text-white shadow-xl shadow-green-900/20 mb-6">
             <ShieldCheck size={32} />
           </div>
-          <h1 className="text-3xl font-black text-[#111827] tracking-tight mb-2">Update Credentials</h1>
-          <p className="text-sm font-medium text-gray-500">For security reasons, please choose a private password for your workstation.</p>
+          <h1 className="text-3xl font-black text-[#111827] tracking-tight mb-2">Change Password</h1>
+          <p className="text-sm font-medium text-gray-500">Please choose a new password that only you know.</p>
         </div>
 
         <div className="bg-white rounded-[32px] border border-gray-100 shadow-[0_20px_50px_rgba(0,0,0,0.04)] p-10">
@@ -118,7 +118,7 @@ export const StaffResetPasswordPage: React.FC = () => {
 
             {/* New Password */}
             <div className="space-y-2">
-              <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest ml-1">New Preferred Password</label>
+              <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest ml-1">New Password</label>
               <div className="relative">
                 <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                 <input
@@ -170,7 +170,7 @@ export const StaffResetPasswordPage: React.FC = () => {
               {loading ? (
                 <Loader2 className="animate-spin" size={20} />
               ) : (
-                <>Secure Workstation <ArrowRight size={18} /></>
+                <>Save Password <ArrowRight size={18} /></>
               )}
             </button>
             
@@ -195,8 +195,8 @@ export const StaffResetPasswordPage: React.FC = () => {
         </div>
 
         <p className="mt-8 text-center text-[10px] font-black text-gray-400 uppercase tracking-widest leading-loose">
-          Secure Terminal v4.2.0 • Antigravity Security Systems<br/>
-          Unauthorized Access is Strictly Prohibited
+          Hotel PMS • Staff Account<br/>
+          Please do not share your password with anyone
         </p>
       </motion.div>
     </div>

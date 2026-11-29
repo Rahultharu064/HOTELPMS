@@ -35,7 +35,7 @@ export const GlobalAssignmentModal: React.FC = () => {
       if (staffRes.success) setStaff(staffRes.data.filter((s: any) => s.status === 'on_duty'));
 
     } catch (error) {
-      toast.error("Failed to sync assignment data");
+      toast.error("Couldn't load assignment data");
     } finally {
       setLoading(false);
     }
@@ -53,7 +53,7 @@ export const GlobalAssignmentModal: React.FC = () => {
         status: 'cleaning',
         staffId: selectedStaffId,
         type: 'general',
-        notes: 'Assigned via Global Command'
+        notes: 'Assigned from housekeeping dashboard'
       });
       if (res.success) {
         toast.success('Task assigned successfully', { id: 'global-assign' });
@@ -69,7 +69,7 @@ export const GlobalAssignmentModal: React.FC = () => {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Global Task Assignment">
+    <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Assign Cleaning Task">
       <div className="space-y-8 p-2">
         {loading ? (
           <AdminSectionSkeleton />
@@ -96,7 +96,7 @@ export const GlobalAssignmentModal: React.FC = () => {
             </div>
 
             <div className="space-y-4">
-              <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">2. Assign Personnel</label>
+              <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">2. Assign Staff</label>
               <div className="grid grid-cols-1 gap-2">
                 {staff.map(s => (
                   <button
@@ -121,7 +121,7 @@ export const GlobalAssignmentModal: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-4 pt-4 border-t border-gray-50">
-              <button onClick={() => setIsOpen(false)} className="flex-1 py-4 border border-gray-100 rounded-2xl text-[11px] font-black uppercase text-gray-400 hover:bg-gray-50">Discard</button>
+              <button onClick={() => setIsOpen(false)} className="flex-1 py-4 border border-gray-100 rounded-2xl text-[11px] font-black uppercase text-gray-400 hover:bg-gray-50">Cancel</button>
               <button
                 onClick={handleAssign}
                 disabled={!selectedRoomId || !selectedStaffId}

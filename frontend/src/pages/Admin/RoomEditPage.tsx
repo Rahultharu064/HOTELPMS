@@ -141,9 +141,9 @@ export default function RoomEditPage() {
         <div>
           <h1 className="text-3xl font-black text-[#111827] tracking-tight uppercase flex items-center gap-4">
             <div className="w-2 h-8 bg-[#F59E0B] rounded-full" />
-            Edit Room Node
+            Edit Room
           </h1>
-          <p className="text-gray-400 text-[11px] font-black uppercase tracking-widest mt-1 ml-6">Modifying Inventory Record: {form.roomNumber}</p>
+          <p className="text-gray-400 text-[11px] font-black uppercase tracking-widest mt-1 ml-6">Editing Room: {form.roomNumber}</p>
         </div>
       </div>
 
@@ -156,7 +156,7 @@ export default function RoomEditPage() {
                 <Input name="name" value={form.name} onChange={handleChange} className="h-12 bg-gray-50 border-none rounded-2xl font-bold" />
               </div>
               <div className="space-y-2">
-                <label className="text-[11px] font-black uppercase tracking-widest text-gray-400 ml-1">Room Category</label>
+                <label className="text-[11px] font-black uppercase tracking-widest text-gray-400 ml-1">Room Type</label>
                 <Select
   name="roomTypeId"
   value={form.roomTypeId}
@@ -183,7 +183,7 @@ export default function RoomEditPage() {
 
           <Card className="p-10 rounded-[40px] border-none shadow-soft bg-white space-y-6">
              <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
-               <ImageIcon size={18} className="text-primary-green" /> Media Inventory
+               <ImageIcon size={18} className="text-primary-green" /> Photos
              </h3>
              <div className="grid grid-cols-4 gap-4">
                 {existingImages.map(img => (
@@ -235,10 +235,10 @@ export default function RoomEditPage() {
           <div className="space-y-4">
              <Button type="submit" disabled={saving} className="w-full h-16 bg-[#14532D] text-white rounded-[24px] font-black uppercase tracking-widest text-[12px] shadow-xl shadow-[#14532D]/20 flex items-center justify-center gap-3">
                {saving ? <Loader2 className="animate-spin" /> : <Save size={20} />}
-               Commit Changes
+               Save Changes
              </Button>
              <Button type="button" onClick={() => navigate('/admin/rooms')} className="w-full h-16 bg-white border border-gray-100 text-gray-400 rounded-[24px] font-black uppercase tracking-widest text-[11px] hover:bg-gray-50 transition-all">
-               Discard Edits
+               Cancel
              </Button>
           </div>
         </div>

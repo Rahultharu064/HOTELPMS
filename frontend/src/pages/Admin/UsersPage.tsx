@@ -54,7 +54,7 @@ const AdminUsersPage: React.FC = () => {
         setStaff(res.data);
       }
     } catch (error) {
-      toast.error("Failed to load staff records");
+      toast.error("Couldn't load staff");
     } finally {
       setLoading(false);
     }
@@ -72,7 +72,7 @@ const AdminUsersPage: React.FC = () => {
         fetchStaff();
       }
     } catch (error) {
-      toast.error("Failed to update status");
+      toast.error("Couldn't update status");
     }
   };
 
@@ -94,12 +94,12 @@ const AdminUsersPage: React.FC = () => {
     try {
       const res = await staffService.updateStaff(selectedStaff.id, editFormData);
       if (res.success) {
-        toast.success("Personnel record updated successfully");
+        toast.success("Staff member updated");
         setIsEditModalOpen(false);
         fetchStaff();
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Failed to update staff account");
+      toast.error(error.response?.data?.message || "Couldn't update staff member");
     }
   };
 
@@ -119,7 +119,7 @@ const AdminUsersPage: React.FC = () => {
         setIsSuccessModalOpen(true);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Failed to reset password");
+      toast.error(error.response?.data?.message || "Couldn't reset password");
     }
   };
 
@@ -139,7 +139,7 @@ const AdminUsersPage: React.FC = () => {
         setFormData({ name: '', email: '', role: 'front_office', phoneNumber: '' });
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Failed to create staff account");
+      toast.error(error.response?.data?.message || "Couldn't create staff account");
     }
   };
 
@@ -150,7 +150,7 @@ const AdminUsersPage: React.FC = () => {
   );
 
   const stats = [
-    { label: "Total Personnel", value: staff.length, icon: Users, color: "text-blue-600", bg: "bg-blue-50" },
+    { label: "Total Staff", value: staff.length, icon: Users, color: "text-blue-600", bg: "bg-blue-50" },
     { label: "On Duty", value: staff.filter(u => u.isActive).length, icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-50" },
     { label: "Front Office", value: staff.filter(u => u.role === 'front_office').length, icon: ShieldCheck, color: "text-amber-600", bg: "bg-amber-50" },
     { label: "Housekeeping", value: staff.filter(u => u.role === 'housekeeping').length, icon: XCircle, color: "text-rose-600", bg: "bg-rose-50" },
@@ -168,16 +168,16 @@ const AdminUsersPage: React.FC = () => {
         <div>
           <h1 className="text-3xl font-black text-[#111827] tracking-tight uppercase flex items-center gap-4">
             <div className="w-2 h-8 bg-[#14532D] rounded-full" />
-            Personnel Roster
+            Staff
           </h1>
-          <p className="text-neutral-text-secondary text-[11px] font-black uppercase tracking-[0.2em] mt-2 ml-6">Administer staff identities and access privileges</p>
+          <p className="text-neutral-text-secondary text-[11px] font-black uppercase tracking-[0.2em] mt-2 ml-6">Manage your hotel staff and their access</p>
         </div>
         <div className="flex items-center gap-4">
           <Button 
             onClick={() => setIsModalOpen(true)}
             className="bg-[#14532D] hover:bg-[#111827] text-white px-8 h-14 rounded-2xl text-[11px] font-black uppercase tracking-widest transition-all shadow-xl shadow-green-900/20 flex items-center gap-3"
           >
-            <UserPlus size={18} strokeWidth={3} /> Register Personnel
+            <UserPlus size={18} strokeWidth={3} /> Add Staff Member
           </Button>
         </div>
       </div>
@@ -212,13 +212,13 @@ const AdminUsersPage: React.FC = () => {
             <input 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Query by identity, role or mail..." 
+              placeholder="Search by name, role or email..." 
               className="w-full pl-16 pr-6 py-4 bg-gray-50 border-none rounded-2xl text-sm font-bold focus:ring-4 focus:ring-[#14532D]/5 transition-all outline-none"
             />
           </div>
           <div className="flex items-center gap-3">
             <Button variant="ghost" className="h-12 px-6 rounded-2xl bg-gray-50 text-[11px] font-black uppercase tracking-widest text-gray-400 hover:text-[#111827] flex items-center gap-2">
-              <Filter size={16} /> Filters
+              <Filter size={16} /> Filter
             </Button>
             <Button variant="ghost" className="h-12 px-6 rounded-2xl bg-gray-50 text-[11px] font-black uppercase tracking-widest text-gray-400 hover:text-[#111827] flex items-center gap-2">
               <Download size={16} /> Export
@@ -235,10 +235,10 @@ const AdminUsersPage: React.FC = () => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-gray-50/50">
-                <th className="px-10 py-7 text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Identity Details</th>
-                <th className="px-10 py-7 text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Designation</th>
+                <th className="px-10 py-7 text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Staff Member</th>
+                <th className="px-10 py-7 text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Role</th>
                 <th className="px-10 py-7 text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Status</th>
-                <th className="px-10 py-7 text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 text-right">Operations</th>
+                <th className="px-10 py-7 text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
@@ -308,7 +308,7 @@ const AdminUsersPage: React.FC = () => {
         {filteredStaff.length === 0 && (
           <div className="py-32 flex flex-col items-center justify-center gap-6 opacity-30">
             <Users size={64} strokeWidth={1} />
-            <p className="text-[11px] font-black uppercase tracking-[0.3em]">No personnel records found</p>
+            <p className="text-[11px] font-black uppercase tracking-[0.3em]">No staff found</p>
           </div>
         )}
         </>
@@ -319,12 +319,12 @@ const AdminUsersPage: React.FC = () => {
       <Modal 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)}
-        title="Register Personnel"
+        title="Add Staff Member"
       >
         <form onSubmit={handleSubmit} className="p-4 space-y-8">
            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                 <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Full Legal Name</label>
+                 <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Full Name</label>
                  <input 
                     required
                     value={formData.name}
@@ -334,7 +334,7 @@ const AdminUsersPage: React.FC = () => {
                  />
               </div>
               <div className="space-y-2">
-                 <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Official Email</label>
+                 <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Email Address</label>
                  <input 
                     required
                     type="email"
@@ -347,7 +347,7 @@ const AdminUsersPage: React.FC = () => {
            </div>
            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                 <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Workstation Role</label>
+                 <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Role</label>
                  <Select 
                     value={formData.role}
                     onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setFormData({ ...formData, role: e.target.value })}
@@ -360,7 +360,7 @@ const AdminUsersPage: React.FC = () => {
                  </Select>
               </div>
               <div className="space-y-2">
-                 <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Contact Signal</label>
+                 <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Phone Number</label>
                  <input 
                     required
                     value={formData.phoneNumber}
@@ -373,7 +373,7 @@ const AdminUsersPage: React.FC = () => {
            <div className="pt-6 flex gap-4">
               <Button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 h-14 rounded-2xl bg-gray-50 text-gray-400 text-[11px] font-black uppercase tracking-widest hover:bg-gray-100">Cancel</Button>
               <Button type="submit" className="flex-[2] h-14 rounded-2xl bg-[#14532D] text-white text-[11px] font-black uppercase tracking-widest hover:bg-[#111827] shadow-xl shadow-green-900/20 transition-all">
-                Authorize Personnel
+                Create Account
               </Button>
            </div>
         </form>
@@ -383,12 +383,12 @@ const AdminUsersPage: React.FC = () => {
       <Modal 
         isOpen={isEditModalOpen} 
         onClose={() => setIsEditModalOpen(false)}
-        title="Update Personnel Details"
+        title="Edit Staff Member"
       >
         <form onSubmit={handleEditSubmit} className="p-4 space-y-8">
            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                 <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Full Legal Name</label>
+                 <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Full Name</label>
                  <input 
                     required
                     value={editFormData.name}
@@ -398,7 +398,7 @@ const AdminUsersPage: React.FC = () => {
                  />
               </div>
               <div className="space-y-2">
-                 <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Official Email</label>
+                 <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Email Address</label>
                  <input 
                     required
                     type="email"
@@ -411,7 +411,7 @@ const AdminUsersPage: React.FC = () => {
            </div>
            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                 <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Workstation Role</label>
+                 <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Role</label>
                  <Select 
                     value={editFormData.role}
                     onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setEditFormData({ ...editFormData, role: e.target.value })}
@@ -424,7 +424,7 @@ const AdminUsersPage: React.FC = () => {
                  </Select>
               </div>
               <div className="space-y-2">
-                 <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Contact Signal</label>
+                 <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">Phone Number</label>
                  <input 
                     required
                     value={editFormData.phoneNumber}
@@ -439,7 +439,7 @@ const AdminUsersPage: React.FC = () => {
               <div className="flex gap-3">
                  <AlertTriangle size={18} className="text-red-600 shrink-0 mt-0.5" />
                  <p className="text-[10px] font-bold text-red-800 leading-relaxed uppercase tracking-wide">
-                    Critical Operation: Resetting the password will generate a new temporary credential and force the user to update it upon login.
+                    This will create a new temporary password for {selectedStaff?.name}. They'll be asked to change it the next time they log in.
                  </p>
               </div>
               <Button 
@@ -447,12 +447,12 @@ const AdminUsersPage: React.FC = () => {
                 onClick={handleResetPassword}
                 className="w-full h-12 bg-white text-red-600 border border-red-100 hover:bg-red-600 hover:text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all"
               >
-                Reset Workstation Password
+                Reset Password
               </Button>
            </div>
 
            <div className="pt-6 flex gap-4">
-              <Button type="button" onClick={() => setIsEditModalOpen(false)} className="flex-1 h-14 rounded-2xl bg-gray-50 text-gray-400 text-[11px] font-black uppercase tracking-widest hover:bg-gray-100">Discard</Button>
+              <Button type="button" onClick={() => setIsEditModalOpen(false)} className="flex-1 h-14 rounded-2xl bg-gray-50 text-gray-400 text-[11px] font-black uppercase tracking-widest hover:bg-gray-100">Cancel</Button>
               <Button type="submit" className="flex-[2] h-14 rounded-2xl bg-[#14532D] text-white text-[11px] font-black uppercase tracking-widest hover:bg-[#111827] shadow-xl shadow-green-900/20 transition-all">
                 Save Changes
               </Button>
@@ -464,7 +464,7 @@ const AdminUsersPage: React.FC = () => {
       <Modal 
         isOpen={isSuccessModalOpen} 
         onClose={() => setIsSuccessModalOpen(false)}
-        title="Account Authorized"
+        title="Account Ready"
       >
         <div className="p-8 space-y-8 text-center">
            <div className="w-20 h-20 bg-emerald-50 text-emerald-600 rounded-[28px] flex items-center justify-center mx-auto shadow-sm">
@@ -472,12 +472,12 @@ const AdminUsersPage: React.FC = () => {
            </div>
            
            <div>
-              <h3 className="text-xl font-black text-[#111827] tracking-tight">{createdStaffInfo?.name} authorized successfully!</h3>
-              <p className="text-xs font-bold text-gray-400 mt-2">A temporary security credential has been generated.</p>
+              <h3 className="text-xl font-black text-[#111827] tracking-tight">{createdStaffInfo?.name} is all set!</h3>
+              <p className="text-xs font-bold text-gray-400 mt-2">A temporary password has been created for this account.</p>
            </div>
 
            <div className="p-8 bg-gray-50 rounded-[32px] border border-gray-100 relative group">
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Temporary Workstation Password</p>
+              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Temporary Password</p>
               <div className="flex items-center justify-center gap-4">
                  <span className="text-3xl font-black text-[#14532D] tracking-widest font-mono select-all">
                    {createdStaffInfo?.temporaryPassword}
@@ -494,7 +494,7 @@ const AdminUsersPage: React.FC = () => {
            <div className="flex items-start gap-4 p-6 bg-amber-50 rounded-2xl border border-amber-100 text-left">
               <AlertTriangle size={20} className="text-amber-500 shrink-0 mt-0.5" />
               <p className="text-[10px] font-bold text-amber-800 leading-relaxed uppercase tracking-wide">
-                IMPORTANT: Give this password to the staff member. They will be required to change it upon their first login for security purposes. This password will not be shown again.
+                Share this password with the staff member. They'll be asked to change it the first time they log in. It won't be shown again.
               </p>
            </div>
 
@@ -502,7 +502,7 @@ const AdminUsersPage: React.FC = () => {
              onClick={() => setIsSuccessModalOpen(false)}
              className="w-full h-14 bg-[#111827] text-white rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-xl shadow-gray-900/20"
            >
-             Continue to Roster
+             Done
            </Button>
         </div>
       </Modal>

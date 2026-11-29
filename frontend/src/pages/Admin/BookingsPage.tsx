@@ -36,7 +36,7 @@ export default function AdminBookingsPage() {
         setBookings(res.data.bookings);
       }
     } catch (error) {
-      toast.error('Failed to fetch bookings');
+      toast.error('Couldn\'t load bookings');
     } finally {
       setLoading(false);
     }
@@ -72,13 +72,13 @@ export default function AdminBookingsPage() {
         <div>
           <h1 className="text-3xl font-black text-[#111827] tracking-tight uppercase flex items-center gap-4">
             <div className="w-2 h-8 bg-[#14532D] rounded-full" />
-            Reservation Ledger
+            Bookings
           </h1>
-          <p className="text-[11px] font-black text-neutral-text-secondary uppercase tracking-[0.2em] mt-2 ml-6">Global booking management & operational flow</p>
+          <p className="text-[11px] font-black text-neutral-text-secondary uppercase tracking-[0.2em] mt-2 ml-6">All guest bookings in one place</p>
         </div>
         <div className="flex items-center gap-3">
           <button className="h-14 px-6 bg-white border border-neutral-border/50 rounded-2xl flex items-center gap-3 text-[11px] font-black uppercase tracking-widest text-neutral-text-secondary hover:bg-neutral-light transition-all shadow-sm">
-            <Download size={16} /> Export Audit
+            <Download size={16} /> Export
           </button>
         </div>
       </div>
@@ -99,7 +99,7 @@ export default function AdminBookingsPage() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="h-16 px-8 bg-white border border-neutral-border/50 rounded-3xl text-[11px] font-black uppercase tracking-widest text-primary-dark focus:outline-none focus:ring-4 focus:ring-primary-green/5 shadow-sm appearance-none min-w-[200px] cursor-pointer"
-            title="Filter by Occupation Status"
+            title="Filter by status"
           >
             <option value="all">All Statuses</option>
             <option value="pending">Pending</option>
@@ -108,7 +108,7 @@ export default function AdminBookingsPage() {
             <option value="checked_out">Checked Out</option>
             <option value="cancelled">Cancelled</option>
           </select>
-          <button title="Apply Fine Filters" className="h-16 w-16 bg-primary-dark text-white rounded-3xl flex items-center justify-center hover:bg-primary-green transition-all shadow-xl shadow-primary-dark/10">
+          <button title="Filter bookings" className="h-16 w-16 bg-primary-dark text-white rounded-3xl flex items-center justify-center hover:bg-primary-green transition-all shadow-xl shadow-primary-dark/10">
             <Filter size={20} />
           </button>
         </div>
@@ -123,11 +123,11 @@ export default function AdminBookingsPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-neutral-light/50">
-                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Identifier</th>
+                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Booking No.</th>
                   <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Guest</th>
-                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Occupancy Details</th>
+                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Stay Details</th>
                   <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Amount</th>
-                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Operational Status</th>
+                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Status</th>
                   <th className="px-10 py-8"></th>
                 </tr>
               </thead>
@@ -187,7 +187,7 @@ export default function AdminBookingsPage() {
                       </span>
                     </td>
                     <td className="px-10 py-8 text-right">
-                      <button title="Administrative Actions" className="p-3 rounded-xl hover:bg-white text-neutral-text-secondary hover:text-primary-dark hover:shadow-sm transition-all border border-transparent hover:border-neutral-border/30">
+                      <button title="Actions" className="p-3 rounded-xl hover:bg-white text-neutral-text-secondary hover:text-primary-dark hover:shadow-sm transition-all border border-transparent hover:border-neutral-border/30">
                         <MoreVertical size={20} />
                       </button>
                     </td>
@@ -202,8 +202,8 @@ export default function AdminBookingsPage() {
               <Calendar size={48} />
             </div>
             <div className="text-center">
-              <p className="text-[11px] font-black uppercase tracking-[0.3em] text-neutral-text-secondary">Zero Transactions Found</p>
-              <p className="text-sm font-bold text-neutral-text-secondary/60 mt-2">Adjust your filters or verify incoming signals</p>
+              <p className="text-[11px] font-black uppercase tracking-[0.3em] text-neutral-text-secondary">No bookings found</p>
+              <p className="text-sm font-bold text-neutral-text-secondary/60 mt-2">Try changing your search or filters</p>
             </div>
           </div>
         )}

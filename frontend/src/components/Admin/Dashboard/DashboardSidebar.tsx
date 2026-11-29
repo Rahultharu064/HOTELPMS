@@ -40,7 +40,7 @@ export function DashboardSidebar() {
         className="bg-white rounded-2xl border border-neutral-border/30 shadow-sm p-4"
       >
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-xs font-bold text-primary-dark tracking-tight">Trip Listing</h3>
+          <h3 className="text-xs font-bold text-primary-dark tracking-tight">Calendar</h3>
           <div className="flex items-center gap-1">
             <button className="p-1 hover:bg-neutral-light rounded-lg transition-colors">
               <ChevronLeft size={14} className="text-neutral-text-secondary" />

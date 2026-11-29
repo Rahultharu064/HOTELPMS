@@ -228,7 +228,7 @@ export default function CreateRoom({ onCancel, onSuccess }: { onCancel: () => vo
         onSuccess?.();
       }
     } catch (error: any) {
-      toast.error(error.message || 'Failed to create room');
+      toast.error(error.message || "Couldn't create room");
     } finally {
       setIsLoading(false);
     }
@@ -247,7 +247,7 @@ export default function CreateRoom({ onCancel, onSuccess }: { onCancel: () => vo
             <div>
               <h2 className="text-3xl font-black text-white tracking-tight">Create New Room</h2>
               <p className="text-sm font-bold text-white/70 uppercase tracking-[0.3em] mt-1 flex items-center gap-2">
-                <Sparkles size={14} className="text-primary-gold" /> Inventory Addition
+                <Sparkles size={14} className="text-primary-gold" /> New Room
               </p>
             </div>
           </div>
@@ -286,7 +286,7 @@ export default function CreateRoom({ onCancel, onSuccess }: { onCancel: () => vo
                 <div className="flex gap-3">
                   <Select
                     name="roomType"
-                    title="Select room category"
+                    title="Select room type"
                     value={form.roomType}
                     onChange={handleChange}
                     options={roomTypes.map(rt => ({ value: rt.id, label: rt.name }))}
@@ -328,7 +328,7 @@ export default function CreateRoom({ onCancel, onSuccess }: { onCancel: () => vo
 
               <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-[2px] text-neutral-text-secondary ml-1 flex items-center gap-2">
-                  <Layers size={12} className="text-primary-green" /> Floor Level
+                  <Layers size={12} className="text-primary-green" /> Floor
                 </label>
                 <Input
                   name="floor"
@@ -385,7 +385,7 @@ export default function CreateRoom({ onCancel, onSuccess }: { onCancel: () => vo
 
               <div className="space-y-2">
                 <label className="text-[11px] font-black uppercase tracking-[2px] text-neutral-text-secondary ml-1 flex items-center gap-2">
-                   <Users size={12} className="text-primary-green" /> Bed Configuration
+                   <Users size={12} className="text-primary-green" /> Bed Setup
                 </label>
                 <Input
                   name="numBeds"
@@ -429,10 +429,10 @@ export default function CreateRoom({ onCancel, onSuccess }: { onCancel: () => vo
                )}
 
                <div className="flex-1">
-                  <label className="text-[10px] font-black uppercase tracking-wider text-neutral-text-secondary ml-1 flex items-center gap-1.5"><Settings size={12} /> Unit Status</label>
+                  <label className="text-[10px] font-black uppercase tracking-wider text-neutral-text-secondary ml-1 flex items-center gap-1.5"><Settings size={12} /> Room Status</label>
                   <Select
                     name="status"
-                    title="Change unit status"
+                    title="Change room status"
                     value={form.status}
                     onChange={handleChange}
                     className="w-full mt-1 px-4 h-10 bg-white border-none rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-green font-bold text-xs shadow-soft transition-all"
@@ -457,7 +457,7 @@ export default function CreateRoom({ onCancel, onSuccess }: { onCancel: () => vo
                  value={form.description}
                  onChange={handleChange}
                  rows={5}
-                 placeholder="Highlight the unique features of this room..."
+                 placeholder="Describe this room..."
                  className="w-full p-5 bg-neutral-light border-none rounded-[32px] focus:outline-none focus:ring-2 focus:ring-primary-green font-medium text-sm transition-all resize-none shadow-inner"
                />
              </div>
@@ -537,7 +537,7 @@ export default function CreateRoom({ onCancel, onSuccess }: { onCancel: () => vo
             onClick={onCancel}
             className="rounded-2xl px-10 h-14 text-xs font-black uppercase tracking-[0.2em] text-neutral-text-secondary hover:bg-neutral-light transition-all"
           >
-            Discard
+            Cancel
           </Button>
           <Button
             type="submit"
@@ -562,7 +562,7 @@ export default function CreateRoom({ onCancel, onSuccess }: { onCancel: () => vo
         <Modal 
           isOpen={showRoomTypeModal} 
           onClose={() => setShowRoomTypeModal(false)}
-          title="Create Room Category"
+          title="Create Room Type"
         >
           <RoomTypeForm
             onSubmit={handleCreateRoomType}

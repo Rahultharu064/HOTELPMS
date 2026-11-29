@@ -58,7 +58,7 @@ export function DashboardPage() {
           positive={true}
         />
         <StatCard
-          label="Revenue (MTD)"
+          label="Revenue (This Month)"
           value="$45,280"
           icon={DollarSign}
           color="text-primary-orange"

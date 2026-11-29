@@ -86,7 +86,7 @@ export default function RoomDetailsPage() {
           <div>
             <h1 className="text-3xl font-black text-[#111827] tracking-tight uppercase flex items-center gap-4">
               <div className="w-2 h-8 bg-[#14532D] rounded-full" />
-              Room Profile
+              Room Details
             </h1>
             <p className="text-gray-400 text-[11px] font-black uppercase tracking-widest mt-1 ml-6">Room ID: {room.roomNumber}</p>
           </div>
@@ -151,7 +151,7 @@ export default function RoomDetailsPage() {
                 </div>
 
                 <p className="text-gray-500 leading-relaxed text-lg">
-                  {room.description || "No description provided for this room entry."}
+                  {room.description || "No description added yet."}
                 </p>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-6 border-t border-gray-50">
@@ -227,7 +227,7 @@ export default function RoomDetailsPage() {
            <Card className="p-10 rounded-[40px] border-none shadow-soft bg-white space-y-8 relative overflow-hidden group">
               <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-full blur-3xl -mr-16 -mt-16 opacity-50 group-hover:scale-150 transition-transform duration-1000" />
               <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 relative z-10">
-                 <Clock size={18} className="text-[#14532D]" /> Operational Log
+                 <Clock size={18} className="text-[#14532D]" /> History
               </h3>
               <div className="space-y-6 relative z-10">
                  <div className="flex gap-4">
@@ -255,7 +255,7 @@ export default function RoomDetailsPage() {
               <div className="absolute top-0 right-0 w-48 h-48 bg-[#14532D]/20 rounded-full blur-[80px] pointer-events-none" />
               <AlertTriangle className="text-[#F59E0B]" size={32} />
               <h4 className="text-xl font-black">Housekeeping Note</h4>
-              <p className="text-white/40 text-sm leading-relaxed">This room is currently marked as <span className="text-white font-bold">{room.status}</span>. Ensure inventory checks are performed before the next check-in.</p>
+              <p className="text-white/40 text-sm leading-relaxed">This room is currently marked as <span className="text-white font-bold">{room.status}</span>. Please check the room before the next check-in.</p>
               <button className="w-full py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all">
                  Update Status
               </button>

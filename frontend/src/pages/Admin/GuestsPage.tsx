@@ -36,7 +36,7 @@ export default function AdminGuestsPage() {
         setGuests(res.data.guests);
       }
     } catch (error) {
-      toast.error('Failed to fetch guests record');
+      toast.error('Couldn\'t load guests');
     } finally {
       setLoading(false);
     }
@@ -64,9 +64,9 @@ export default function AdminGuestsPage() {
       {/* Analytics Overlays */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
          {[
-           { label: 'Total Registered', value: guests.length.toString(), icon: Users, color: 'text-amber-600', bg: 'bg-amber-50' },
-           { label: 'Guests with spend over Rs. 50,000', value: guests.filter(g => Number(g.totalSpent) > 50000).length.toString(), icon: TrendingUp, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-           { label: 'Guest countries', value: new Set(guests.map(g => g.country)).size.toString(), icon: Globe, color: 'text-blue-600', bg: 'bg-blue-50' }
+           { label: 'Total Guests', value: guests.length.toString(), icon: Users, color: 'text-amber-600', bg: 'bg-amber-50' },
+           { label: 'Guests over Rs. 50,000', value: guests.filter(g => Number(g.totalSpent) > 50000).length.toString(), icon: TrendingUp, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+           { label: 'Countries', value: new Set(guests.map(g => g.country)).size.toString(), icon: Globe, color: 'text-blue-600', bg: 'bg-blue-50' }
          ].map((stat, i) => (
            <div key={i} className="p-8 bg-white border border-neutral-border/40 rounded-[40px] shadow-sm flex items-center justify-between group hover:border-primary-green/30 transition-all duration-500">
               <div className="flex flex-col gap-1">
@@ -91,8 +91,8 @@ export default function AdminGuestsPage() {
             className="w-full pl-16 pr-6 h-16 bg-white border border-neutral-border/50 rounded-3xl text-sm font-bold focus:outline-none focus:ring-4 focus:ring-primary-green/5 focus:border-primary-green transition-all shadow-sm"
           />
         </div>
-        <button title="Apply Fine Filters" className="h-16 px-8 bg-white border border-neutral-border/50 rounded-3xl flex items-center gap-3 text-[11px] font-black uppercase tracking-widest text-neutral-text-secondary hover:bg-neutral-light transition-all shadow-sm">
-           <Filter size={20} /> Filters
+        <button title="Filter guests" className="h-16 px-8 bg-white border border-neutral-border/50 rounded-3xl flex items-center gap-3 text-[11px] font-black uppercase tracking-widest text-neutral-text-secondary hover:bg-neutral-light transition-all shadow-sm">
+           <Filter size={20} /> Filter
         </button>
       </div>
 
@@ -105,11 +105,11 @@ export default function AdminGuestsPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-neutral-light/50">
-                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Identity Profile</th>
-                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Verification</th>
-                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Contact Channels</th>
-                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Historical Frequency</th>
-                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Contribution</th>
+                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Guest</th>
+                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Verified</th>
+                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Contact</th>
+                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Stays</th>
+                  <th className="px-10 py-8 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-text-secondary">Total Spent</th>
                   <th className="px-10 py-8"></th>
                 </tr>
               </thead>
@@ -143,7 +143,7 @@ export default function AdminGuestsPage() {
                                  onClick={() => { setSelectedGuest(guest); setIsDocModalOpen(true); }}
                                  className="flex items-center gap-1.5 text-[9px] font-black text-primary-gold uppercase tracking-widest hover:underline"
                               >
-                                 <Eye size={10} /> View Credentials
+                                 <Eye size={10} /> View ID
                               </button>
                            </div>
                         ) : (
@@ -168,7 +168,7 @@ export default function AdminGuestsPage() {
                              <span className="text-[14px] font-black text-primary-dark flex items-center gap-1.5 leading-none">
                                 {guest.totalBookings || 0} <Hotel size={12} className="text-neutral-text-secondary" />
                              </span>
-                             <span className="text-[9px] font-black text-neutral-text-secondary uppercase tracking-[0.2em] mt-1.5">Successful Stays</span>
+                             <span className="text-[9px] font-black text-neutral-text-secondary uppercase tracking-[0.2em] mt-1.5">Stays</span>
                           </div>
                        </div>
                     </td>
@@ -179,7 +179,7 @@ export default function AdminGuestsPage() {
                        </div>
                     </td>
                     <td className="px-10 py-8 text-right">
-                       <button title="Patron Actions" className="p-3 rounded-xl hover:bg-white text-neutral-text-secondary hover:text-primary-dark transition-all border border-transparent hover:border-neutral-border/30">
+                       <button title="Actions" className="p-3 rounded-xl hover:bg-white text-neutral-text-secondary hover:text-primary-dark transition-all border border-transparent hover:border-neutral-border/30">
                           <MoreVertical size={20} />
                        </button>
                     </td>
@@ -195,7 +195,7 @@ export default function AdminGuestsPage() {
              </div>
              <div className="text-center">
                 <p className="text-[11px] font-black uppercase tracking-[0.3em] text-neutral-text-secondary">No guests found</p>
-                <p className="text-sm font-bold text-neutral-text-secondary/60 mt-2">Global reconnaissance complete. No matching identities detected.</p>
+                <p className="text-sm font-bold text-neutral-text-secondary/60 mt-2">Try a different search.</p>
              </div>
           </div>
         )}
@@ -223,13 +223,13 @@ export default function AdminGuestsPage() {
                            <ShieldCheck size={20} strokeWidth={3} />
                         </div>
                         <div>
-                           <h3 className="text-lg font-black text-primary-dark tracking-tight uppercase">Identity Verification</h3>
+                           <h3 className="text-lg font-black text-primary-dark tracking-tight uppercase">ID Verification</h3>
                            <p className="text-[10px] font-bold text-neutral-text-secondary uppercase tracking-widest">{selectedGuest.firstName} {selectedGuest.lastName} • {selectedGuest.idType?.replace('_', ' ')}: {selectedGuest.idNumber}</p>
                         </div>
                      </div>
                      <button 
                         onClick={() => setIsDocModalOpen(false)}
-                        title="Close Verification View"
+                        title="Close"
                         className="h-10 w-10 rounded-xl bg-white border border-neutral-border/40 flex items-center justify-center text-neutral-text-secondary hover:text-red-500 transition-colors shadow-sm"
                      >
                         <X size={18} strokeWidth={3} />
@@ -248,13 +248,13 @@ export default function AdminGuestsPage() {
                   </div>
                   <div className="p-8 bg-neutral-light/20 border-t border-neutral-border/10 flex justify-between items-center">
                      <p className="text-[10px] font-bold text-neutral-text-secondary uppercase tracking-widest max-w-[300px]">
-                        This document is AES-256-GCM encrypted. Authorization is required for live delivery.
+                        This document is stored securely and only shown here.
                      </p>
                      <button 
                         onClick={() => setIsDocModalOpen(false)}
                         className="px-8 h-12 bg-primary-dark text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#14532D] transition-all shadow-lg"
                      >
-                        Secure Close
+                        Close
                      </button>
                   </div>
                </motion.div>

@@ -44,7 +44,7 @@ const StaffAssignmentPage: React.FC = () => {
       if (staffRes.success) setStaff(staffRes.data);
       if (roomsRes.success) setRooms(roomsRes.data);
     } catch (error) {
-      toast.error("Failed to load staff roster");
+      toast.error("Couldn't load staff list");
     } finally {
       setLoading(false);
     }
@@ -84,7 +84,7 @@ const StaffAssignmentPage: React.FC = () => {
             <div className="w-2 h-8 bg-[#14532D] rounded-full" />
             Staff & Assignments
           </h1>
-          <p className="text-gray-400 text-[11px] font-black uppercase tracking-[0.2em] mt-2 ml-6">Manage floor personnel and cleaning duty allocations</p>
+          <p className="text-gray-400 text-[11px] font-black uppercase tracking-[0.2em] mt-2 ml-6">Assign cleaning tasks to your housekeeping staff</p>
         </div>
         <div className="flex items-center gap-3">
           <Button
@@ -163,7 +163,7 @@ const StaffAssignmentPage: React.FC = () => {
                   onClick={() => setIsAddModalOpen(true)}
                   className="mt-6 text-[#14532D] text-[10px] font-black uppercase tracking-widest hover:underline"
                 >
-                  Register New Staff Member
+                  Add New Staff Member
                 </button>
               </div>
             )}
@@ -176,7 +176,7 @@ const StaffAssignmentPage: React.FC = () => {
             <div className="absolute top-0 right-0 w-48 h-48 bg-[#14532D] rounded-full blur-[80px] opacity-20" />
             <Zap className="text-[#F59E0B] mb-6" size={32} />
             <h2 className="text-2xl font-black mb-4 uppercase tracking-tight">Bulk Assignment</h2>
-            <p className="text-white/40 text-[11px] font-bold uppercase tracking-widest leading-relaxed mb-10">Assign room blocks to available personnel.</p>
+            <p className="text-white/40 text-[11px] font-bold uppercase tracking-widest leading-relaxed mb-10">Assign rooms to available staff.</p>
 
             <div className="grid grid-cols-2 gap-3">
               {[1, 2, 3, 4].map(f => (
@@ -197,7 +197,7 @@ const StaffAssignmentPage: React.FC = () => {
       <Modal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
-        title="Register Housekeeping Staff"
+        title="Add Housekeeping Staff"
       >
         <form onSubmit={handleAddStaff} className="space-y-6 p-2">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -260,7 +260,7 @@ const StaffAssignmentPage: React.FC = () => {
               type="submit"
               className="flex-[2] py-4 bg-[#14532D] text-white rounded-2xl text-[11px] font-black uppercase tracking-widest hover:bg-[#111827] transition-all shadow-xl shadow-[#14532D]/20"
             >
-              Confirm Registration
+              Add Staff
             </Button>
           </div>
         </form>

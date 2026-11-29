@@ -62,7 +62,7 @@ export function RoomTypeForm({ initialData, onSubmit, onCancel, isLoading }: Roo
                 {initialData ? 'Update Room Type' : 'Create New Room Type'}
               </h2>
               <p className="text-xs font-medium text-white/70 uppercase tracking-widest mt-0.5">
-                Room Classification & Details
+                Room type details
               </p>
             </div>
           </div>

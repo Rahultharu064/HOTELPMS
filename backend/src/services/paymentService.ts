@@ -4,6 +4,7 @@ import { HttpStatus } from '../constants';
 import { PaymentMethod, PaymentStatus, Prisma } from '@prisma/client';
 import { config } from '../config';
 import crypto from 'crypto';
+import { sendBookingRefundEmail } from '../utils/mail';
 
 export class PaymentService {
   async initiatePayment(data: { bookingId?: number; serviceOrderId?: number; amount: number; method: string; returnUrl?: string }) {
@@ -207,6 +208,54 @@ export class PaymentService {
           await prisma.serviceOrder.update({ where: { id: payment.serviceOrderId }, data: { status: 'confirmed' } });
        }
     }
+  }
+
+  async refundPayment(paymentId: number, reason: string, amount?: number) {
+    const payment = await prisma.payment.findUnique({
+      where: { id: paymentId },
+      include: { booking: { include: { guest: true } } },
+    });
+
+    if (!payment) {
+      throw new ApiError(HttpStatus.NOT_FOUND, 'Payment not found');
+    }
+
+    if (payment.status === 'refunded') {
+      throw new ApiError(HttpStatus.BAD_REQUEST, 'This payment has already been refunded');
+    }
+
+    if (payment.status !== 'completed') {
+      throw new ApiError(HttpStatus.BAD_REQUEST, 'Only completed payments can be refunded');
+    }
+
+    const refundAmount = amount != null ? amount : Number(payment.amount);
+    if (refundAmount <= 0 || refundAmount > Number(payment.amount)) {
+      throw new ApiError(HttpStatus.BAD_REQUEST, 'Invalid refund amount');
+    }
+
+    const existingData = (payment.paymentData as Record<string, any>) || {};
+    const updated = await prisma.payment.update({
+      where: { id: paymentId },
+      data: {
+        status: 'refunded',
+        paymentData: {
+          ...existingData,
+          refund: {
+            amount: refundAmount,
+            reason,
+            refundedAt: new Date().toISOString(),
+          },
+        },
+      },
+    });
+
+    if (payment.booking?.guest?.email) {
+      sendBookingRefundEmail(payment.booking.guest.email, payment.booking, refundAmount).catch((err) =>
+        console.error('[BookingRefundEmailError]:', err)
+      );
+    }
+
+    return { payment: updated, refundAmount };
   }
 
   async getAllPayments(filters: { 

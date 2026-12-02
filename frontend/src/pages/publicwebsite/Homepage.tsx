@@ -9,10 +9,33 @@ import FacilitiesSection from '../../components/publicwebsite/Homepage/Sections/
 import { ReviewsSection } from '../../routes/lazyPages';
 import { Button } from '../../components/ui/Button';
 import { ReviewsSectionSkeleton } from '../../components/ui/skeletons/PageSkeletons';
+import Seo from '../../components/seo/Seo';
 
 export const Homepage: React.FC = () => {
   return (
     <main className="overflow-x-hidden">
+      <Seo
+        title="Itahari's Comfortable Stay"
+        description="Itahari Namuna Hotel — comfortable rooms and suites, warm hospitality, and honest rates in Itahari, Sunsari, Nepal. Book your stay online."
+        canonical="/"
+        type="website"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Hotel',
+          name: 'Itahari Namuna Hotel',
+          description: 'Comfortable rooms and suites with warm hospitality in Itahari, Nepal.',
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'Itahari',
+            addressRegion: 'Sunsari',
+            addressCountry: 'NP',
+          },
+          telephone: '985-2066332',
+          email: 'royalresort2002@gmail.com',
+          url: typeof window !== 'undefined' ? window.location.origin : undefined,
+          priceRange: 'Rs. 3,000 - Rs. 15,000',
+        }}
+      />
       <HeroSection />
       <div id="homepage-content" className="scroll-mt-24 pt-0 lg:pt-14">
         <RoomTypeSection />

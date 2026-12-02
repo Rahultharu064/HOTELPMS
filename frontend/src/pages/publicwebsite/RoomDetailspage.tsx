@@ -32,6 +32,8 @@ import { roomService } from "../../services/roomService";
 import type { Room } from "../../services/roomService";
 import { getImageUrl } from "../../services/api";
 import { toast } from "react-hot-toast";
+import { useCurrency } from "../../context/CurrencyContext";
+import Seo from "../../components/seo/Seo";
 
 const iconMap: Record<string, React.ElementType> = {
   "Free Wi-Fi": Wifi,
@@ -99,6 +101,7 @@ const BulletList = ({ items }: { items: string[] }) => (
 
 export const RoomDetailspage = () => {
   const { slug } = useParams<{ slug: string }>();
+  const { format } = useCurrency();
   const [room, setRoom] = useState<Room | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeImage, setActiveImage] = useState(0);
@@ -194,12 +197,40 @@ export const RoomDetailspage = () => {
 
   const reviewsList = room.roomType?.reviews || [];
   const ratingSummary = room.ratingSummary || { averageRating: 0, totalReviews: 0 };
-  const formattedPrice = Number(room.basePrice).toLocaleString();
+  const formattedPrice = format(Number(room.basePrice));
   const isAvailable = room.status === "available";
   const bookingUrl = `/booking?room=${room.id}&checkIn=${bookingDates.checkIn}&checkOut=${bookingDates.checkOut}&adults=${guests.adults}&children=${guests.children}`;
 
   return (
     <div className="min-h-screen bg-white">
+      <Seo
+        title={`${room.name} · ${room.roomType?.name ?? "Room"}`}
+        description={
+          room.description?.slice(0, 155) ||
+          `Book ${room.name} at Itahari Namuna Hotel — a comfortable stay in Itahari, Nepal.`
+        }
+        canonical={`/rooms/${room.slug}`}
+        image={images[0]}
+        type="product"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "HotelRoom",
+          name: room.name,
+          description: room.description || undefined,
+          bed: room.roomType?.name,
+          occupancy: { "@type": "QuantitativeValue", maxValue: room.capacity },
+          image: images,
+          offers: {
+            "@type": "Offer",
+            price: Number(room.basePrice),
+            priceCurrency: "NPR",
+            availability: isAvailable
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
+            url: `${window.location.origin}/rooms/${room.slug}`,
+          },
+        }}
+      />
       <PageHero
         title={room.name}
         subtitle={room.roomType?.name ? `${room.roomType.name} · up to ${room.capacity} guests` : undefined}
@@ -407,7 +438,6 @@ export const RoomDetailspage = () => {
                 <div className="bg-gradient-to-r from-primary-dark to-primary-green px-6 py-5">
                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/60">From</p>
                   <div className="mt-1 font-georgia leading-none text-white">
-                    <span className="text-sm text-white/70">NPR </span>
                     <span className="text-3xl font-bold text-primary-gold">{formattedPrice}</span>
                     <span className="text-sm text-white/70"> /night</span>
                   </div>
@@ -482,20 +512,20 @@ export const RoomDetailspage = () => {
                           Room ({calculation.nights} night{calculation.nights > 1 ? "s" : ""})
                         </span>
                         <span className="font-semibold text-primary-dark">
-                          NPR {calculation.baseTotal.toLocaleString()}
+                          {format(calculation.baseTotal)}
                         </span>
                       </div>
                       <div className="flex justify-between text-neutral-text-secondary">
                         <span>Service charge (10%)</span>
-                        <span>NPR {calculation.service.toLocaleString()}</span>
+                        <span>{format(calculation.service)}</span>
                       </div>
                       <div className="flex justify-between text-neutral-text-secondary">
                         <span>Tax (13%)</span>
-                        <span>NPR {calculation.tax.toLocaleString()}</span>
+                        <span>{format(calculation.tax)}</span>
                       </div>
                       <div className="flex justify-between border-t border-neutral-border/60 pt-3 font-bold text-primary-dark">
                         <span>Total</span>
-                        <span className="text-primary-green">NPR {calculation.grandTotal.toLocaleString()}</span>
+                        <span className="text-primary-green">{format(calculation.grandTotal)}</span>
                       </div>
                     </div>
                   )}

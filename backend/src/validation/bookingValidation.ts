@@ -22,6 +22,7 @@ export const createBookingSchema = z.object({
     status: z.enum(Object.values(BookingStatusEnum) as [string, ...string[]]).optional(),
     source: z.enum(['direct', 'ota', 'walk_in', 'corporate']).optional(),
     specialRequests: z.string().optional(),
+    couponCode: z.string().max(50).optional(),
     payment: z.object({
       amount: z.number().positive(),
       method: z.enum(['cash', 'esewa', 'khalti']),
@@ -85,4 +86,13 @@ export const updateBookingStatusSchema = z.object({
   body: z.object({
     status: z.enum(Object.values(BookingStatusEnum) as [string, ...string[]]),
   }),
+});
+
+export const cancelBookingSchema = z.object({
+  params: z.object({
+    id: z.string().regex(/^\d+$/).transform(Number),
+  }),
+  body: z.object({
+    reason: z.string().max(500).optional(),
+  }).optional().default({}),
 });

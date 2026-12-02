@@ -96,6 +96,22 @@ export class BookingController {
     );
   });
 
+  cancelBooking = asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const userId = (req as any).user?.id;
+    const reason = req.body?.reason;
+    const result = await bookingService.cancelBooking(Number(id), reason, userId);
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('booking-status-updated', result.booking);
+    }
+
+    res.status(HttpStatus.OK).json(
+      ApiResponse.success('Booking cancelled successfully', result)
+    );
+  });
+
   getBookingStatistics = asyncHandler(async (_req: Request, res: Response) => {
     const stats = await bookingService.getBookingStatistics();
 

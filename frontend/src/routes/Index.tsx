@@ -57,6 +57,7 @@ import AdminBookingsPage from '../pages/Admin/BookingsPage';
 import AdminGuestsPage from '../pages/Admin/GuestsPage';
 import ExtraServicesPage from '../pages/Admin/ExtraServicesPage';
 import GalleryVenuesPage from '../pages/Admin/GalleryVenuesPage';
+import CouponsPage from '../pages/Admin/CouponsPage';
 import AdminUsersPage from '../pages/Admin/UsersPage';
 import RoomEditPage from '../pages/Admin/RoomEditPage';
 import { StaffResetPasswordPage } from '../pages/Admin/Auth/StaffResetPasswordPage';
@@ -334,6 +335,10 @@ const routes: RouteObject[] = [
       {
         path: 'gallery',
         element: <GalleryVenuesPage />,
+      },
+      {
+        path: 'coupons',
+        element: <CouponsPage />,
       },
       {
         path: 'financials',

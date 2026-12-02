@@ -111,19 +111,22 @@ model Booking {
   adults          Int           @default(1)
   children        Int           @default(0)
   totalAmount     Decimal       @db.Decimal(10, 2)
+  couponCode      String?       @db.VarChar(50)
+  discountAmount  Decimal       @default(0) @db.Decimal(10, 2)
   status          BookingStatus @default(pending)
   source          BookingSource @default(direct)
   specialRequests String?       @db.Text
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
-  guest         Guest                 @relation(fields: [guestId], references: [id])
-  room          Room                  @relation(fields: [roomId], references: [id])
-  payments      Payment[]
-  workflowLogs  BookingWorkflowLog[]
-  serviceOrders ServiceOrder[]
-  extraServices BookingExtraService[]
-  review        Review?
+  guest            Guest                 @relation(fields: [guestId], references: [id])
+  room             Room                  @relation(fields: [roomId], references: [id])
+  payments         Payment[]
+  workflowLogs     BookingWorkflowLog[]
+  serviceOrders    ServiceOrder[]
+  extraServices    BookingExtraService[]
+  review           Review?
+  couponRedemption CouponRedemption?
 
   @@index([guestId])
   @@index([roomId])
@@ -650,4 +653,51 @@ model GalleryVenue {
   @@index([sortOrder])
   @@index([layout])
   @@map("gallery_venues")
+}
+
+// Coupons / Promo Codes
+model Coupon {
+  id               Int          @id @default(autoincrement())
+  code             String       @unique @db.VarChar(50)
+  title            String?      @db.VarChar(150)
+  description      String?      @db.VarChar(255)
+  discountType     DiscountType @default(percentage)
+  discountValue    Decimal      @db.Decimal(10, 2)
+  minBookingAmount Decimal?     @db.Decimal(10, 2)
+  maxDiscount      Decimal?     @db.Decimal(10, 2)
+  usageLimit       Int?
+  usedCount        Int          @default(0)
+  startsAt         DateTime?
+  expiresAt        DateTime?
+  isActive         Boolean      @default(true)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  redemptions CouponRedemption[]
+
+  @@index([isActive])
+  @@map("coupons")
+}
+
+// Coupon Redemptions (audit of applied coupons per booking)
+model CouponRedemption {
+  id        Int      @id @default(autoincrement())
+  couponId  Int
+  bookingId Int      @unique
+  guestId   Int?
+  amount    Decimal  @db.Decimal(10, 2)
+  createdAt DateTime @default(now())
+
+  coupon  Coupon  @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([couponId])
+  @@map("coupon_redemptions")
+}
+
+enum DiscountType {
+  percentage
+  fixed
+
+  @@map("discount_type")
 }

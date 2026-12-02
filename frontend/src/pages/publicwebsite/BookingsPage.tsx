@@ -2,13 +2,16 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "../../components/ui/Button";
-import { Check, Download, Calendar, Users, CreditCard, ShieldCheck, Mail, Phone, Globe, MessageSquare, Info, Upload, Loader2 } from "lucide-react";
+import { Check, Download, Calendar, Users, CreditCard, ShieldCheck, Mail, Phone, Globe, MessageSquare, Info, Upload, Loader2, Ticket, Tag, X } from "lucide-react";
 import { BookingPageSkeleton } from "../../components/ui/skeletons/PageSkeletons";
 import { roomService } from "../../services/roomService";
 import { bookingService } from "../../services/bookingService";
 import { paymentService } from "../../services/paymentService";
+import { couponService } from "../../services/couponService";
+import type { CouponValidationResult } from "../../services/couponService";
 import type { Room } from "../../services/roomService";
 import { toast } from "react-hot-toast";
+import { useCurrency } from "../../context/CurrencyContext";
 
 const steps = ["Guest Details", "Stay Details", "Payment", "Confirmation"];
 
@@ -28,6 +31,7 @@ import { getImageUrl } from "../../services/api";
 export const BookingsPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { format } = useCurrency();
   const roomParam = searchParams.get('room');
   
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
@@ -71,6 +75,56 @@ export const BookingsPage: React.FC = () => {
     
     return { nights, roomTotal, tax, serviceFee, grandTotal };
   }, [selectedRoom, formData.checkIn, formData.checkOut]);
+
+  // Promo code state
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<CouponValidationResult | null>(null);
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [couponError, setCouponError] = useState('');
+
+  const discount = appliedCoupon?.discountAmount || 0;
+  const finalTotal = Math.max(0, calculation.grandTotal - discount);
+
+  // A stale discount must never carry over to different stay details.
+  useEffect(() => {
+    setAppliedCoupon(null);
+    setCouponInput('');
+    setCouponError('');
+  }, [selectedRoom?.id, formData.checkIn, formData.checkOut]);
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim();
+    if (!code) {
+      setCouponError('Please enter a promo code');
+      return;
+    }
+    if (!selectedRoom || !formData.checkIn || !formData.checkOut) {
+      setCouponError('Please pick your stay dates first');
+      return;
+    }
+
+    setCouponLoading(true);
+    setCouponError('');
+    try {
+      const amount = calculation.roomTotal + calculation.serviceFee + calculation.tax;
+      const res = await couponService.validateCoupon(code, amount);
+      if (res.success) {
+        setAppliedCoupon(res.data);
+        toast.success(`Promo code applied — you saved ${format(res.data.discountAmount)}`);
+      }
+    } catch (error: any) {
+      setAppliedCoupon(null);
+      setCouponError(error?.response?.data?.message || error?.message || 'This promo code is not valid');
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponInput('');
+    setCouponError('');
+  };
 
   useEffect(() => {
     const fetchRoom = async () => {
@@ -189,8 +243,9 @@ export const BookingsPage: React.FC = () => {
         adults: Number(formData.adults),
         children: Number(formData.children),
         specialRequests: formData.specialRequests,
+        couponCode: appliedCoupon?.code,
         payment: {
-          amount: calculation.grandTotal,
+          amount: finalTotal,
           method: formData.paymentMethod,
           transactionId: formData.paymentMethod === 'cash' ? "CASH-" + Date.now() : undefined
         }
@@ -206,7 +261,7 @@ export const BookingsPage: React.FC = () => {
              toast.loading(`Initiating ${formData.paymentMethod} Payment...`, { id: 'payment-progress' });
              const paymentRes = await paymentService.initiatePayment({
                bookingId: booking.id,
-               amount: calculation.grandTotal,
+               amount: finalTotal,
                method: formData.paymentMethod,
                returnUrl: window.location.origin
              });
@@ -650,7 +705,7 @@ export const BookingsPage: React.FC = () => {
                   <div className="space-y-5">
                     <div className="flex justify-between items-center text-sm">
                        <span className="text-neutral-text-secondary font-bold">Price per Night</span>
-                       <span className="font-black text-primary-dark">Rs. {Number(selectedRoom?.basePrice || 0).toLocaleString()}</span>
+                       <span className="font-black text-primary-dark">{format(selectedRoom?.basePrice || 0)}</span>
                     </div>
                     <div className="flex justify-between items-center text-sm">
                        <span className="text-neutral-text-secondary font-bold">Duration ({calculation.nights} {calculation.nights === 1 ? 'Night' : 'Nights'})</span>
@@ -660,18 +715,76 @@ export const BookingsPage: React.FC = () => {
                     <div className="pt-5 mt-2 space-y-4 border-t border-neutral-border border-dashed">
                       <div className="flex justify-between items-center text-[13px]">
                          <span className="text-neutral-text-secondary font-bold italic">Service Fee</span>
-                         <span className="font-bold text-primary-dark">Rs. {calculation.serviceFee.toLocaleString()}</span>
+                         <span className="font-bold text-primary-dark">{format(calculation.serviceFee)}</span>
                       </div>
                       <div className="flex justify-between items-center text-[13px]">
                          <span className="text-neutral-text-secondary font-bold italic">Tax (13%)</span>
-                         <span className="font-bold text-primary-dark">Rs. {calculation.tax.toLocaleString()}</span>
+                         <span className="font-bold text-primary-dark">{format(calculation.tax)}</span>
                       </div>
                     </div>
 
+                    {/* Promo code */}
+                    <div className="pt-5 mt-2 border-t border-neutral-border border-dashed">
+                      <label className="text-[11px] font-black text-neutral-text-secondary uppercase tracking-[0.2em] ml-1 flex items-center gap-2 mb-3">
+                        <Ticket size={12} /> Promo code
+                      </label>
+                      {appliedCoupon ? (
+                        <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary-green/20 bg-primary-green/10 px-4 py-3">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <Check size={16} className="shrink-0 text-primary-green" strokeWidth={3} />
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-black text-primary-green">Promo code applied</p>
+                              <p className="truncate text-[10px] font-bold uppercase tracking-widest text-neutral-text-secondary">{appliedCoupon.code}</p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={handleRemoveCoupon}
+                            title="Remove promo code"
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-neutral-text-secondary transition-colors hover:bg-white"
+                          >
+                            <X size={14} />
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex gap-2">
+                            <div className="relative flex-1">
+                              <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
+                                <Tag size={16} className="text-neutral-text-secondary" />
+                              </div>
+                              <input
+                                value={couponInput}
+                                onChange={(e) => { setCouponInput(e.target.value); if (couponError) setCouponError(''); }}
+                                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleApplyCoupon(); } }}
+                                placeholder="Enter code"
+                                title="Promo code"
+                                className="h-12 w-full rounded-2xl border border-neutral-border bg-neutral-light pl-10 pr-3 text-sm font-bold transition-all outline-none focus:bg-white focus:ring-2 focus:ring-primary-green"
+                              />
+                            </div>
+                            <Button
+                              onClick={handleApplyCoupon}
+                              disabled={couponLoading}
+                              className="h-12 rounded-2xl px-5 text-[11px] font-black uppercase tracking-widest"
+                            >
+                              {couponLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Apply'}
+                            </Button>
+                          </div>
+                          {couponError && <p className="mt-2 ml-1 text-xs font-bold text-red-500">{couponError}</p>}
+                        </>
+                      )}
+                    </div>
+
                     <div className="-mx-5 mt-5 border-t border-neutral-border bg-neutral-light/50 px-5 pb-2 pt-5 sm:-mx-7 sm:mt-6 sm:px-7">
+                       {discount > 0 && (
+                         <div className="flex justify-between items-center mb-3 text-[13px]">
+                            <span className="font-bold text-primary-green">Discount ({appliedCoupon?.code})</span>
+                            <span className="font-bold text-primary-green">- {format(discount)}</span>
+                         </div>
+                       )}
                        <div className="flex justify-between items-center mb-1">
                           <span className="text-xs font-black text-neutral-text-secondary uppercase tracking-[0.2em]">Total</span>
-                          <span className="text-2xl font-black text-primary-green tracking-tight">Rs. {calculation.grandTotal.toLocaleString()}</span>
+                          <span className="text-2xl font-black text-primary-green tracking-tight">{format(finalTotal)}</span>
                        </div>
                        <p className="text-[9px] font-bold text-neutral-text-secondary/60 uppercase tracking-widest">Includes all fees and taxes</p>
                     </div>
@@ -689,7 +802,7 @@ export const BookingsPage: React.FC = () => {
             <div className="mb-3 flex items-center justify-between">
               <div>
                  <p className="text-[10px] font-black text-neutral-text-secondary uppercase tracking-widest">Total Amount</p>
-                 <p className="text-xl font-black text-primary-green">Rs. {calculation.grandTotal.toLocaleString()}</p>
+                 <p className="text-xl font-black text-primary-green">{format(finalTotal)}</p>
               </div>
               <div className="text-right">
                  <p className="text-[10px] font-black text-neutral-text-secondary uppercase tracking-widest">Step</p>

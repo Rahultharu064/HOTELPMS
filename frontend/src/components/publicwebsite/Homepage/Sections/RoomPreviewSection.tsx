@@ -7,6 +7,7 @@ import type { Room } from "../../../../services/roomService";
 import { Button } from "../../../ui/Button";
 
 import { getImageUrl } from "../../../../services/api";
+import { useCurrency } from "../../../../context/CurrencyContext";
 
 
 const ScrollReveal = ({ children, delay = 0, className = "" }: { children: React.ReactNode, delay?: number, className?: string }) => (
@@ -22,6 +23,7 @@ const ScrollReveal = ({ children, delay = 0, className = "" }: { children: React
 );
 
 export const RoomPreviewSection: React.FC = () => {
+    const { format } = useCurrency();
     const [rooms, setRooms] = useState<Room[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -92,7 +94,7 @@ export const RoomPreviewSection: React.FC = () => {
                                                 <span className="text-[10px] text-primary-gold font-black uppercase tracking-[0.2em] mb-1.5 block drop-shadow-md">{room.roomType?.name}</span>
                                                 <h3 className="font-black text-3xl text-white drop-shadow-xl leading-tight mb-2 group-hover:text-primary-green transition-colors">{room.name}</h3>
                                                 <div className="flex items-center gap-2">
-                                                     <span className="text-xl font-black text-white px-3 py-1 bg-primary-green/30 backdrop-blur-md rounded-xl border border-white/20">Rs. {Number(room.basePrice).toLocaleString()}</span>
+                                                     <span className="text-xl font-black text-white px-3 py-1 bg-primary-green/30 backdrop-blur-md rounded-xl border border-white/20">{format(room.basePrice)}</span>
                                                      <span className="text-[10px] text-white/70 font-bold uppercase tracking-widest">/ Night</span>
                                                 </div>
                                             </div>

@@ -8,6 +8,7 @@ import { Button } from "../../../ui/Button";
 import { ApiStatus } from "../../../ui/ApiStatus";
 import { getImageUrl } from "../../../../services/api";
 import { prefetchRoomDetails } from "../../../../utils/prefetchRoomDetails";
+import { useCurrency } from "../../../../context/CurrencyContext";
 
 const ScrollReveal = ({
   children,
@@ -45,6 +46,7 @@ const formatSizeLabel = (size?: number) => {
 };
 
 const RoomCard = ({ room, index }: { room: Room; index: number }) => {
+  const { format } = useCurrency();
   const primaryImage =
     room.images?.find((img) => img.isPrimary)?.url || room.images?.[0]?.url;
 
@@ -58,7 +60,7 @@ const RoomCard = ({ room, index }: { room: Room; index: number }) => {
       ? "Maintenance"
       : "Unavailable";
 
-  const formattedPrice = Number(room.basePrice).toLocaleString();
+  const formattedPrice = format(Number(room.basePrice));
 
   return (
     <ScrollReveal delay={index * 0.12} className="h-full">
@@ -102,7 +104,7 @@ const RoomCard = ({ room, index }: { room: Room; index: number }) => {
             {/* Price badge — top right */}
             <div className="absolute right-3.5 top-3.5 z-10">
               <span className="inline-flex items-center gap-0.5 rounded-md bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-primary-dark shadow-sm">
-                NPR {formattedPrice}
+                {formattedPrice}
                 <span className="text-[10px] font-semibold text-primary-dark/75">/night</span>
               </span>
             </div>
@@ -139,7 +141,6 @@ const RoomCard = ({ room, index }: { room: Room; index: number }) => {
         {/* Card footer — price + action */}
         <div className="flex items-center justify-between gap-4 border-t border-neutral-border/60 px-6 py-4">
           <div className="font-georgia leading-none">
-            <span className="text-[11px] text-neutral-text-secondary">NPR </span>
             <span className="text-xl font-semibold text-primary-dark">{formattedPrice}</span>
             <span className="text-[11px] text-neutral-text-secondary"> /night</span>
           </div>

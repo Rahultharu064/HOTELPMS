@@ -54,6 +54,25 @@ export class PaymentController {
     );
   });
 
+  refundPayment = asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const { reason, amount } = req.body;
+    const result = await paymentService.refundPayment(
+      Number(id),
+      reason,
+      amount != null ? Number(amount) : undefined
+    );
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('payment-refunded', result);
+    }
+
+    res.status(HttpStatus.OK).json(
+      ApiResponse.success('Payment refunded successfully', result)
+    );
+  });
+
   getAllPayments = asyncHandler(async (req: Request, res: Response) => {
     const { page, limit, bookingId, serviceOrderId, status, method, startDate, endDate, type } = req.query;
     const result = await paymentService.getAllPayments({

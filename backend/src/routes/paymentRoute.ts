@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { PaymentController } from '../controllers/paymentController';
 import { validate } from '../middlewares/validateMiddleware';
+import { authenticateAdmin, authorizeRoles } from '../middlewares/adminAuthMiddleware';
 import {
   initiatePaymentSchema,
   getPaymentsSchema,
+  refundPaymentSchema,
 } from '../validation/paymentValidation';
 
 const router = Router();
@@ -41,6 +43,15 @@ router.get(
   '/',
   validate(getPaymentsSchema),
   paymentController.getAllPayments
+);
+
+// Refund a payment (admin / front office only)
+router.post(
+  '/:id/refund',
+  authenticateAdmin as any,
+  authorizeRoles('superadmin', 'admin', 'manager', 'front_office') as any,
+  validate(refundPaymentSchema),
+  paymentController.refundPayment
 );
 
 export default router;

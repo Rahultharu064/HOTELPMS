@@ -11,6 +11,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { roomTypeService, type RoomType } from "../../../../services/roomTypeService";
+import { useCurrency } from "../../../../context/CurrencyContext";
 
 /* ─────────────────── Slide data ─────────────────── */
 const slides = [
@@ -102,6 +103,7 @@ const CustomSelect = ({ value, onChange, options, placeholder }: CustomSelectPro
 const HeroSection = () => {
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
+  const { format } = useCurrency();
   const [current, setCurrent] = useState(0);
   const [phase, setPhase] = useState<Phase>("idle");
 
@@ -174,10 +176,10 @@ const HeroSection = () => {
 
   const priceOptions: DropdownOption[] = [
     { value: "15000", label: "Any price" },
-    { value: "3000", label: "Under Rs. 3,000" },
-    { value: "5000", label: "Under Rs. 5,000" },
-    { value: "10000", label: "Under Rs. 10,000" },
-    { value: "15000", label: "Under Rs. 15,000" },
+    { value: "3000", label: `Under ${format(3000)}` },
+    { value: "5000", label: `Under ${format(5000)}` },
+    { value: "10000", label: `Under ${format(10000)}` },
+    { value: "15000", label: `Under ${format(15000)}` },
   ];
 
   const roomTypeOptions: DropdownOption[] = [

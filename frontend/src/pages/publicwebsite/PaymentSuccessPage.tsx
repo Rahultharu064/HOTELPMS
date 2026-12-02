@@ -5,6 +5,7 @@ import { Check, Loader2, Home, Calendar } from 'lucide-react';
 import { paymentService } from '../../services/paymentService';
 import { Button } from '../../components/ui/Button';
 import { toast } from 'react-hot-toast';
+import { trackBookingConversion } from '../../utils/analytics';
 
 export const PaymentSuccessPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -26,6 +27,18 @@ export const PaymentSuccessPage: React.FC = () => {
       setSuccess(true); // Fallback for simulation or other methods
     }
   }, [searchParams]);
+
+  // GA4 conversion event — fires once a payment is confirmed successful (no-op unless GA configured).
+  useEffect(() => {
+    if (verifying || !success) return;
+    const amount = Number(searchParams.get('total_amount') || searchParams.get('amount') || 0);
+    trackBookingConversion({
+      bookingNumber:
+        searchParams.get('purchase_order_id') || searchParams.get('transaction_id') || undefined,
+      value: Number.isFinite(amount) && amount > 0 ? amount : undefined,
+      currency: 'NPR',
+    });
+  }, [verifying, success, searchParams]);
 
   const verifyKhaltiUser = async (pidx: string, transaction_id?: string, purchase_order_id?: string) => {
     try {

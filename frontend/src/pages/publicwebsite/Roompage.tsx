@@ -11,6 +11,8 @@ import { RoomCardSkeleton } from "../../components/ui/skeletons/PageSkeletons";
 import { Users, BedDouble, Maximize, Star, SlidersHorizontal, X, ArrowRight } from "lucide-react";
 import PageHero from "../../components/publicwebsite/Homepage/layout/PageHero";
 import { prefetchRoomDetails } from "../../utils/prefetchRoomDetails";
+import { useCurrency } from "../../context/CurrencyContext";
+import Seo from "../../components/seo/Seo";
 
 const ROOMS_HERO =
   "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1920&q=80";
@@ -31,6 +33,7 @@ const ScrollReveal = ({ children, delay = 0 }: { children: React.ReactNode; dela
 
 export const Roompage: React.FC = () => {
   const [searchParams] = useSearchParams();
+  const { format } = useCurrency();
   const initialType = searchParams.get("type");
   const [stayKind, setStayKind] = useState<"rooms" | "suites">(
     /suite/i.test(initialType || "") ? "suites" : "rooms"
@@ -138,7 +141,7 @@ export const Roompage: React.FC = () => {
         <h4 className="mb-4 flex items-center justify-between border-b border-neutral-border pb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary-dark">
           <span>Max price</span>
           <span className="rounded bg-primary-green/10 px-2 py-0.5 font-mono-data text-primary-green">
-            Rs. {maxPrice.toLocaleString()}
+            {format(maxPrice)}
           </span>
         </h4>
         <div className="pt-2">
@@ -154,8 +157,8 @@ export const Roompage: React.FC = () => {
             className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-neutral-border accent-primary-green outline-none"
           />
           <div className="mt-3 flex justify-between text-[10px] font-semibold uppercase tracking-widest text-neutral-text-secondary">
-            <span>Rs. 100</span>
-            <span>Rs. 15,000</span>
+            <span>{format(100)}</span>
+            <span>{format(15000)}</span>
           </div>
         </div>
       </div>
@@ -181,6 +184,22 @@ export const Roompage: React.FC = () => {
 
   return (
     <main className="min-h-screen bg-neutral-light pb-24 lg:pb-16">
+      <Seo
+        title={stayKind === "suites" ? "Our Signature Suites" : "Our Rooms"}
+        description="Browse rooms and suites at Itahari Namuna Hotel. Comfortable beds, modern amenities, and honest rates in Itahari, Nepal."
+        canonical="/rooms"
+        image={ROOMS_HERO}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          itemListElement: filteredRooms.slice(0, 20).map((room, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: `${window.location.origin}/rooms/${room.slug}`,
+            name: room.name,
+          })),
+        }}
+      />
       <PageHero
         title={stayKind === "suites" ? "Our Signature Suites" : "Our Signature Rooms"}
         subtitle={
@@ -339,7 +358,7 @@ export const Roompage: React.FC = () => {
                                       From
                                     </span>
                                     <span className="font-mono-data text-sm font-semibold text-[#C9A84C]">
-                                      Rs. {Number(room.basePrice).toLocaleString()}
+                                      {format(room.basePrice)}
                                     </span>
                                   </p>
                                 </div>

@@ -4,32 +4,34 @@ import {
   Menu, X, User, LogOut, Phone, Mail, ChevronDown, CalendarCheck
 } from "lucide-react";
 import { useAuth } from "../../../../context/AuthContext";
+import { useLanguage } from "../../../../context/LanguageContext";
+import LocaleSwitcher from "./LocaleSwitcher";
 
 const navItems = [
-  { label: "Home", to: "/" },
-  { label: "About", to: "/about" },
+  { labelKey: "nav.home", to: "/" },
+  { labelKey: "nav.about", to: "/about" },
   {
-    label: "Rooms",
+    labelKey: "nav.rooms",
     to: "/rooms",
     hasDropdown: true,
     dropdownItems: [
-      { label: "All rooms", to: "/rooms" },
-      { label: "Standard rooms", to: "/rooms?type=Standard" },
-      { label: "Deluxe rooms", to: "/rooms?type=Deluxe" },
-      { label: "Suite rooms", to: "/rooms?type=Suite" },
+      { labelKey: "nav.allRooms", to: "/rooms" },
+      { labelKey: "nav.standardRooms", to: "/rooms?type=Standard" },
+      { labelKey: "nav.deluxeRooms", to: "/rooms?type=Deluxe" },
+      { labelKey: "nav.suiteRooms", to: "/rooms?type=Suite" },
     ],
   },
-  { label: "Facilities", to: "/facilities" },
+  { labelKey: "nav.facilities", to: "/facilities" },
   {
-    label: "Gallery",
+    labelKey: "nav.gallery",
     to: "/gallery",
     hasDropdown: true,
     dropdownItems: [
-      { label: "Hotel gallery", to: "/gallery" },
-      { label: "Our venues", to: "/gallery#venues" },
+      { labelKey: "nav.hotelGallery", to: "/gallery" },
+      { labelKey: "nav.ourVenues", to: "/gallery#venues" },
     ],
   },
-  { label: "Contact", to: "/contact" },
+  { labelKey: "nav.contact", to: "/contact" },
 ];
 
 const isItemActive = (pathname: string, to: string) => {
@@ -44,6 +46,7 @@ const Navbar = () => {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const { pathname } = useLocation();
   const { isAuthenticated, user, logout } = useAuth();
+  const { t } = useLanguage();
 
   const toggleMobileDropdown = (label: string) => {
     setActiveMobileDropdown(prev => (prev === label ? null : label));
@@ -131,7 +134,7 @@ const Navbar = () => {
             const active = isItemActive(pathname, item.to);
             if (item.hasDropdown) {
               return (
-                <li key={item.label} className="relative group h-full flex items-center">
+                <li key={t(item.labelKey)} className="relative group h-full flex items-center">
                   <Link
                     to={item.to}
                     style={{
@@ -150,7 +153,7 @@ const Navbar = () => {
                     }}
                     className="navbar-item"
                   >
-                    {item.label}
+                    {t(item.labelKey)}
                     <ChevronDown
                       size={13}
                       style={{ transition: 'transform 200ms ease' }}
@@ -194,7 +197,7 @@ const Navbar = () => {
                   >
                     {item.dropdownItems?.map((dItem) => (
                       <Link
-                        key={dItem.label}
+                        key={t(dItem.labelKey)}
                         to={dItem.to}
                         style={{
                           display: 'block',
@@ -209,7 +212,7 @@ const Navbar = () => {
                         }}
                         className="hover:bg-green-50 hover:text-green-800"
                       >
-                        {dItem.label}
+                        {t(dItem.labelKey)}
                       </Link>
                     ))}
                   </div>
@@ -236,7 +239,7 @@ const Navbar = () => {
                   }}
                   className="navbar-item"
                 >
-                  {item.label}
+                  {t(item.labelKey)}
                   <div
                     style={{
                       position: 'absolute',
@@ -330,7 +333,7 @@ const Navbar = () => {
                 }}
                 className="hover:text-green-800"
               >
-                Sign in
+                {t("nav.signIn")}
               </Link>
             </div>
           )}
@@ -357,7 +360,7 @@ const Navbar = () => {
             className="hover:bg-green-800"
           >
             <CalendarCheck size={15} />
-            <span>Book now</span>
+            <span>{t("nav.bookNow")}</span>
           </Link>
         </div>
 
@@ -393,9 +396,9 @@ const Navbar = () => {
           >
             {navItems.map((item) => {
               if (item.hasDropdown) {
-                const isOpen = activeMobileDropdown === item.label;
+                const isOpen = activeMobileDropdown === t(item.labelKey);
                 return (
-                  <div key={item.label}>
+                  <div key={t(item.labelKey)}>
                     <div
                       style={{
                         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -412,15 +415,15 @@ const Navbar = () => {
                           textDecoration: 'none',
                         }}
                       >
-                        {item.label}
+                        {t(item.labelKey)}
                       </Link>
                       <button
                         type="button"
-                        onClick={() => toggleMobileDropdown(item.label)}
+                        onClick={() => toggleMobileDropdown(t(item.labelKey))}
                         style={{ minWidth: '44px', minHeight: '44px', padding: '8px', background: 'none', border: 'none', cursor: 'pointer' }}
-                        aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${item.label}`}
+                        aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${t(item.labelKey)}`}
                         aria-expanded={isOpen}
-                        aria-controls={`${item.label.toLowerCase()}-mobile-subnav`}
+                        aria-controls={`${t(item.labelKey).toLowerCase()}-mobile-subnav`}
                       >
                         <ChevronDown
                           size={16}
@@ -429,10 +432,10 @@ const Navbar = () => {
                       </button>
                     </div>
                     {isOpen && (
-                      <div id={`${item.label.toLowerCase()}-mobile-subnav`} style={{ paddingLeft: '16px', paddingBottom: '4px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                      <div id={`${t(item.labelKey).toLowerCase()}-mobile-subnav`} style={{ paddingLeft: '16px', paddingBottom: '4px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
                         {item.dropdownItems?.map((dItem) => (
                           <Link
-                            key={dItem.label}
+                            key={t(dItem.labelKey)}
                             to={dItem.to}
                             onClick={() => setMobileOpen(false)}
                             style={{
@@ -442,7 +445,7 @@ const Navbar = () => {
                               textDecoration: 'none',
                             }}
                           >
-                            {dItem.label}
+                            {t(dItem.labelKey)}
                           </Link>
                         ))}
                       </div>
@@ -465,7 +468,7 @@ const Navbar = () => {
                     borderBottom: '1px solid var(--color-border)',
                   }}
                 >
-                  {item.label}
+                  {t(item.labelKey)}
                 </Link>
               );
             })}
@@ -484,7 +487,7 @@ const Navbar = () => {
               }}
             >
               <CalendarCheck size={16} />
-              <span>Book now</span>
+              <span>{t("nav.bookNow")}</span>
             </Link>
 
             {/* Mobile Auth */}
@@ -502,7 +505,7 @@ const Navbar = () => {
                       textDecoration: 'none',
                     }}
                   >
-                    Sign in
+                    {t("nav.signIn")}
                   </Link>
                   <Link
                     to="/signup"
@@ -515,7 +518,7 @@ const Navbar = () => {
                       textDecoration: 'none',
                     }}
                   >
-                    Sign up
+                    {t("nav.signUp")}
                   </Link>
                 </div>
               ) : (
@@ -559,7 +562,7 @@ const Navbar = () => {
                     }}
                   >
                     <User size={15} />
-                    <span>My profile</span>
+                    <span>{t("nav.myProfile")}</span>
                   </Link>
                   <button
                     onClick={() => { logout(); setMobileOpen(false); }}
@@ -572,10 +575,15 @@ const Navbar = () => {
                     }}
                   >
                     <LogOut size={15} />
-                    <span>Sign out</span>
+                    <span>{t("nav.signOut")}</span>
                   </button>
                 </div>
               )}
+            </div>
+
+            {/* Mobile Locale Switchers */}
+            <div style={{ paddingTop: '12px', borderTop: '1px solid var(--color-border)', marginTop: '8px' }}>
+              <LocaleSwitcher variant="dark" />
             </div>
 
             {/* Mobile Contact */}

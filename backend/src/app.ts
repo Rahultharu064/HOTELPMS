@@ -27,6 +27,7 @@ import staffRoutes from './routes/staffRoute';
 import checkInOutRoutes from './routes/checkInOutRoute';
 import extraServiceRoutes from './routes/extraServiceRoute';
 import galleryRoutes from './routes/galleryRoute';
+import couponRoutes from './routes/couponRoute';
 // import facilityRoutes from './routes/facilityRoute';
 // import facilityRoutes from './routes/facilityRoute';
 
@@ -101,6 +102,7 @@ app.use('/api/admin/auth', adminAuthRoutes);
 app.use('/api/admin/staff', staffRoutes);
 app.use('/api/extra-services', extraServiceRoutes);
 app.use('/api/gallery', galleryRoutes);
+app.use('/api/coupons', couponRoutes);
 // app.use('/api/facilities', facilityRoutes);
 // app.use('/api/facilities', facilityRoutes);
 

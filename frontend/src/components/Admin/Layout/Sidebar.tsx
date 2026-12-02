@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Images,
   CalendarCheck,
+  Ticket,
 } from "lucide-react";
 
 const menuItems = [
@@ -27,6 +28,7 @@ const menuItems = [
   { title: "Rooms",            url: "/admin/rooms",          icon: Warehouse },
   { title: "Extra Services",   url: "/admin/extra-services", icon: Zap },
   { title: "Gallery",          url: "/admin/gallery",        icon: Images },
+  { title: "Promo Codes",      url: "/admin/coupons",        icon: Ticket },
   { title: "Financials",       url: "/admin/financials",     icon: CreditCard },
   { title: "Reports",          url: "/admin/reports",        icon: BarChart3 },
   { title: "Settings",         url: "/admin/settings",       icon: Settings },

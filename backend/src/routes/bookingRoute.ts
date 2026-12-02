@@ -6,6 +6,7 @@ import {
   updateBookingSchema,
   getBookingsSchema,
   updateBookingStatusSchema,
+  cancelBookingSchema,
 } from '../validation/bookingValidation';
 
 const router = Router();
@@ -43,6 +44,13 @@ router.patch(
   '/:id/status',
   validate(updateBookingStatusSchema),
   bookingController.updateBookingStatus
+);
+
+// Cancel booking (refunds any completed online payment)
+router.post(
+  '/:id/cancel',
+  validate(cancelBookingSchema),
+  bookingController.cancelBooking
 );
 
 export default router;

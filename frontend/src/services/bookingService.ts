@@ -1,7 +1,7 @@
 import { api } from './api';
 import type { ApiResponse } from './api';
 
-export type BookingStatus = 'pending' | 'confirmed' | 'checked_in' | 'checked_out' | 'cancelled';
+export type BookingStatus = 'pending' | 'confirmed' | 'checked_in' | 'checked_out' | 'cancelled' | 'no_show';
 export type PaymentMethod = 'cash' | 'esewa' | 'khalti';
 
 export type Booking = {
@@ -38,6 +38,7 @@ export type BookingCreateData = {
   adults?: number;
   children?: number;
   specialRequests?: string;
+  couponCode?: string;
   payment?: {
     amount: number;
     method: PaymentMethod;
@@ -64,6 +65,10 @@ export const bookingService = {
 
   async updateBookingStatus(id: number, status: BookingStatus): Promise<ApiResponse<Booking>> {
     return api.patch<ApiResponse<Booking>>(`/bookings/${id}/status`, { status });
+  },
+
+  async cancelBooking(id: number, reason?: string): Promise<ApiResponse<{ booking: Booking; refundAmount: number }>> {
+    return api.post<ApiResponse<{ booking: Booking; refundAmount: number }>>(`/bookings/${id}/cancel`, { reason });
   },
 
   async getStatistics(): Promise<ApiResponse<any>> {

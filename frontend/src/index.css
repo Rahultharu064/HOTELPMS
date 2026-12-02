@@ -1228,3 +1228,27 @@
   font-size: 10px;
   color: #888;
 }
+
+/* Animated Testimonials Swiper Pagination */
+.testimonials-swiper .swiper-wrapper {
+  align-items: stretch;
+}
+.testimonials-swiper .swiper-slide {
+  height: auto;
+}
+.testimonials-swiper .swiper-pagination {
+  bottom: 0 !important;
+}
+.testimonials-swiper .swiper-pagination-bullet {
+  width: 8px;
+  height: 8px;
+  background: var(--color-primary-green);
+  opacity: 0.25;
+  transition: width 0.35s ease, opacity 0.35s ease, background-color 0.35s ease;
+  border-radius: 9999px;
+}
+.testimonials-swiper .swiper-pagination-bullet-active {
+  width: 26px;
+  opacity: 1;
+  background: var(--color-primary-green);
+}

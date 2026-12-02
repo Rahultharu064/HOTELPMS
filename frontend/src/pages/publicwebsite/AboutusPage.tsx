@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { FaAward, FaUsers, FaHotel, FaCalendarAlt, FaStar, FaHeart } from 'react-icons/fa';
 import PageHero from '../../components/publicwebsite/Homepage/layout/PageHero';
+import { ReviewsSection } from '../../routes/lazyPages';
+import { ReviewsSectionSkeleton } from '../../components/ui/skeletons/PageSkeletons';
 
 export const AboutusPage: React.FC = () => {
   const values = [
@@ -118,6 +120,10 @@ export const AboutusPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <Suspense fallback={<ReviewsSectionSkeleton />}>
+        <ReviewsSection />
+      </Suspense>
     </main>
   );
 };

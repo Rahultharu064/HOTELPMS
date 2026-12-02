@@ -4,10 +4,13 @@ exports.khaltiWebhookSchema = exports.esewaWebhookSchema = exports.getPaymentsSc
 const zod_1 = require("zod");
 exports.initiatePaymentSchema = zod_1.z.object({
     body: zod_1.z.object({
-        bookingId: zod_1.z.number().int().positive(),
+        bookingId: zod_1.z.number().int().positive().optional(),
+        serviceOrderId: zod_1.z.number().int().positive().optional(),
         amount: zod_1.z.number().positive(),
         method: zod_1.z.enum(['esewa', 'khalti', 'card', 'bank_transfer', 'cash', 'cod']),
         returnUrl: zod_1.z.string().url().optional(),
+        idempotencyKey: zod_1.z.string().min(8).max(150).optional(),
+        currency: zod_1.z.enum(['NPR', 'USD', 'EUR']).optional(),
     }),
 });
 exports.verifyPaymentSchema = zod_1.z.object({

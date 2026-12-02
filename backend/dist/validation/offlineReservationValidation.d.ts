@@ -48,8 +48,8 @@ export declare const createOfflineReservationSchema: z.ZodObject<{
             method: z.ZodDefault<z.ZodEnum<["cash", "esewa", "khalti"]>>;
             transactionId: z.ZodOptional<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
-            amount: number;
             method: "cash" | "esewa" | "khalti";
+            amount: number;
             transactionId?: string | undefined;
         }, {
             amount: number;
@@ -59,13 +59,13 @@ export declare const createOfflineReservationSchema: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         status: string;
         roomId: number;
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
         adults: number;
         children: number;
         payment?: {
-            amount: number;
             method: "cash" | "esewa" | "khalti";
+            amount: number;
             transactionId?: string | undefined;
         } | undefined;
         specialRequests?: string | undefined;
@@ -84,8 +84,8 @@ export declare const createOfflineReservationSchema: z.ZodObject<{
         } | undefined;
     }, {
         roomId: number;
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
         payment?: {
             amount: number;
             method?: "cash" | "esewa" | "khalti" | undefined;
@@ -111,13 +111,13 @@ export declare const createOfflineReservationSchema: z.ZodObject<{
     }>, {
         status: string;
         roomId: number;
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
         adults: number;
         children: number;
         payment?: {
-            amount: number;
             method: "cash" | "esewa" | "khalti";
+            amount: number;
             transactionId?: string | undefined;
         } | undefined;
         specialRequests?: string | undefined;
@@ -136,8 +136,8 @@ export declare const createOfflineReservationSchema: z.ZodObject<{
         } | undefined;
     }, {
         roomId: number;
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
         payment?: {
             amount: number;
             method?: "cash" | "esewa" | "khalti" | undefined;
@@ -165,13 +165,13 @@ export declare const createOfflineReservationSchema: z.ZodObject<{
     body: {
         status: string;
         roomId: number;
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
         adults: number;
         children: number;
         payment?: {
-            amount: number;
             method: "cash" | "esewa" | "khalti";
+            amount: number;
             transactionId?: string | undefined;
         } | undefined;
         specialRequests?: string | undefined;
@@ -192,8 +192,8 @@ export declare const createOfflineReservationSchema: z.ZodObject<{
 }, {
     body: {
         roomId: number;
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
         payment?: {
             amount: number;
             method?: "cash" | "esewa" | "khalti" | undefined;

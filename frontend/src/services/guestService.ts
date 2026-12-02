@@ -16,9 +16,16 @@ export type Guest = {
   idProofImage?: string;
   totalSpent?: number;
   totalBookings?: number;
+  vipLevel?: 'none' | 'silver' | 'gold' | 'platinum';
+  isCorporate?: boolean;
+  corporateId?: number | null;
+  corporateProfile?: { id: number; companyName: string } | null;
+  tags?: Array<{ id: number; tag: string }>;
+  marketingOptIn?: boolean;
+  whatsappOptIn?: boolean;
   createdAt?: string;
   updatedAt?: string;
-  bookings?: any[]; // You can type this properly if Booking model is available
+  bookings?: any[];
 };
 
 export type PaginatedGuestsResponse = {
@@ -32,12 +39,23 @@ export type PaginatedGuestsResponse = {
 };
 
 export const guestService = {
-  async getAllGuests(filters?: { page?: number; limit?: number; search?: string; sort?: string }): Promise<ApiResponse<PaginatedGuestsResponse>> {
+  async getAllGuests(filters?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    sort?: string;
+    vipLevel?: string;
+    isCorporate?: boolean;
+    tag?: string;
+  }): Promise<ApiResponse<PaginatedGuestsResponse>> {
     const queryParams = new URLSearchParams();
     if (filters?.page) queryParams.append('page', filters.page.toString());
     if (filters?.limit) queryParams.append('limit', filters.limit.toString());
     if (filters?.search) queryParams.append('search', filters.search);
     if (filters?.sort) queryParams.append('sort', filters.sort);
+    if (filters?.vipLevel) queryParams.append('vipLevel', filters.vipLevel);
+    if (filters?.isCorporate !== undefined) queryParams.append('isCorporate', String(filters.isCorporate));
+    if (filters?.tag) queryParams.append('tag', filters.tag);
 
     const queryString = queryParams.toString();
     const endpoint = `/guests${queryString ? `?${queryString}` : ''}`;

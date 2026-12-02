@@ -1,0 +1,255 @@
+import { Prisma } from '@prisma/client';
+export interface CreateInvoiceInput {
+    bookingId: number;
+    notes?: string;
+    dueDate?: Date;
+    createdBy?: string;
+}
+export declare class InvoiceService {
+    /** Atomically produces the next invoice number for the current year. */
+    private nextInvoiceNumber;
+    createInvoiceFromBooking(input: CreateInvoiceInput): Promise<{
+        booking: {
+            bookingNumber: string;
+        } | null;
+        guest: {
+            id: number;
+            email: string;
+            phone: string | null;
+            password: string | null;
+            firstName: string;
+            lastName: string;
+            address: string | null;
+            city: string | null;
+            country: string | null;
+            postalCode: string | null;
+            idType: import(".prisma/client").$Enums.IdType | null;
+            idNumber: string | null;
+            idProofImage: string | null;
+            profileImage: string | null;
+            googleId: string | null;
+            otp: string | null;
+            otpExpires: Date | null;
+            resetToken: string | null;
+            resetTokenExpires: Date | null;
+            isVerified: boolean;
+            totalBookings: number;
+            totalSpent: Prisma.Decimal;
+            createdAt: Date;
+            updatedAt: Date;
+            dateOfBirth: Date | null;
+            anniversaryDate: Date | null;
+            vipLevel: import(".prisma/client").$Enums.VipLevel;
+            isCorporate: boolean;
+            corporateId: number | null;
+            preferencesNote: string | null;
+            internalNotes: string | null;
+            marketingOptIn: boolean;
+            whatsappOptIn: boolean;
+            consentSource: string | null;
+            consentUpdatedAt: Date | null;
+        } | null;
+    } & {
+        id: number;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import(".prisma/client").$Enums.InvoiceStatus;
+        total: Prisma.Decimal;
+        guestId: number | null;
+        bookingId: number | null;
+        discountAmount: Prisma.Decimal;
+        createdBy: string | null;
+        currency: string;
+        notes: string | null;
+        amountPaid: Prisma.Decimal;
+        invoiceNumber: string;
+        subtotal: Prisma.Decimal;
+        taxAmount: Prisma.Decimal;
+        balance: Prisma.Decimal;
+        lineItems: Prisma.JsonValue | null;
+        issuedAt: Date;
+        dueDate: Date | null;
+    }>;
+    listInvoices(filters: {
+        page?: number;
+        limit?: number;
+        status?: string;
+        bookingId?: number;
+    }): Promise<{
+        invoices: ({
+            booking: {
+                bookingNumber: string;
+            } | null;
+            guest: {
+                id: number;
+                email: string;
+                phone: string | null;
+                password: string | null;
+                firstName: string;
+                lastName: string;
+                address: string | null;
+                city: string | null;
+                country: string | null;
+                postalCode: string | null;
+                idType: import(".prisma/client").$Enums.IdType | null;
+                idNumber: string | null;
+                idProofImage: string | null;
+                profileImage: string | null;
+                googleId: string | null;
+                otp: string | null;
+                otpExpires: Date | null;
+                resetToken: string | null;
+                resetTokenExpires: Date | null;
+                isVerified: boolean;
+                totalBookings: number;
+                totalSpent: Prisma.Decimal;
+                createdAt: Date;
+                updatedAt: Date;
+                dateOfBirth: Date | null;
+                anniversaryDate: Date | null;
+                vipLevel: import(".prisma/client").$Enums.VipLevel;
+                isCorporate: boolean;
+                corporateId: number | null;
+                preferencesNote: string | null;
+                internalNotes: string | null;
+                marketingOptIn: boolean;
+                whatsappOptIn: boolean;
+                consentSource: string | null;
+                consentUpdatedAt: Date | null;
+            } | null;
+        } & {
+            id: number;
+            createdAt: Date;
+            updatedAt: Date;
+            status: import(".prisma/client").$Enums.InvoiceStatus;
+            total: Prisma.Decimal;
+            guestId: number | null;
+            bookingId: number | null;
+            discountAmount: Prisma.Decimal;
+            createdBy: string | null;
+            currency: string;
+            notes: string | null;
+            amountPaid: Prisma.Decimal;
+            invoiceNumber: string;
+            subtotal: Prisma.Decimal;
+            taxAmount: Prisma.Decimal;
+            balance: Prisma.Decimal;
+            lineItems: Prisma.JsonValue | null;
+            issuedAt: Date;
+            dueDate: Date | null;
+        })[];
+        pagination: {
+            page: number;
+            limit: number;
+            total: number;
+            totalPages: number;
+        };
+    }>;
+    getInvoiceById(id: number): Promise<{
+        booking: {
+            bookingNumber: string;
+        } | null;
+        guest: {
+            id: number;
+            email: string;
+            phone: string | null;
+            password: string | null;
+            firstName: string;
+            lastName: string;
+            address: string | null;
+            city: string | null;
+            country: string | null;
+            postalCode: string | null;
+            idType: import(".prisma/client").$Enums.IdType | null;
+            idNumber: string | null;
+            idProofImage: string | null;
+            profileImage: string | null;
+            googleId: string | null;
+            otp: string | null;
+            otpExpires: Date | null;
+            resetToken: string | null;
+            resetTokenExpires: Date | null;
+            isVerified: boolean;
+            totalBookings: number;
+            totalSpent: Prisma.Decimal;
+            createdAt: Date;
+            updatedAt: Date;
+            dateOfBirth: Date | null;
+            anniversaryDate: Date | null;
+            vipLevel: import(".prisma/client").$Enums.VipLevel;
+            isCorporate: boolean;
+            corporateId: number | null;
+            preferencesNote: string | null;
+            internalNotes: string | null;
+            marketingOptIn: boolean;
+            whatsappOptIn: boolean;
+            consentSource: string | null;
+            consentUpdatedAt: Date | null;
+        } | null;
+    } & {
+        id: number;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import(".prisma/client").$Enums.InvoiceStatus;
+        total: Prisma.Decimal;
+        guestId: number | null;
+        bookingId: number | null;
+        discountAmount: Prisma.Decimal;
+        createdBy: string | null;
+        currency: string;
+        notes: string | null;
+        amountPaid: Prisma.Decimal;
+        invoiceNumber: string;
+        subtotal: Prisma.Decimal;
+        taxAmount: Prisma.Decimal;
+        balance: Prisma.Decimal;
+        lineItems: Prisma.JsonValue | null;
+        issuedAt: Date;
+        dueDate: Date | null;
+    }>;
+    cancelInvoice(id: number): Promise<{
+        id: number;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import(".prisma/client").$Enums.InvoiceStatus;
+        total: Prisma.Decimal;
+        guestId: number | null;
+        bookingId: number | null;
+        discountAmount: Prisma.Decimal;
+        createdBy: string | null;
+        currency: string;
+        notes: string | null;
+        amountPaid: Prisma.Decimal;
+        invoiceNumber: string;
+        subtotal: Prisma.Decimal;
+        taxAmount: Prisma.Decimal;
+        balance: Prisma.Decimal;
+        lineItems: Prisma.JsonValue | null;
+        issuedAt: Date;
+        dueDate: Date | null;
+    }>;
+    /** Re-syncs an invoice's paid/balance fields from current payments. */
+    refreshInvoice(id: number): Promise<{
+        id: number;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import(".prisma/client").$Enums.InvoiceStatus;
+        total: Prisma.Decimal;
+        guestId: number | null;
+        bookingId: number | null;
+        discountAmount: Prisma.Decimal;
+        createdBy: string | null;
+        currency: string;
+        notes: string | null;
+        amountPaid: Prisma.Decimal;
+        invoiceNumber: string;
+        subtotal: Prisma.Decimal;
+        taxAmount: Prisma.Decimal;
+        balance: Prisma.Decimal;
+        lineItems: Prisma.JsonValue | null;
+        issuedAt: Date;
+        dueDate: Date | null;
+    }>;
+}
+export declare const invoiceService: InvoiceService;
+//# sourceMappingURL=invoiceService.d.ts.map

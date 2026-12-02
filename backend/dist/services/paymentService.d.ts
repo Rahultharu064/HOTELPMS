@@ -1,21 +1,42 @@
 import { Prisma } from '@prisma/client';
 export declare class PaymentService {
+    /**
+     * Starts a payment. Records a unique transaction reference and an initiation
+     * record (`payment_transactions`) so every attempt is auditable. Passing an
+     * `idempotencyKey` makes the call safe to repeat without double-charging.
+     */
     initiatePayment(data: {
         bookingId?: number;
         serviceOrderId?: number;
         amount: number;
         method: string;
         returnUrl?: string;
+        idempotencyKey?: string;
+        createdBy?: string;
+        currency?: string;
     }): Promise<{
         payment: {
             id: number;
             createdAt: Date;
+            updatedAt: Date;
             status: import(".prisma/client").$Enums.PaymentStatus;
             bookingId: number | null;
-            serviceOrderId: number | null;
-            amount: Prisma.Decimal;
+            provider: string | null;
             method: import(".prisma/client").$Enums.PaymentMethod;
+            amount: Prisma.Decimal;
+            createdBy: string | null;
+            serviceOrderId: number | null;
+            refundedAmount: Prisma.Decimal;
+            currency: string;
+            kind: import(".prisma/client").$Enums.PaymentKind;
             transactionId: string | null;
+            reference: string | null;
+            idempotencyKey: string | null;
+            paidAt: Date | null;
+            verifiedAt: Date | null;
+            failureReason: string | null;
+            retryCount: number;
+            notes: string | null;
             paymentData: Prisma.JsonValue | null;
         };
         method: string;
@@ -25,12 +46,25 @@ export declare class PaymentService {
         payment: {
             id: number;
             createdAt: Date;
+            updatedAt: Date;
             status: import(".prisma/client").$Enums.PaymentStatus;
             bookingId: number | null;
-            serviceOrderId: number | null;
-            amount: Prisma.Decimal;
+            provider: string | null;
             method: import(".prisma/client").$Enums.PaymentMethod;
+            amount: Prisma.Decimal;
+            createdBy: string | null;
+            serviceOrderId: number | null;
+            refundedAmount: Prisma.Decimal;
+            currency: string;
+            kind: import(".prisma/client").$Enums.PaymentKind;
             transactionId: string | null;
+            reference: string | null;
+            idempotencyKey: string | null;
+            paidAt: Date | null;
+            verifiedAt: Date | null;
+            failureReason: string | null;
+            retryCount: number;
+            notes: string | null;
             paymentData: Prisma.JsonValue | null;
         };
         method: string;
@@ -54,12 +88,25 @@ export declare class PaymentService {
         payment: {
             id: number;
             createdAt: Date;
+            updatedAt: Date;
             status: import(".prisma/client").$Enums.PaymentStatus;
             bookingId: number | null;
-            serviceOrderId: number | null;
-            amount: Prisma.Decimal;
+            provider: string | null;
             method: import(".prisma/client").$Enums.PaymentMethod;
+            amount: Prisma.Decimal;
+            createdBy: string | null;
+            serviceOrderId: number | null;
+            refundedAmount: Prisma.Decimal;
+            currency: string;
+            kind: import(".prisma/client").$Enums.PaymentKind;
             transactionId: string | null;
+            reference: string | null;
+            idempotencyKey: string | null;
+            paidAt: Date | null;
+            verifiedAt: Date | null;
+            failureReason: string | null;
+            retryCount: number;
+            notes: string | null;
             paymentData: Prisma.JsonValue | null;
         };
         method: string;
@@ -92,7 +139,166 @@ export declare class PaymentService {
         success: boolean;
         data: any;
     }>;
+    /**
+     * Server-side completion of a payment. Idempotent and also closes the
+     * matching transaction record and confirms the linked booking/order.
+     */
     private markPaymentCompleted;
+    /** Marks a payment as failed and records the reason. */
+    markPaymentFailed(paymentId: number, reason: string): Promise<{
+        id: number;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import(".prisma/client").$Enums.PaymentStatus;
+        bookingId: number | null;
+        provider: string | null;
+        method: import(".prisma/client").$Enums.PaymentMethod;
+        amount: Prisma.Decimal;
+        createdBy: string | null;
+        serviceOrderId: number | null;
+        refundedAmount: Prisma.Decimal;
+        currency: string;
+        kind: import(".prisma/client").$Enums.PaymentKind;
+        transactionId: string | null;
+        reference: string | null;
+        idempotencyKey: string | null;
+        paidAt: Date | null;
+        verifiedAt: Date | null;
+        failureReason: string | null;
+        retryCount: number;
+        notes: string | null;
+        paymentData: Prisma.JsonValue | null;
+    }>;
+    /** Retries a failed payment, opening a fresh audited attempt. */
+    retryPayment(paymentId: number): Promise<{
+        id: number;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import(".prisma/client").$Enums.PaymentStatus;
+        bookingId: number | null;
+        provider: string | null;
+        method: import(".prisma/client").$Enums.PaymentMethod;
+        amount: Prisma.Decimal;
+        createdBy: string | null;
+        serviceOrderId: number | null;
+        refundedAmount: Prisma.Decimal;
+        currency: string;
+        kind: import(".prisma/client").$Enums.PaymentKind;
+        transactionId: string | null;
+        reference: string | null;
+        idempotencyKey: string | null;
+        paidAt: Date | null;
+        verifiedAt: Date | null;
+        failureReason: string | null;
+        retryCount: number;
+        notes: string | null;
+        paymentData: Prisma.JsonValue | null;
+    }>;
+    /** Transaction audit history for a payment (all attempts). */
+    listPaymentTransactions(filters: {
+        page?: number;
+        limit?: number;
+        paymentId?: number;
+        bookingId?: number;
+        status?: string;
+    }): Promise<{
+        transactions: {
+            id: number;
+            createdAt: Date;
+            updatedAt: Date;
+            status: import(".prisma/client").$Enums.TransactionStatus;
+            bookingId: number | null;
+            provider: string;
+            method: import(".prisma/client").$Enums.PaymentMethod;
+            amount: Prisma.Decimal;
+            errorMessage: string | null;
+            serviceOrderId: number | null;
+            currency: string;
+            reference: string;
+            idempotencyKey: string | null;
+            paymentId: number | null;
+            attempt: number;
+            requestPayload: Prisma.JsonValue | null;
+            responsePayload: Prisma.JsonValue | null;
+        }[];
+        pagination: {
+            page: number;
+            limit: number;
+            total: number;
+            totalPages: number;
+        };
+    }>;
+    /** Payment reconciliation against transaction records. */
+    reconcilePayments(range?: {
+        startDate?: Date;
+        endDate?: Date;
+    }): Promise<{
+        range: {
+            startDate: string;
+            endDate: string;
+        };
+        summary: {
+            totalPayments: number;
+            matched: number;
+            unmatched: number;
+            orphanTransactions: number;
+            inconsistent: number;
+        };
+        matched: any[];
+        unmatchedPayments: any[];
+        orphanTransactions: {
+            transactionId: number;
+            reference: string;
+            provider: string;
+            amount: number;
+            status: import(".prisma/client").$Enums.TransactionStatus;
+        }[];
+        inconsistent: any[];
+    }>;
+    /** Refund a payment; records a tracked refund and notifies the guest. */
+    refundPayment(paymentId: number, reason: string, amount?: number, processedBy?: string): Promise<{
+        payment: {
+            id: number;
+            createdAt: Date;
+            updatedAt: Date;
+            status: import(".prisma/client").$Enums.PaymentStatus;
+            bookingId: number | null;
+            provider: string | null;
+            method: import(".prisma/client").$Enums.PaymentMethod;
+            amount: Prisma.Decimal;
+            createdBy: string | null;
+            serviceOrderId: number | null;
+            refundedAmount: Prisma.Decimal;
+            currency: string;
+            kind: import(".prisma/client").$Enums.PaymentKind;
+            transactionId: string | null;
+            reference: string | null;
+            idempotencyKey: string | null;
+            paidAt: Date | null;
+            verifiedAt: Date | null;
+            failureReason: string | null;
+            retryCount: number;
+            notes: string | null;
+            paymentData: Prisma.JsonValue | null;
+        } | null;
+        refund: {
+            id: number;
+            createdAt: Date;
+            updatedAt: Date;
+            status: import(".prisma/client").$Enums.RefundStatus;
+            bookingId: number | null;
+            method: import(".prisma/client").$Enums.PaymentMethod;
+            amount: Prisma.Decimal;
+            currency: string;
+            reference: string;
+            notes: string | null;
+            reason: string | null;
+            processedBy: string | null;
+            processedAt: Date | null;
+            paymentId: number;
+        };
+        refundAmount: number;
+    }>;
     getAllPayments(filters: {
         page?: number;
         limit?: number;
@@ -131,6 +337,17 @@ export declare class PaymentService {
                     totalSpent: Prisma.Decimal;
                     createdAt: Date;
                     updatedAt: Date;
+                    dateOfBirth: Date | null;
+                    anniversaryDate: Date | null;
+                    vipLevel: import(".prisma/client").$Enums.VipLevel;
+                    isCorporate: boolean;
+                    corporateId: number | null;
+                    preferencesNote: string | null;
+                    internalNotes: string | null;
+                    marketingOptIn: boolean;
+                    whatsappOptIn: boolean;
+                    consentSource: string | null;
+                    consentUpdatedAt: Date | null;
                 };
                 bookingNumber: string;
             } | null;
@@ -141,12 +358,25 @@ export declare class PaymentService {
         } & {
             id: number;
             createdAt: Date;
+            updatedAt: Date;
             status: import(".prisma/client").$Enums.PaymentStatus;
             bookingId: number | null;
-            serviceOrderId: number | null;
-            amount: Prisma.Decimal;
+            provider: string | null;
             method: import(".prisma/client").$Enums.PaymentMethod;
+            amount: Prisma.Decimal;
+            createdBy: string | null;
+            serviceOrderId: number | null;
+            refundedAmount: Prisma.Decimal;
+            currency: string;
+            kind: import(".prisma/client").$Enums.PaymentKind;
             transactionId: string | null;
+            reference: string | null;
+            idempotencyKey: string | null;
+            paidAt: Date | null;
+            verifiedAt: Date | null;
+            failureReason: string | null;
+            retryCount: number;
+            notes: string | null;
             paymentData: Prisma.JsonValue | null;
         })[];
         pagination: {

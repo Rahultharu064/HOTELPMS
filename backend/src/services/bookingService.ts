@@ -9,6 +9,7 @@ import { encryptFile, validateBase64Image } from '../utils/security';
 import { sendBookingConfirmationEmail, sendGuestWelcomeEmail, sendBookingCancellationEmail, sendBookingModifiedEmail } from '../utils/mail';
 import { sendBookingConfirmationWhatsApp } from './whatsappService';
 import { CouponService } from './couponService';
+import { journeyService } from './journeyService';
 
 
 export class BookingService {
@@ -398,6 +399,15 @@ export class BookingService {
         console.error('[BookingConfirmationWhatsAppError]:', err);
       });
     }
+
+    // Record booking confirmation in Guest Journey log — non-blocking
+    journeyService
+      .triggerBookingStage(finalBooking.id, 'booking_confirmed', {
+        alreadySentExternal: Boolean(finalBooking.guest.email),
+      })
+      .catch((err) => {
+        console.error('[JourneyBookingConfirmedError]:', err);
+      });
 
     return finalBooking;
 

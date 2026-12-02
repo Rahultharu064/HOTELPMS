@@ -18,5 +18,7 @@ router.post('/', (0, validateMiddleware_1.validate)(bookingValidation_1.createBo
 router.put('/:id', (0, validateMiddleware_1.validate)(bookingValidation_1.updateBookingSchema), bookingController.updateBooking);
 // Update booking status
 router.patch('/:id/status', (0, validateMiddleware_1.validate)(bookingValidation_1.updateBookingStatusSchema), bookingController.updateBookingStatus);
+// Cancel booking (refunds any completed online payment)
+router.post('/:id/cancel', (0, validateMiddleware_1.validate)(bookingValidation_1.cancelBookingSchema), bookingController.cancelBooking);
 exports.default = router;
 //# sourceMappingURL=bookingRoute.js.map

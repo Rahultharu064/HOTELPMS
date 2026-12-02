@@ -122,6 +122,10 @@ model Booking {
   guest            Guest                 @relation(fields: [guestId], references: [id])
   room             Room                  @relation(fields: [roomId], references: [id])
   payments         Payment[]
+  refunds          Refund[]
+  deposits         Deposit[]
+  invoices         Invoice[]
+  transactions     PaymentTransaction[]
   workflowLogs     BookingWorkflowLog[]
   serviceOrders    ServiceOrder[]
   extraServices    BookingExtraService[]
@@ -217,12 +221,36 @@ model Guest {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
+  // ── Guest CRM ─────────────────────────────────────────────────
+  dateOfBirth       DateTime? @db.Date
+  anniversaryDate   DateTime? @db.Date
+  vipLevel          VipLevel  @default(none)
+  isCorporate       Boolean   @default(false)
+  corporateId       Int?
+  preferencesNote   String?   @db.Text
+  internalNotes     String?   @db.Text
+  // Marketing consent
+  marketingOptIn    Boolean   @default(false)
+  whatsappOptIn     Boolean   @default(false)
+  consentSource     String?   @db.VarChar(100)
+  consentUpdatedAt  DateTime?
+
+  corporateProfile  CorporateProfile?  @relation(fields: [corporateId], references: [id], onDelete: SetNull)
+  preferenceItems   GuestPreference[]
+  tags              GuestTag[]
+  communications    CommunicationLog[]
+  reviewRequests    ReviewRequest[]
+
   bookings      Booking[]
   reviews       Review[]
   serviceOrders ServiceOrder[]
+  deposits      Deposit[]
+  invoices      Invoice[]
 
   @@index([email])
   @@index([phone])
+  @@index([vipLevel])
+  @@index([corporateId])
   @@map("guests")
 }
 
@@ -263,18 +291,35 @@ model Payment {
   bookingId      Int?
   serviceOrderId Int?
   amount         Decimal       @db.Decimal(10, 2)
+  refundedAmount Decimal       @default(0) @db.Decimal(10, 2)
+  currency       String        @default("NPR") @db.VarChar(3)
   method         PaymentMethod
   status         PaymentStatus @default(pending)
+  kind           PaymentKind   @default(payment)
   transactionId  String?       @db.VarChar(255)
+  reference      String?       @unique @db.VarChar(100)
+  idempotencyKey String?       @unique @db.VarChar(150)
+  provider       String?       @db.VarChar(50)
+  paidAt         DateTime?
+  verifiedAt     DateTime?
+  failureReason  String?       @db.VarChar(255)
+  retryCount     Int           @default(0)
+  notes          String?       @db.Text
+  createdBy      String?       @db.VarChar(100)
   paymentData    Json?         @db.Json
   createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
-  booking      Booking?      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-  serviceOrder ServiceOrder? @relation(fields: [serviceOrderId], references: [id], onDelete: SetNull)
+  booking      Booking?             @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  serviceOrder ServiceOrder?        @relation(fields: [serviceOrderId], references: [id], onDelete: SetNull)
+  refunds      Refund[]
+  transactions PaymentTransaction[]
 
   @@index([bookingId])
   @@index([serviceOrderId])
   @@index([status])
+  @@index([kind])
+  @@index([paidAt])
   @@map("payments")
 }
 
@@ -404,6 +449,7 @@ model ServiceOrder {
   room     Room?              @relation(fields: [roomId], references: [id])
   items    ServiceOrderItem[]
   payments Payment[]
+  transactions PaymentTransaction[]
 
   @@index([bookingId])
   @@index([guestId])
@@ -700,4 +746,543 @@ enum DiscountType {
   fixed
 
   @@map("discount_type")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Financial / Accounting
+// ─────────────────────────────────────────────────────────────
+
+// Payment initiation records + audit trail (idempotency, retries)
+model PaymentTransaction {
+  id              Int               @id @default(autoincrement())
+  paymentId       Int?
+  bookingId       Int?
+  serviceOrderId  Int?
+  reference       String            @unique @db.VarChar(100)
+  idempotencyKey  String?           @unique @db.VarChar(150)
+  provider        String            @db.VarChar(50)
+  method          PaymentMethod
+  amount          Decimal           @db.Decimal(10, 2)
+  currency        String            @default("NPR") @db.VarChar(3)
+  status          TransactionStatus @default(initiated)
+  attempt         Int               @default(1)
+  requestPayload  Json?             @db.Json
+  responsePayload Json?             @db.Json
+  errorMessage    String?           @db.Text
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  payment      Payment?      @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  booking      Booking?      @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  serviceOrder ServiceOrder? @relation(fields: [serviceOrderId], references: [id], onDelete: SetNull)
+
+  @@index([paymentId])
+  @@index([bookingId])
+  @@index([status])
+  @@map("payment_transactions")
+}
+
+// Refunds (refund tracking against a payment)
+model Refund {
+  id          Int          @id @default(autoincrement())
+  paymentId   Int
+  bookingId   Int?
+  amount      Decimal      @db.Decimal(10, 2)
+  currency    String       @default("NPR") @db.VarChar(3)
+  method      PaymentMethod @default(cash)
+  status      RefundStatus @default(completed)
+  reference   String       @unique @db.VarChar(100)
+  reason      String?      @db.Text
+  notes       String?      @db.Text
+  processedBy String?      @db.VarChar(100)
+  processedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  payment Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  booking Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  @@index([paymentId])
+  @@index([bookingId])
+  @@index([status])
+  @@map("refunds")
+}
+
+// Deposits (advance payments held against a booking)
+model Deposit {
+  id         Int           @id @default(autoincrement())
+  bookingId  Int?
+  guestId    Int?
+  amount     Decimal       @db.Decimal(10, 2)
+  currency   String        @default("NPR") @db.VarChar(3)
+  method     PaymentMethod @default(cash)
+  status     DepositStatus @default(held)
+  reference  String        @unique @db.VarChar(100)
+  notes      String?       @db.Text
+  receivedBy String?       @db.VarChar(100)
+  receivedAt DateTime      @default(now())
+  appliedAt  DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  booking Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  guest   Guest?   @relation(fields: [guestId], references: [id], onDelete: SetNull)
+
+  @@index([bookingId])
+  @@index([guestId])
+  @@index([status])
+  @@map("deposits")
+}
+
+// Tax configuration (hotel-specific tax rules)
+model TaxRate {
+  id        Int          @id @default(autoincrement())
+  name      String       @db.VarChar(100)
+  rate      Decimal      @db.Decimal(6, 2)
+  type      TaxType      @default(percentage)
+  appliesTo TaxAppliesTo @default(all)
+  isDefault Boolean      @default(false)
+  isActive  Boolean      @default(true)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([isActive])
+  @@map("tax_rates")
+}
+
+// Invoice numbering sequences
+model InvoiceSequence {
+  id           Int      @id @default(autoincrement())
+  name         String   @unique @db.VarChar(50)
+  prefix       String   @db.VarChar(20)
+  year         Int
+  currentValue Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("invoice_sequences")
+}
+
+// Invoices (traceable invoice records)
+model Invoice {
+  id             Int           @id @default(autoincrement())
+  invoiceNumber  String        @unique @db.VarChar(50)
+  bookingId      Int?
+  guestId        Int?
+  subtotal       Decimal       @default(0) @db.Decimal(10, 2)
+  discountAmount Decimal       @default(0) @db.Decimal(10, 2)
+  taxAmount      Decimal       @default(0) @db.Decimal(10, 2)
+  total          Decimal       @default(0) @db.Decimal(10, 2)
+  amountPaid     Decimal       @default(0) @db.Decimal(10, 2)
+  balance        Decimal       @default(0) @db.Decimal(10, 2)
+  currency       String        @default("NPR") @db.VarChar(3)
+  status         InvoiceStatus @default(issued)
+  lineItems      Json?         @db.Json
+  notes          String?       @db.Text
+  issuedAt       DateTime      @default(now())
+  dueDate        DateTime?
+  createdBy      String?       @db.VarChar(100)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  booking Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  guest   Guest?   @relation(fields: [guestId], references: [id], onDelete: SetNull)
+
+  @@index([bookingId])
+  @@index([status])
+  @@map("invoices")
+}
+
+// Expenses (operating costs)
+model Expense {
+  id          Int             @id @default(autoincrement())
+  category    ExpenseCategory @default(miscellaneous)
+  vendor      String?         @db.VarChar(150)
+  description String?         @db.Text
+  amount      Decimal         @db.Decimal(10, 2)
+  currency    String          @default("NPR") @db.VarChar(3)
+  method      PaymentMethod   @default(cash)
+  reference   String?         @db.VarChar(100)
+  receiptUrl  String?         @db.VarChar(500)
+  incurredAt  DateTime        @default(now())
+  createdBy   String?         @db.VarChar(100)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([category])
+  @@index([incurredAt])
+  @@map("expenses")
+}
+
+// Cash drawer sessions (front-desk cash reconciliation)
+model CashDrawerSession {
+  id           Int              @id @default(autoincrement())
+  openedBy     String           @db.VarChar(100)
+  closedBy     String?          @db.VarChar(100)
+  openingFloat Decimal          @default(0) @db.Decimal(10, 2)
+  expectedCash Decimal          @default(0) @db.Decimal(10, 2)
+  countedCash  Decimal?         @db.Decimal(10, 2)
+  difference   Decimal?         @db.Decimal(10, 2)
+  currency     String           @default("NPR") @db.VarChar(3)
+  status       CashDrawerStatus @default(open)
+  notes        String?          @db.Text
+  openedAt     DateTime         @default(now())
+  closedAt     DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([status])
+  @@map("cash_drawer_sessions")
+}
+
+// Daily close reconciliation
+model DailyClose {
+  id              Int              @id @default(autoincrement())
+  businessDate    DateTime         @unique @db.Date
+  openingBalance  Decimal          @default(0) @db.Decimal(10, 2)
+  totalCash       Decimal          @default(0) @db.Decimal(10, 2)
+  totalDigital    Decimal          @default(0) @db.Decimal(10, 2)
+  totalExpenses   Decimal          @default(0) @db.Decimal(10, 2)
+  totalRefunds    Decimal          @default(0) @db.Decimal(10, 2)
+  expectedClosing Decimal          @default(0) @db.Decimal(10, 2)
+  countedClosing  Decimal?         @db.Decimal(10, 2)
+  difference      Decimal?         @db.Decimal(10, 2)
+  currency        String           @default("NPR") @db.VarChar(3)
+  status          DailyCloseStatus @default(closed)
+  closedBy        String?          @db.VarChar(100)
+  notes           String?          @db.Text
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@map("daily_closes")
+}
+
+enum PaymentKind {
+  payment
+  deposit
+  refund
+  adjustment
+
+  @@map("payment_kind")
+}
+
+enum RefundStatus {
+  requested
+  processing
+  completed
+  failed
+
+  @@map("refund_status")
+}
+
+enum DepositStatus {
+  held
+  applied
+  refunded
+  forfeited
+
+  @@map("deposit_status")
+}
+
+enum TransactionStatus {
+  initiated
+  pending
+  success
+  failed
+  expired
+
+  @@map("transaction_status")
+}
+
+enum TaxType {
+  percentage
+  fixed
+
+  @@map("tax_type")
+}
+
+enum TaxAppliesTo {
+  room
+  service
+  all
+
+  @@map("tax_applies_to")
+}
+
+enum InvoiceStatus {
+  draft
+  issued
+  partially_paid
+  paid
+  cancelled
+
+  @@map("invoice_status")
+}
+
+enum ExpenseCategory {
+  salaries
+  utilities
+  supplies
+  maintenance
+  marketing
+  food_beverage
+  rent
+  transportation
+  miscellaneous
+
+  @@map("expense_category")
+}
+
+enum CashDrawerStatus {
+  open
+  closed
+
+  @@map("cash_drawer_status")
+}
+
+enum DailyCloseStatus {
+  open
+  closed
+
+  @@map("daily_close_status")
+}
+
+// ────────────────────────────────────────────────────────────────
+// Guest CRM & Marketing
+// ────────────────────────────────────────────────────────────────
+
+// Corporate / company profiles (many guests can belong to one company)
+model CorporateProfile {
+  id             Int      @id @default(autoincrement())
+  companyName    String   @unique @db.VarChar(150)
+  contactPerson  String?  @db.VarChar(150)
+  email          String?  @db.VarChar(255)
+  phone          String?  @db.VarChar(20)
+  address        String?  @db.Text
+  taxId          String?  @db.VarChar(100)
+  negotiatedRate Decimal? @db.Decimal(10, 2)
+  billingNotes   String?  @db.Text
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  guests Guest[]
+
+  @@index([companyName])
+  @@map("corporate_profiles")
+}
+
+// Structured guest preferences (category → value)
+model GuestPreference {
+  id        Int      @id @default(autoincrement())
+  guestId   Int
+  category  String   @db.VarChar(50)
+  value     String   @db.VarChar(255)
+  notes     String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  guest Guest @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@index([guestId])
+  @@map("guest_preferences")
+}
+
+// Free-form tags used for segmentation
+model GuestTag {
+  id        Int      @id @default(autoincrement())
+  guestId   Int
+  tag       String   @db.VarChar(50)
+  createdAt DateTime @default(now())
+
+  guest Guest @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@unique([guestId, tag])
+  @@index([tag])
+  @@map("guest_tags")
+}
+
+// Saved guest segments (rule-based)
+model GuestSegment {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(100)
+  description String?  @db.Text
+  rules       Json     @db.Json
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  campaigns Campaign[]
+
+  @@map("guest_segments")
+}
+
+// Every outbound/inbound guest message (email / whatsapp / sms)
+model CommunicationLog {
+  id           Int           @id @default(autoincrement())
+  guestId      Int?
+  bookingId    Int?
+  campaignId   Int?
+  channel      CommChannel
+  direction    CommDirection @default(outbound)
+  category     String?       @db.VarChar(50)
+  template     String?       @db.VarChar(100)
+  subject      String?       @db.VarChar(255)
+  body         String?       @db.Text
+  status       CommStatus    @default(sent)
+  journeyStage String?       @db.VarChar(50)
+  providerRef  String?       @db.VarChar(150)
+  errorMessage String?       @db.VarChar(255)
+  sentBy       String?       @db.VarChar(100)
+  sentAt       DateTime      @default(now())
+  createdAt    DateTime      @default(now())
+
+  guest    Guest?    @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  campaign Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+
+  @@unique([bookingId, journeyStage])
+  @@index([guestId])
+  @@index([campaignId])
+  @@index([channel])
+  @@index([sentAt])
+  @@map("communication_logs")
+}
+
+// Marketing campaigns
+model Campaign {
+  id               Int            @id @default(autoincrement())
+  name             String         @db.VarChar(150)
+  type             CampaignType   @default(promotional)
+  channel          CommChannel    @default(email)
+  segmentId        Int?
+  subject          String?        @db.VarChar(255)
+  content          String         @db.Text
+  templateName     String?        @db.VarChar(100)
+  templateLanguage String?        @db.VarChar(10)
+  status           CampaignStatus @default(draft)
+  scheduledAt      DateTime?
+  recipientCount   Int            @default(0)
+  sentCount        Int            @default(0)
+  failedCount      Int            @default(0)
+  createdBy        String?        @db.VarChar(100)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  segment        GuestSegment?      @relation(fields: [segmentId], references: [id], onDelete: SetNull)
+  communications CommunicationLog[]
+
+  @@index([status])
+  @@index([segmentId])
+  @@map("campaigns")
+}
+
+// Automated guest journey steps (booking confirmed → 30 days later)
+model JourneyStep {
+  id               Int           @id @default(autoincrement())
+  key              String        @unique @db.VarChar(50)
+  name             String        @db.VarChar(120)
+  description      String?       @db.Text
+  channel          CommChannel   @default(email)
+  anchor           JourneyAnchor @default(booking_confirmed)
+  offsetHours      Int           @default(0)
+  subject          String?       @db.VarChar(255)
+  content          String?       @db.Text
+  templateName     String?       @db.VarChar(100)
+  templateLanguage String?       @db.VarChar(10)
+  isActive         Boolean       @default(true)
+  sortOrder        Int           @default(0)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@map("journey_steps")
+}
+
+// Review requests sent after checkout
+model ReviewRequest {
+  id          Int                 @id @default(autoincrement())
+  guestId     Int
+  bookingId   Int?                @unique
+  channel     CommChannel         @default(email)
+  status      ReviewRequestStatus @default(sent)
+  token       String              @unique @db.VarChar(100)
+  rating      Int?
+  sentAt      DateTime            @default(now())
+  respondedAt DateTime?
+
+  guest Guest @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@index([guestId])
+  @@index([status])
+  @@map("review_requests")
+}
+
+enum VipLevel {
+  none
+  silver
+  gold
+  platinum
+
+  @@map("vip_level")
+}
+
+enum CommChannel {
+  email
+  whatsapp
+  sms
+
+  @@map("comm_channel")
+}
+
+enum CommDirection {
+  outbound
+  inbound
+
+  @@map("comm_direction")
+}
+
+enum CommStatus {
+  queued
+  sent
+  failed
+  skipped
+
+  @@map("comm_status")
+}
+
+enum CampaignType {
+  promotional
+  birthday
+  anniversary
+  winback
+  review
+  custom
+
+  @@map("campaign_type")
+}
+
+enum CampaignStatus {
+  draft
+  scheduled
+  running
+  completed
+  cancelled
+
+  @@map("campaign_status")
+}
+
+enum JourneyAnchor {
+  booking_confirmed
+  checkin
+  checkout
+
+  @@map("journey_anchor")
+}
+
+enum ReviewRequestStatus {
+  sent
+  clicked
+  completed
+  expired
+
+  @@map("review_request_status")
 }

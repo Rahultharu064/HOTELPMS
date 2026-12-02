@@ -145,6 +145,8 @@ const checkIfAdminEndpoint = (endpoint: string) => {
          endpoint.startsWith('/housekeeping') || 
          endpoint.startsWith('/guests') ||
          endpoint.startsWith('/bookings') ||
+         endpoint.startsWith('/financials') ||
+         endpoint.startsWith('/accounting') ||
          endpoint.includes('admin');
 };
 

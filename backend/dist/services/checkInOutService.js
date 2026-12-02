@@ -4,6 +4,7 @@ exports.CheckInOutService = void 0;
 const client_1 = require("@prisma/client");
 const ApiError_1 = require("../utils/ApiError");
 const constants_1 = require("../constants");
+const journeyService_1 = require("./journeyService");
 const prisma = new client_1.PrismaClient();
 class CheckInOutService {
     /**
@@ -58,7 +59,7 @@ class CheckInOutService {
         if (targetRoom.status === 'cleaning' && !guestData?.forceCheckIn) {
             throw new ApiError_1.ApiError(constants_1.HttpStatus.BAD_REQUEST, `Room ${targetRoom.roomNumber} is still being cleaned.`);
         }
-        return await prisma.$transaction(async (tx) => {
+        const updatedBooking = await prisma.$transaction(async (tx) => {
             // 1. Update Guest Identity if provided
             if (guestData) {
                 let idProofPath = booking.guest.idProofImage;
@@ -131,6 +132,10 @@ class CheckInOutService {
             });
             return updatedBooking;
         });
+        journeyService_1.journeyService.triggerBookingStage(bookingId, 'arrival_day').catch((err) => {
+            console.error('[JourneyArrivalDayError]:', err);
+        });
+        return updatedBooking;
     }
     /**
      * Complete Check-out Logic
@@ -157,7 +162,7 @@ class CheckInOutService {
         if (booking.serviceOrders.length > 0 && !force) {
             throw new ApiError_1.ApiError(constants_1.HttpStatus.BAD_REQUEST, 'Pending service orders must be completed or cancelled.');
         }
-        return await prisma.$transaction(async (tx) => {
+        const updated = await prisma.$transaction(async (tx) => {
             // 1. Booking Status
             const updated = await tx.booking.update({
                 where: { id: bookingId },
@@ -191,6 +196,10 @@ class CheckInOutService {
             });
             return updated;
         });
+        journeyService_1.journeyService.triggerBookingStage(bookingId, 'after_checkout').catch((err) => {
+            console.error('[JourneyAfterCheckoutError]:', err);
+        });
+        return updated;
     }
     async getFolio(bookingId) {
         const booking = await prisma.booking.findUnique({

@@ -33,6 +33,18 @@ export declare const config: {
             readonly secretKey: string | undefined;
         };
     };
+    readonly whatsapp: {
+        /** meta (WhatsApp Cloud API) | twilio | none */
+        readonly provider: "meta" | "twilio" | "none";
+        readonly enabled: boolean;
+        /** Meta WhatsApp Cloud API */
+        readonly phoneNumberId: string | undefined;
+        readonly accessToken: string | undefined;
+        /** Twilio WhatsApp */
+        readonly fromNumber: string | undefined;
+        readonly twilioAccountSid: string | undefined;
+        readonly twilioAuthToken: string | undefined;
+    };
     readonly cloudinary: {
         readonly cloudName: string | undefined;
         readonly apiKey: string | undefined;

@@ -8,13 +8,17 @@ const paymentService = new PaymentService();
 
 export class PaymentController {
   initiatePayment = asyncHandler(async (req: Request, res: Response) => {
-    const { bookingId, serviceOrderId, amount, method, returnUrl } = req.body;
+    const { bookingId, serviceOrderId, amount, method, returnUrl, idempotencyKey, currency } = req.body;
+    const admin = (req as any).admin;
     const result = await paymentService.initiatePayment({
       bookingId: bookingId ? Number(bookingId) : undefined,
       serviceOrderId: serviceOrderId ? Number(serviceOrderId) : undefined,
       amount: Number(amount),
       method,
-      returnUrl
+      returnUrl,
+      idempotencyKey,
+      currency,
+      createdBy: admin?.name ?? admin?.email ?? undefined,
     });
 
     const io = req.app.get('io');
@@ -57,10 +61,12 @@ export class PaymentController {
   refundPayment = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
     const { reason, amount } = req.body;
+    const admin = (req as any).admin;
     const result = await paymentService.refundPayment(
       Number(id),
       reason,
-      amount != null ? Number(amount) : undefined
+      amount != null ? Number(amount) : undefined,
+      admin?.name ?? admin?.email ?? undefined
     );
 
     const io = req.app.get('io');
@@ -89,6 +95,46 @@ export class PaymentController {
 
     res.status(HttpStatus.OK).json(
       ApiResponse.success('Payments retrieved successfully', result)
+    );
+  });
+
+  retryPayment = asyncHandler(async (req: Request, res: Response) => {
+    const payment = await paymentService.retryPayment(Number(req.params.id));
+    res.status(HttpStatus.OK).json(
+      ApiResponse.success('Payment retry started', payment)
+    );
+  });
+
+  markPaymentFailed = asyncHandler(async (req: Request, res: Response) => {
+    const { reason } = req.body;
+    const payment = await paymentService.markPaymentFailed(Number(req.params.id), reason || 'Marked failed by staff');
+    res.status(HttpStatus.OK).json(
+      ApiResponse.success('Payment marked as failed', payment)
+    );
+  });
+
+  getTransactions = asyncHandler(async (req: Request, res: Response) => {
+    const { page, limit, paymentId, bookingId, status } = req.query;
+    const result = await paymentService.listPaymentTransactions({
+      page: page ? Number(page) : undefined,
+      limit: limit ? Number(limit) : undefined,
+      paymentId: paymentId ? Number(paymentId) : undefined,
+      bookingId: bookingId ? Number(bookingId) : undefined,
+      status: status as string,
+    });
+    res.status(HttpStatus.OK).json(
+      ApiResponse.success('Payment transactions retrieved', result)
+    );
+  });
+
+  reconcilePayments = asyncHandler(async (req: Request, res: Response) => {
+    const { startDate, endDate } = req.query;
+    const result = await paymentService.reconcilePayments({
+      startDate: startDate ? new Date(startDate as string) : undefined,
+      endDate: endDate ? new Date(endDate as string) : undefined,
+    });
+    res.status(HttpStatus.OK).json(
+      ApiResponse.success('Payment reconciliation complete', result)
     );
   });
 }

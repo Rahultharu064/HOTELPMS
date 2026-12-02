@@ -166,8 +166,8 @@ export declare const getRoomsSchema: z.ZodObject<{
         limit?: number | undefined;
         status?: string | undefined;
         roomTypeId?: number | undefined;
-        checkOut?: string | undefined;
         checkIn?: string | undefined;
+        checkOut?: string | undefined;
         adults?: number | undefined;
         children?: number | undefined;
         minPrice?: number | undefined;
@@ -179,8 +179,8 @@ export declare const getRoomsSchema: z.ZodObject<{
         limit?: string | undefined;
         status?: string | undefined;
         roomTypeId?: string | undefined;
-        checkOut?: string | undefined;
         checkIn?: string | undefined;
+        checkOut?: string | undefined;
         adults?: string | undefined;
         children?: string | undefined;
         minPrice?: string | undefined;
@@ -194,8 +194,8 @@ export declare const getRoomsSchema: z.ZodObject<{
         limit?: number | undefined;
         status?: string | undefined;
         roomTypeId?: number | undefined;
-        checkOut?: string | undefined;
         checkIn?: string | undefined;
+        checkOut?: string | undefined;
         adults?: number | undefined;
         children?: number | undefined;
         minPrice?: number | undefined;
@@ -209,8 +209,8 @@ export declare const getRoomsSchema: z.ZodObject<{
         limit?: string | undefined;
         status?: string | undefined;
         roomTypeId?: string | undefined;
-        checkOut?: string | undefined;
         checkIn?: string | undefined;
+        checkOut?: string | undefined;
         adults?: string | undefined;
         children?: string | undefined;
         minPrice?: string | undefined;
@@ -230,24 +230,24 @@ export declare const roomAvailabilitySchema: z.ZodObject<{
         checkIn: z.ZodString;
         checkOut: z.ZodString;
     }, "strip", z.ZodTypeAny, {
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
     }, {
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
     }>;
 }, "strip", z.ZodTypeAny, {
     query: {
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
     };
     params: {
         id: number;
     };
 }, {
     query: {
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
     };
     params: {
         id: string;

@@ -14,10 +14,11 @@ const http_1 = __importDefault(require("http"));
 const socket_io_1 = require("socket.io");
 const config_1 = require("./config");
 const database_1 = require("./config/database");
-const ensureGallerySchema_1 = require("./utils/ensureGallerySchema");
 const mail_1 = require("./utils/mail");
 const ensureDevAccounts_1 = require("./utils/ensureDevAccounts");
 const validateEnv_1 = require("./utils/validateEnv");
+const journeyService_1 = require("./services/journeyService");
+const campaignService_1 = require("./services/campaignService");
 const server = http_1.default.createServer(app_1.default);
 const io = new socket_io_1.Server(server, {
     cors: {
@@ -171,8 +172,13 @@ io.on('connection', (socket) => {
 });
 // Make io accessible to routes
 app_1.default.set('io', io);
+let automationTimer = null;
 // Graceful shutdown
 const gracefulShutdown = async () => {
+    if (automationTimer) {
+        clearInterval(automationTimer);
+        automationTimer = null;
+    }
     console.log('Received shutdown signal, closing server...');
     // Close all socket connections
     for (const [socketId] of activeSockets) {
@@ -212,7 +218,6 @@ process.on('unhandledRejection', (reason, promise) => {
 const startServer = async () => {
     try {
         (0, validateEnv_1.validateEnvironment)();
-        await (0, ensureGallerySchema_1.ensureGallerySchema)();
         await (0, ensureDevAccounts_1.ensureDevAccounts)();
         const emailReady = await (0, mail_1.verifyEmailConfig)();
         if (config_1.config.isProduction && !emailReady) {
@@ -225,6 +230,18 @@ const startServer = async () => {
             console.log(`📡 WebSocket server ready for connections`);
             console.log(`🔗 API endpoint: http://localhost:${config_1.config.port}/api`);
         });
+        // Background CRM automation sweep every 15 minutes (due journey steps + scheduled campaigns)
+        const runCrmSweep = async () => {
+            try {
+                await journeyService_1.journeyService.processDueJourneySteps();
+                await campaignService_1.campaignService.processScheduledCampaigns();
+            }
+            catch (err) {
+                console.error('[CrmAutomationSweepError]:', err);
+            }
+        };
+        automationTimer = setInterval(runCrmSweep, 15 * 60 * 1000);
+        automationTimer.unref();
     }
     catch (error) {
         console.error('❌ Server startup failed:');

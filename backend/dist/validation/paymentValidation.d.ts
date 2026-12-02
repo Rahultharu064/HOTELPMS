@@ -1,33 +1,48 @@
 import { z } from 'zod';
 export declare const initiatePaymentSchema: z.ZodObject<{
     body: z.ZodObject<{
-        bookingId: z.ZodNumber;
+        bookingId: z.ZodOptional<z.ZodNumber>;
+        serviceOrderId: z.ZodOptional<z.ZodNumber>;
         amount: z.ZodNumber;
         method: z.ZodEnum<["esewa", "khalti", "card", "bank_transfer", "cash", "cod"]>;
         returnUrl: z.ZodOptional<z.ZodString>;
+        idempotencyKey: z.ZodOptional<z.ZodString>;
+        currency: z.ZodOptional<z.ZodEnum<["NPR", "USD", "EUR"]>>;
     }, "strip", z.ZodTypeAny, {
-        bookingId: number;
-        amount: number;
         method: "cash" | "esewa" | "khalti" | "cod" | "card" | "bank_transfer";
+        amount: number;
+        bookingId?: number | undefined;
+        serviceOrderId?: number | undefined;
+        currency?: "NPR" | "USD" | "EUR" | undefined;
+        idempotencyKey?: string | undefined;
         returnUrl?: string | undefined;
     }, {
-        bookingId: number;
-        amount: number;
         method: "cash" | "esewa" | "khalti" | "cod" | "card" | "bank_transfer";
+        amount: number;
+        bookingId?: number | undefined;
+        serviceOrderId?: number | undefined;
+        currency?: "NPR" | "USD" | "EUR" | undefined;
+        idempotencyKey?: string | undefined;
         returnUrl?: string | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
     body: {
-        bookingId: number;
-        amount: number;
         method: "cash" | "esewa" | "khalti" | "cod" | "card" | "bank_transfer";
+        amount: number;
+        bookingId?: number | undefined;
+        serviceOrderId?: number | undefined;
+        currency?: "NPR" | "USD" | "EUR" | undefined;
+        idempotencyKey?: string | undefined;
         returnUrl?: string | undefined;
     };
 }, {
     body: {
-        bookingId: number;
-        amount: number;
         method: "cash" | "esewa" | "khalti" | "cod" | "card" | "bank_transfer";
+        amount: number;
+        bookingId?: number | undefined;
+        serviceOrderId?: number | undefined;
+        currency?: "NPR" | "USD" | "EUR" | undefined;
+        idempotencyKey?: string | undefined;
         returnUrl?: string | undefined;
     };
 }>;
@@ -147,39 +162,39 @@ export declare const getPaymentsSchema: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         page?: number | undefined;
         limit?: number | undefined;
-        status?: "pending" | "completed" | "failed" | "refunded" | undefined;
+        status?: "pending" | "failed" | "completed" | "refunded" | undefined;
         bookingId?: number | undefined;
+        method?: "cash" | "esewa" | "khalti" | "card" | "bank_transfer" | undefined;
         startDate?: string | undefined;
         endDate?: string | undefined;
-        method?: "cash" | "esewa" | "khalti" | "card" | "bank_transfer" | undefined;
     }, {
         page?: string | undefined;
         limit?: string | undefined;
-        status?: "pending" | "completed" | "failed" | "refunded" | undefined;
+        status?: "pending" | "failed" | "completed" | "refunded" | undefined;
         bookingId?: string | undefined;
+        method?: "cash" | "esewa" | "khalti" | "card" | "bank_transfer" | undefined;
         startDate?: string | undefined;
         endDate?: string | undefined;
-        method?: "cash" | "esewa" | "khalti" | "card" | "bank_transfer" | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
     query: {
         page?: number | undefined;
         limit?: number | undefined;
-        status?: "pending" | "completed" | "failed" | "refunded" | undefined;
+        status?: "pending" | "failed" | "completed" | "refunded" | undefined;
         bookingId?: number | undefined;
+        method?: "cash" | "esewa" | "khalti" | "card" | "bank_transfer" | undefined;
         startDate?: string | undefined;
         endDate?: string | undefined;
-        method?: "cash" | "esewa" | "khalti" | "card" | "bank_transfer" | undefined;
     };
 }, {
     query: {
         page?: string | undefined;
         limit?: string | undefined;
-        status?: "pending" | "completed" | "failed" | "refunded" | undefined;
+        status?: "pending" | "failed" | "completed" | "refunded" | undefined;
         bookingId?: string | undefined;
+        method?: "cash" | "esewa" | "khalti" | "card" | "bank_transfer" | undefined;
         startDate?: string | undefined;
         endDate?: string | undefined;
-        method?: "cash" | "esewa" | "khalti" | "card" | "bank_transfer" | undefined;
     };
 }>;
 export declare const esewaWebhookSchema: z.ZodObject<{

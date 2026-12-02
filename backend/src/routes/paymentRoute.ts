@@ -45,6 +45,22 @@ router.get(
   paymentController.getAllPayments
 );
 
+// Transaction audit history
+router.get(
+  '/transactions',
+  authenticateAdmin as any,
+  authorizeRoles('superadmin', 'admin', 'manager', 'front_office') as any,
+  paymentController.getTransactions
+);
+
+// Reconciliation of payments against transactions
+router.get(
+  '/reconcile',
+  authenticateAdmin as any,
+  authorizeRoles('superadmin', 'admin', 'manager', 'front_office') as any,
+  paymentController.reconcilePayments
+);
+
 // Refund a payment (admin / front office only)
 router.post(
   '/:id/refund',
@@ -52,6 +68,22 @@ router.post(
   authorizeRoles('superadmin', 'admin', 'manager', 'front_office') as any,
   validate(refundPaymentSchema),
   paymentController.refundPayment
+);
+
+// Retry a failed payment
+router.post(
+  '/:id/retry',
+  authenticateAdmin as any,
+  authorizeRoles('superadmin', 'admin', 'manager', 'front_office') as any,
+  paymentController.retryPayment
+);
+
+// Mark a payment as failed
+router.post(
+  '/:id/fail',
+  authenticateAdmin as any,
+  authorizeRoles('superadmin', 'admin', 'manager', 'front_office') as any,
+  paymentController.markPaymentFailed
 );
 
 export default router;

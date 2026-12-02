@@ -1,5 +1,5 @@
 import { prisma } from '../config/database';
-import { Prisma } from '@prisma/client';
+import { Prisma, VipLevel } from '@prisma/client';
 import { ApiError } from '../utils/ApiError';
 import { HttpStatus } from '../constants';
 import { sendGuestWelcomeEmail } from '../utils/mail';
@@ -12,6 +12,9 @@ export class GuestService {
     email?: string;
     phone?: string;
     sort?: string;
+    vipLevel?: VipLevel;
+    isCorporate?: boolean;
+    tag?: string;
   }) {
     const {
       page = 1,
@@ -20,6 +23,9 @@ export class GuestService {
       email,
       phone,
       sort = 'name_asc',
+      vipLevel,
+      isCorporate,
+      tag,
     } = filters;
 
     const skip = (page - 1) * limit;
@@ -41,6 +47,18 @@ export class GuestService {
 
     if (phone) {
       where.phone = phone;
+    }
+
+    if (vipLevel) {
+      where.vipLevel = vipLevel;
+    }
+
+    if (isCorporate !== undefined) {
+      where.isCorporate = isCorporate;
+    }
+
+    if (tag) {
+      where.tags = { some: { tag: tag.trim().toLowerCase() } };
     }
 
     let orderBy: Prisma.GuestOrderByWithRelationInput | Prisma.GuestOrderByWithRelationInput[] = {};
@@ -69,6 +87,8 @@ export class GuestService {
           take: limit,
           orderBy,
           include: {
+            corporateProfile: { select: { id: true, companyName: true } },
+            tags: { select: { id: true, tag: true }, orderBy: { tag: 'asc' } },
             bookings: {
               take: 3,
               orderBy: { createdAt: 'desc' },

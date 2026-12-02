@@ -23,12 +23,14 @@ export declare class ReviewService {
                 status: import(".prisma/client").$Enums.BookingStatus;
                 roomId: number;
                 guestId: number;
-                checkOut: Date;
-                checkIn: Date;
+                discountAmount: Prisma.Decimal;
                 bookingNumber: string;
+                checkIn: Date;
+                checkOut: Date;
                 adults: number;
                 children: number;
                 totalAmount: Prisma.Decimal;
+                couponCode: string | null;
                 source: import(".prisma/client").$Enums.BookingSource;
                 specialRequests: string | null;
             } | null;
@@ -57,6 +59,17 @@ export declare class ReviewService {
                 totalSpent: Prisma.Decimal;
                 createdAt: Date;
                 updatedAt: Date;
+                dateOfBirth: Date | null;
+                anniversaryDate: Date | null;
+                vipLevel: import(".prisma/client").$Enums.VipLevel;
+                isCorporate: boolean;
+                corporateId: number | null;
+                preferencesNote: string | null;
+                internalNotes: string | null;
+                marketingOptIn: boolean;
+                whatsappOptIn: boolean;
+                consentSource: string | null;
+                consentUpdatedAt: Date | null;
             };
         } & {
             id: number;
@@ -93,12 +106,14 @@ export declare class ReviewService {
             status: import(".prisma/client").$Enums.BookingStatus;
             roomId: number;
             guestId: number;
-            checkOut: Date;
-            checkIn: Date;
+            discountAmount: Prisma.Decimal;
             bookingNumber: string;
+            checkIn: Date;
+            checkOut: Date;
             adults: number;
             children: number;
             totalAmount: Prisma.Decimal;
+            couponCode: string | null;
             source: import(".prisma/client").$Enums.BookingSource;
             specialRequests: string | null;
         } | null;
@@ -127,6 +142,17 @@ export declare class ReviewService {
             totalSpent: Prisma.Decimal;
             createdAt: Date;
             updatedAt: Date;
+            dateOfBirth: Date | null;
+            anniversaryDate: Date | null;
+            vipLevel: import(".prisma/client").$Enums.VipLevel;
+            isCorporate: boolean;
+            corporateId: number | null;
+            preferencesNote: string | null;
+            internalNotes: string | null;
+            marketingOptIn: boolean;
+            whatsappOptIn: boolean;
+            consentSource: string | null;
+            consentUpdatedAt: Date | null;
         };
     } & {
         id: number;
@@ -183,6 +209,17 @@ export declare class ReviewService {
             totalSpent: Prisma.Decimal;
             createdAt: Date;
             updatedAt: Date;
+            dateOfBirth: Date | null;
+            anniversaryDate: Date | null;
+            vipLevel: import(".prisma/client").$Enums.VipLevel;
+            isCorporate: boolean;
+            corporateId: number | null;
+            preferencesNote: string | null;
+            internalNotes: string | null;
+            marketingOptIn: boolean;
+            whatsappOptIn: boolean;
+            consentSource: string | null;
+            consentUpdatedAt: Date | null;
         };
     } & {
         id: number;
@@ -232,6 +269,17 @@ export declare class ReviewService {
             totalSpent: Prisma.Decimal;
             createdAt: Date;
             updatedAt: Date;
+            dateOfBirth: Date | null;
+            anniversaryDate: Date | null;
+            vipLevel: import(".prisma/client").$Enums.VipLevel;
+            isCorporate: boolean;
+            corporateId: number | null;
+            preferencesNote: string | null;
+            internalNotes: string | null;
+            marketingOptIn: boolean;
+            whatsappOptIn: boolean;
+            consentSource: string | null;
+            consentUpdatedAt: Date | null;
         };
     } & {
         id: number;

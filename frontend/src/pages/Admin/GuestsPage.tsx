@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   Users, 
   Search, 
-  Filter, 
-  MoreVertical,
   Mail,
   Phone,
   Globe,
@@ -14,7 +13,10 @@ import {
   ShieldCheck,
   Eye,
   ShieldAlert,
-  X
+  X,
+  Crown,
+  Building2,
+  UserCheck,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { guestService } from '../../services/guestService';
@@ -22,16 +24,37 @@ import { toast } from 'react-hot-toast';
 import { AdminTableSkeleton } from '../../components/ui/skeletons/AdminSkeletons';
 
 export default function AdminGuestsPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const crmBase = location.pathname.startsWith('/frontoffice') ? '/frontoffice/crm' : '/admin/crm';
   const [guests, setGuests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [vipFilter, setVipFilter] = useState('');
+  const [corporateOnly, setCorporateOnly] = useState(false);
   const [selectedGuest, setSelectedGuest] = useState<any>(null);
   const [isDocModalOpen, setIsDocModalOpen] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [newGuest, setNewGuest] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    country: '',
+    city: '',
+    address: '',
+  });
 
   const fetchGuests = async () => {
     try {
       setLoading(true);
-      const res = await guestService.getAllGuests({ search: searchQuery });
+      const res = await guestService.getAllGuests({
+        search: searchQuery || undefined,
+        vipLevel: vipFilter || undefined,
+        isCorporate: corporateOnly ? true : undefined,
+        limit: 50,
+      });
       if (res.success) {
         setGuests(res.data.guests);
       }
@@ -43,9 +66,35 @@ export default function AdminGuestsPage() {
   };
 
   useEffect(() => {
-    const timer = setTimeout(fetchGuests, searchQuery ? 500 : 0);
+    const timer = setTimeout(fetchGuests, searchQuery ? 400 : 0);
     return () => clearTimeout(timer);
-  }, [searchQuery]);
+  }, [searchQuery, vipFilter, corporateOnly]);
+
+  const handleCreateGuest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreating(true);
+    try {
+      const res = await guestService.createGuest({
+        firstName: newGuest.firstName.trim(),
+        lastName: newGuest.lastName.trim(),
+        email: newGuest.email.trim(),
+        phone: newGuest.phone.trim(),
+        country: newGuest.country.trim() || undefined,
+        city: newGuest.city.trim() || undefined,
+        address: newGuest.address.trim() || undefined,
+      });
+      if (res.success) {
+        toast.success('Guest created');
+        setIsAddModalOpen(false);
+        setNewGuest({ firstName: '', lastName: '', email: '', phone: '', country: '', city: '', address: '' });
+        fetchGuests();
+      }
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "Couldn't create guest");
+    } finally {
+      setCreating(false);
+    }
+  };
 
   const [imgLoaded, setImgLoaded] = useState(false);
 
@@ -54,11 +103,22 @@ export default function AdminGuestsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
         <div>
           <h1 className="text-3xl font-black text-primary-dark tracking-tight">Guests</h1>
-          <p className="mt-2 text-sm text-neutral-text-secondary">Guest profiles and stay history.</p>
+          <p className="mt-2 text-sm text-neutral-text-secondary">Guest profiles, VIP tiers, corporate accounts and stay history.</p>
         </div>
-        <button className="h-14 px-8 bg-primary-dark text-white rounded-2xl flex items-center gap-3 text-[11px] font-black uppercase tracking-widest hover:bg-primary-green transition-all shadow-2xl shadow-primary-dark/10">
-           <Plus size={18} /> Add guest
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={() => navigate(crmBase)}
+            className="h-14 px-6 bg-white border border-neutral-border/60 text-primary-dark rounded-2xl flex items-center gap-2.5 text-[11px] font-black uppercase tracking-widest hover:bg-neutral-light transition-all"
+          >
+            <UserCheck size={18} /> Guest CRM
+          </button>
+          <button
+            onClick={() => setIsAddModalOpen(true)}
+            className="h-14 px-8 bg-primary-dark text-white rounded-2xl flex items-center gap-3 text-[11px] font-black uppercase tracking-widest hover:bg-primary-green transition-all shadow-2xl shadow-primary-dark/10"
+          >
+             <Plus size={18} /> Add guest
+          </button>
+        </div>
       </div>
 
       {/* Analytics Overlays */}
@@ -81,7 +141,7 @@ export default function AdminGuestsPage() {
       </div>
 
       {/* Control Surface */}
-      <div className="flex flex-col lg:flex-row gap-6">
+      <div className="flex flex-col lg:flex-row gap-4">
         <div className="flex-1 relative group">
           <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-neutral-text-secondary group-focus-within:text-primary-green transition-colors" size={20} />
           <input 
@@ -91,8 +151,25 @@ export default function AdminGuestsPage() {
             className="w-full pl-16 pr-6 h-16 bg-white border border-neutral-border/50 rounded-3xl text-sm font-bold focus:outline-none focus:ring-4 focus:ring-primary-green/5 focus:border-primary-green transition-all shadow-sm"
           />
         </div>
-        <button title="Filter guests" className="h-16 px-8 bg-white border border-neutral-border/50 rounded-3xl flex items-center gap-3 text-[11px] font-black uppercase tracking-widest text-neutral-text-secondary hover:bg-neutral-light transition-all shadow-sm">
-           <Filter size={20} /> Filter
+        <select
+          value={vipFilter}
+          onChange={(e) => setVipFilter(e.target.value)}
+          className="h-16 px-6 bg-white border border-neutral-border/50 rounded-3xl text-xs font-black uppercase tracking-wider text-neutral-text-secondary focus:outline-none focus:border-primary-green shadow-sm"
+        >
+          <option value="">All VIP Tiers</option>
+          <option value="silver">Silver VIP</option>
+          <option value="gold">Gold VIP</option>
+          <option value="platinum">Platinum VIP</option>
+        </select>
+        <button
+          onClick={() => setCorporateOnly((v) => !v)}
+          className={`h-16 px-8 rounded-3xl flex items-center gap-3 text-[11px] font-black uppercase tracking-widest transition-all shadow-sm border ${
+            corporateOnly
+              ? 'bg-[#14532D] text-white border-[#14532D]'
+              : 'bg-white text-neutral-text-secondary border-neutral-border/50 hover:bg-neutral-light'
+          }`}
+        >
+           <Building2 size={18} /> Corporate
         </button>
       </div>
 
@@ -128,8 +205,29 @@ export default function AdminGuestsPage() {
                              {guest.firstName?.[0]}{guest.lastName?.[0]}
                           </div>
                           <div className="flex flex-col">
-                             <span className="text-[14px] font-black text-primary-dark">{guest.firstName} {guest.lastName}</span>
+                             <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-[14px] font-black text-primary-dark">{guest.firstName} {guest.lastName}</span>
+                                {guest.vipLevel && guest.vipLevel !== 'none' && (
+                                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-amber-700">
+                                      <Crown size={10} /> {guest.vipLevel}
+                                   </span>
+                                )}
+                                {guest.isCorporate && (
+                                   <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-blue-700">
+                                      <Building2 size={10} /> {guest.corporateProfile?.companyName || 'Corporate'}
+                                   </span>
+                                )}
+                             </div>
                              <span className="text-[10px] font-bold text-neutral-text-secondary uppercase tracking-widest mt-0.5">ID: {guest.idNumber || '#N/A'}</span>
+                             {Array.isArray(guest.tags) && guest.tags.length > 0 && (
+                                <div className="flex flex-wrap gap-1 mt-1.5">
+                                   {guest.tags.slice(0, 3).map((t: any) => (
+                                      <span key={t.id} className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-[#14532D]">
+                                         #{t.tag}
+                                      </span>
+                                   ))}
+                                </div>
+                             )}
                           </div>
                        </div>
                     </td>
@@ -179,8 +277,12 @@ export default function AdminGuestsPage() {
                        </div>
                     </td>
                     <td className="px-10 py-8 text-right">
-                       <button title="Actions" className="p-3 rounded-xl hover:bg-white text-neutral-text-secondary hover:text-primary-dark transition-all border border-transparent hover:border-neutral-border/30">
-                          <MoreVertical size={20} />
+                       <button
+                          onClick={() => navigate(`${crmBase}?tab=guest360&guestId=${guest.id}`)}
+                          title="Open Guest 360 CRM"
+                          className="px-4 py-2 rounded-xl bg-neutral-light hover:bg-[#14532D] text-primary-dark hover:text-white text-[10px] font-black uppercase tracking-widest transition-all"
+                       >
+                          Guest 360
                        </button>
                     </td>
                 </motion.tr>
@@ -202,6 +304,100 @@ export default function AdminGuestsPage() {
       </div>
 
       <AnimatePresence>
+         {isAddModalOpen && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
+               <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setIsAddModalOpen(false)}
+                  className="absolute inset-0 bg-primary-dark/60 backdrop-blur-md"
+               />
+               <motion.div
+                  initial={{ opacity: 0, scale: 0.94, y: 16 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.94, y: 16 }}
+                  className="relative w-full max-w-lg bg-white rounded-[32px] shadow-2xl p-8"
+               >
+                  <div className="flex items-center justify-between mb-6">
+                     <h3 className="text-xl font-black text-primary-dark">Add New Guest</h3>
+                     <button onClick={() => setIsAddModalOpen(false)} className="p-2 rounded-xl hover:bg-neutral-light">
+                        <X size={18} />
+                     </button>
+                  </div>
+                  <form onSubmit={handleCreateGuest} className="space-y-4">
+                     <div className="grid grid-cols-2 gap-4">
+                        <input
+                           required
+                           placeholder="First name *"
+                           value={newGuest.firstName}
+                           onChange={(e) => setNewGuest({ ...newGuest, firstName: e.target.value })}
+                           className="h-12 px-4 rounded-2xl border border-neutral-border/50 text-sm font-semibold"
+                        />
+                        <input
+                           required
+                           placeholder="Last name *"
+                           value={newGuest.lastName}
+                           onChange={(e) => setNewGuest({ ...newGuest, lastName: e.target.value })}
+                           className="h-12 px-4 rounded-2xl border border-neutral-border/50 text-sm font-semibold"
+                        />
+                     </div>
+                     <input
+                        required
+                        type="email"
+                        placeholder="Email address *"
+                        value={newGuest.email}
+                        onChange={(e) => setNewGuest({ ...newGuest, email: e.target.value })}
+                        className="w-full h-12 px-4 rounded-2xl border border-neutral-border/50 text-sm font-semibold"
+                     />
+                     <input
+                        required
+                        placeholder="Phone number *"
+                        value={newGuest.phone}
+                        onChange={(e) => setNewGuest({ ...newGuest, phone: e.target.value })}
+                        className="w-full h-12 px-4 rounded-2xl border border-neutral-border/50 text-sm font-semibold"
+                     />
+                     <div className="grid grid-cols-2 gap-4">
+                        <input
+                           placeholder="City"
+                           value={newGuest.city}
+                           onChange={(e) => setNewGuest({ ...newGuest, city: e.target.value })}
+                           className="h-12 px-4 rounded-2xl border border-neutral-border/50 text-sm font-semibold"
+                        />
+                        <input
+                           placeholder="Country"
+                           value={newGuest.country}
+                           onChange={(e) => setNewGuest({ ...newGuest, country: e.target.value })}
+                           className="h-12 px-4 rounded-2xl border border-neutral-border/50 text-sm font-semibold"
+                        />
+                     </div>
+                     <input
+                        placeholder="Address"
+                        value={newGuest.address}
+                        onChange={(e) => setNewGuest({ ...newGuest, address: e.target.value })}
+                        className="w-full h-12 px-4 rounded-2xl border border-neutral-border/50 text-sm font-semibold"
+                     />
+                     <div className="flex justify-end gap-3 pt-2">
+                        <button
+                           type="button"
+                           onClick={() => setIsAddModalOpen(false)}
+                           className="h-12 px-6 rounded-2xl border border-neutral-border/60 text-xs font-black uppercase tracking-wider"
+                        >
+                           Cancel
+                        </button>
+                        <button
+                           type="submit"
+                           disabled={creating}
+                           className="h-12 px-6 rounded-2xl bg-[#14532D] text-white text-xs font-black uppercase tracking-wider hover:bg-primary-green disabled:opacity-50"
+                        >
+                           {creating ? 'Creating...' : 'Create Guest'}
+                        </button>
+                     </div>
+                  </form>
+               </motion.div>
+            </div>
+         )}
+
          {isDocModalOpen && selectedGuest && (
             <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
                <motion.div 

@@ -1,0 +1,1 @@
+{"version":3,"file":"financialController.d.ts","sourceRoot":"","sources":["../../src/controllers/financialController.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,OAAO,EAAE,QAAQ,EAAE,MAAM,SAAS,CAAC;AAc5C,qBAAa,mBAAmB;IAC9B,UAAU,8EAGP;IAEH,oBAAoB,8EAGjB;IAEH,SAAS,8EAGN;IAEH,eAAe,8EAGZ;IAEH,iBAAiB,8EAGd;IAEH,YAAY,8EAMT;CACJ;AAED,eAAO,MAAM,mBAAmB,qBAA4B,CAAC"}

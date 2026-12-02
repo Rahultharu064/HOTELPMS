@@ -8,4 +8,7 @@ export declare const sendResetPasswordEmail: (to: string, token: string) => Prom
 export declare const sendBookingConfirmationEmail: (to: string, bookingDetails: any) => Promise<boolean>;
 export declare const sendStaffWelcomeEmail: (to: string, staffName: string, role: string, temporaryPassword: string) => Promise<boolean>;
 export declare const sendGuestWelcomeEmail: (to: string, guestName: string) => Promise<boolean>;
+export declare const sendBookingCancellationEmail: (to: string, booking: any, refundAmount?: number) => Promise<boolean>;
+export declare const sendBookingModifiedEmail: (to: string, booking: any) => Promise<boolean>;
+export declare const sendBookingRefundEmail: (to: string, booking: any, amount: number) => Promise<boolean>;
 //# sourceMappingURL=mail.d.ts.map

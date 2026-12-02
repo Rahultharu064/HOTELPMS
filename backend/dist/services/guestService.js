@@ -7,7 +7,7 @@ const constants_1 = require("../constants");
 const mail_1 = require("../utils/mail");
 class GuestService {
     async getAllGuests(filters) {
-        const { page = 1, limit = 10, search, email, phone, sort = 'name_asc', } = filters;
+        const { page = 1, limit = 10, search, email, phone, sort = 'name_asc', vipLevel, isCorporate, tag, } = filters;
         const skip = (page - 1) * limit;
         const where = {};
         if (search) {
@@ -23,6 +23,15 @@ class GuestService {
         }
         if (phone) {
             where.phone = phone;
+        }
+        if (vipLevel) {
+            where.vipLevel = vipLevel;
+        }
+        if (isCorporate !== undefined) {
+            where.isCorporate = isCorporate;
+        }
+        if (tag) {
+            where.tags = { some: { tag: tag.trim().toLowerCase() } };
         }
         let orderBy = {};
         switch (sort) {
@@ -49,6 +58,8 @@ class GuestService {
                     take: limit,
                     orderBy,
                     include: {
+                        corporateProfile: { select: { id: true, companyName: true } },
+                        tags: { select: { id: true, tag: true }, orderBy: { tag: 'asc' } },
                         bookings: {
                             take: 3,
                             orderBy: { createdAt: 'desc' },

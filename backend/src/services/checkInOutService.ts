@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { ApiError } from '../utils/ApiError';
 import { HttpStatus } from '../constants';
+import { journeyService } from './journeyService';
 
 const prisma = new PrismaClient();
 
@@ -64,7 +65,7 @@ export class CheckInOutService {
         throw new ApiError(HttpStatus.BAD_REQUEST, `Room ${targetRoom.roomNumber} is still being cleaned.`);
     }
 
-    return await prisma.$transaction(async (tx) => {
+    const updatedBooking = await prisma.$transaction(async (tx) => {
       // 1. Update Guest Identity if provided
       if (guestData) {
         let idProofPath = booking.guest.idProofImage;
@@ -145,6 +146,12 @@ export class CheckInOutService {
 
       return updatedBooking;
     });
+
+    journeyService.triggerBookingStage(bookingId, 'arrival_day').catch((err) => {
+      console.error('[JourneyArrivalDayError]:', err);
+    });
+
+    return updatedBooking;
   }
 
   /**
@@ -175,7 +182,7 @@ export class CheckInOutService {
         throw new ApiError(HttpStatus.BAD_REQUEST, 'Pending service orders must be completed or cancelled.');
     }
 
-    return await prisma.$transaction(async (tx) => {
+    const updated = await prisma.$transaction(async (tx) => {
       // 1. Booking Status
       const updated = await tx.booking.update({
         where: { id: bookingId },
@@ -213,6 +220,12 @@ export class CheckInOutService {
 
       return updated;
     });
+
+    journeyService.triggerBookingStage(bookingId, 'after_checkout').catch((err) => {
+      console.error('[JourneyAfterCheckoutError]:', err);
+    });
+
+    return updated;
   }
 
   async getFolio(bookingId: number) {

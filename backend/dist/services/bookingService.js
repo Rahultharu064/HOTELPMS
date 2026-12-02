@@ -13,7 +13,11 @@ const fs_1 = __importDefault(require("fs"));
 const path_1 = __importDefault(require("path"));
 const security_1 = require("../utils/security");
 const mail_1 = require("../utils/mail");
+const whatsappService_1 = require("./whatsappService");
+const couponService_1 = require("./couponService");
+const journeyService_1 = require("./journeyService");
 class BookingService {
+    couponService = new couponService_1.CouponService();
     async getAllBookings(filters) {
         const { page = 1, limit = 10, status, guestId, roomId, startDate, endDate, search, } = filters;
         const skip = (page - 1) * limit;
@@ -225,6 +229,18 @@ class BookingService {
         // Calculate total amount
         const nights = Math.ceil((checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24));
         const totalAmount = Number(room.basePrice) * nights;
+        // Apply coupon / promo code if provided
+        let discountAmount = 0;
+        let finalTotalAmount = totalAmount;
+        let appliedCouponCode = null;
+        let appliedCouponId = null;
+        if (data.couponCode) {
+            const result = await this.couponService.validateCoupon(data.couponCode, totalAmount);
+            discountAmount = result.discountAmount;
+            finalTotalAmount = result.finalAmount;
+            appliedCouponCode = result.coupon.code;
+            appliedCouponId = result.coupon.id;
+        }
         // Generate unique booking number
         const bookingNumber = `BKG-${Math.random().toString(36).substring(2, 8).toUpperCase()}-${Date.now().toString().slice(-4)}`;
         const booking = await database_1.prisma.$transaction(async (tx) => {
@@ -238,12 +254,29 @@ class BookingService {
                     checkOut: checkOutDate,
                     adults: data.adults || 1,
                     children: data.children || 0,
-                    totalAmount,
+                    totalAmount: finalTotalAmount,
+                    couponCode: appliedCouponCode,
+                    discountAmount,
                     status: data.status || 'pending',
                     source: data.source || 'direct',
                     specialRequests: data.specialRequests,
                 },
             });
+            // Record coupon redemption + bump usage counter
+            if (appliedCouponId) {
+                await tx.couponRedemption.create({
+                    data: {
+                        couponId: appliedCouponId,
+                        bookingId: newBooking.id,
+                        guestId: finalGuestId,
+                        amount: discountAmount,
+                    },
+                });
+                await tx.coupon.update({
+                    where: { id: appliedCouponId },
+                    data: { usedCount: { increment: 1 } },
+                });
+            }
             // Process payment if provided
             if (data.payment) {
                 const isOnline = ['esewa', 'khalti'].includes(data.payment.method);
@@ -282,6 +315,20 @@ class BookingService {
                 console.error('[BookingConfirmationEmailError]:', err);
             });
         }
+        // Send WhatsApp confirmation — non-blocking (no-op unless configured)
+        if (finalBooking.guest.phone) {
+            (0, whatsappService_1.sendBookingConfirmationWhatsApp)(finalBooking).catch((err) => {
+                console.error('[BookingConfirmationWhatsAppError]:', err);
+            });
+        }
+        // Record booking confirmation in Guest Journey log — non-blocking
+        journeyService_1.journeyService
+            .triggerBookingStage(finalBooking.id, 'booking_confirmed', {
+            alreadySentExternal: Boolean(finalBooking.guest.email),
+        })
+            .catch((err) => {
+            console.error('[JourneyBookingConfirmedError]:', err);
+        });
         return finalBooking;
     }
     async updateBooking(id, data, userId) {
@@ -346,7 +393,70 @@ class BookingService {
             });
             return res;
         });
-        return await this.getBookingById(id);
+        const updatedBooking = await this.getBookingById(id);
+        // Notify guest of the change — non-blocking
+        if (updatedBooking.guest?.email) {
+            (0, mail_1.sendBookingModifiedEmail)(updatedBooking.guest.email, updatedBooking).catch((err) => {
+                console.error('[BookingModifiedEmailError]:', err);
+            });
+        }
+        return updatedBooking;
+    }
+    /**
+     * Cancel a booking and refund any completed online payment.
+     * Returns the cancelled booking plus the refunded amount (if any).
+     */
+    async cancelBooking(id, reason, userId) {
+        const booking = await database_1.prisma.booking.findUnique({
+            where: { id },
+            include: { payments: true },
+        });
+        if (!booking) {
+            throw new ApiError_1.ApiError(constants_1.HttpStatus.NOT_FOUND, 'Booking not found');
+        }
+        if (booking.status === 'cancelled') {
+            throw new ApiError_1.ApiError(constants_1.HttpStatus.BAD_REQUEST, 'This booking is already cancelled');
+        }
+        if (['checked_in', 'checked_out'].includes(booking.status)) {
+            throw new ApiError_1.ApiError(constants_1.HttpStatus.BAD_REQUEST, 'Bookings that are already checked in cannot be cancelled');
+        }
+        // Identify refundable completed online payments
+        const refundablePayments = booking.payments.filter((p) => p.status === 'completed' && ['esewa', 'khalti'].includes(p.method));
+        const refundAmount = refundablePayments.reduce((sum, p) => sum + Number(p.amount), 0);
+        await database_1.prisma.$transaction(async (tx) => {
+            await tx.booking.update({
+                where: { id },
+                data: { status: 'cancelled' },
+            });
+            // Mark online payments as refunded
+            if (refundablePayments.length > 0) {
+                await tx.payment.updateMany({
+                    where: { id: { in: refundablePayments.map((p) => p.id) } },
+                    data: { status: 'refunded' },
+                });
+            }
+            await tx.bookingWorkflowLog.create({
+                data: {
+                    bookingId: id,
+                    action: 'booking_cancelled',
+                    description: reason
+                        ? `Booking cancelled: ${reason}`
+                        : 'Booking cancelled',
+                    performedBy: userId ? `user_${userId}` : 'guest',
+                },
+            });
+            // Free up the room for housekeeping
+            await tx.room.update({
+                where: { id: booking.roomId },
+                data: { status: 'cleaning' },
+            });
+        });
+        const finalBooking = await this.getBookingById(id);
+        // Notify guest — non-blocking
+        if (finalBooking.guest?.email) {
+            (0, mail_1.sendBookingCancellationEmail)(finalBooking.guest.email, finalBooking, refundAmount).catch((err) => console.error('[BookingCancellationEmailError]:', err));
+        }
+        return { booking: finalBooking, refundAmount };
     }
     async updateBookingStatus(id, status, userId) {
         const booking = await database_1.prisma.booking.findUnique({

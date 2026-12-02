@@ -80,6 +80,18 @@ exports.config = {
             secretKey: process.env.KHALTI_SECRET_KEY,
         },
     },
+    whatsapp: {
+        /** meta (WhatsApp Cloud API) | twilio | none */
+        provider: (process.env.WHATSAPP_PROVIDER || 'none').trim().toLowerCase(),
+        enabled: (process.env.WHATSAPP_ENABLED || 'false').trim().toLowerCase() === 'true',
+        /** Meta WhatsApp Cloud API */
+        phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID?.trim(),
+        accessToken: process.env.WHATSAPP_ACCESS_TOKEN?.trim().replace(/^["']|["']$/g, ''),
+        /** Twilio WhatsApp */
+        fromNumber: process.env.WHATSAPP_FROM_NUMBER?.trim(),
+        twilioAccountSid: process.env.TWILIO_ACCOUNT_SID?.trim(),
+        twilioAuthToken: process.env.TWILIO_AUTH_TOKEN?.trim().replace(/^["']|["']$/g, ''),
+    },
     cloudinary: {
         cloudName: process.env.CLOUDINARY_CLOUD_NAME?.trim(),
         apiKey: process.env.CLOUDINARY_API_KEY?.trim(),

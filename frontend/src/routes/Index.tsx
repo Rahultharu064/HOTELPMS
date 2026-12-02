@@ -58,6 +58,9 @@ import AdminGuestsPage from '../pages/Admin/GuestsPage';
 import ExtraServicesPage from '../pages/Admin/ExtraServicesPage';
 import GalleryVenuesPage from '../pages/Admin/GalleryVenuesPage';
 import CouponsPage from '../pages/Admin/CouponsPage';
+import FinancialsPage from '../pages/Admin/Financials/FinancialsPage';
+import GuestCrmPage from '../pages/Admin/CRM/GuestCrmPage';
+import GuestReviewPage from '../pages/publicwebsite/GuestReviewPage';
 import AdminUsersPage from '../pages/Admin/UsersPage';
 import RoomEditPage from '../pages/Admin/RoomEditPage';
 import { StaffResetPasswordPage } from '../pages/Admin/Auth/StaffResetPasswordPage';
@@ -65,16 +68,6 @@ import { AdminAuthGuard } from '../components/auth/AdminAuthGuard';
 import { RoomDetailsPageSkeleton } from '../components/ui/skeletons/PageSkeletons';
 
 // Simple placeholder components for missing routes
-const FinancialsPage = () => (
-  <div className="py-20 text-center space-y-4">
-    <div className="w-20 h-20 bg-emerald-50 text-emerald-600 rounded-3xl flex items-center justify-center mx-auto shadow-sm">
-      <CreditCard size={40} />
-    </div>
-    <h1 className="text-2xl font-black text-[#111827] uppercase tracking-tight">Financial Ledger</h1>
-    <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest">Financial records and auditing tools currently in development</p>
-  </div>
-);
-
 const AdminReportsPage = () => (
   <div className="py-20 text-center space-y-4">
     <div className="w-20 h-20 bg-amber-50 text-amber-600 rounded-3xl flex items-center justify-center mx-auto shadow-sm">
@@ -85,7 +78,7 @@ const AdminReportsPage = () => (
   </div>
 );
 
-import { CreditCard, BarChart3 } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 
 const routes: RouteObject[] = [
   // Public Website
@@ -177,6 +170,10 @@ const routes: RouteObject[] = [
         path: 'profile',
         element: <AuthGuard><GuestProfilePage /></AuthGuard>,
       },
+      {
+        path: 'review-request/:token',
+        element: <GuestReviewPage />,
+      },
     ],
   },
 
@@ -206,6 +203,10 @@ const routes: RouteObject[] = [
       {
         path: 'guests',
         element: <AdminGuestsPage />,
+      },
+      {
+        path: 'crm',
+        element: <GuestCrmPage />,
       },
       {
         path: 'checkin',
@@ -327,6 +328,10 @@ const routes: RouteObject[] = [
       {
         path: 'guests',
         element: <AdminGuestsPage />,
+      },
+      {
+        path: 'crm',
+        element: <GuestCrmPage />,
       },
       {
         path: 'extra-services',

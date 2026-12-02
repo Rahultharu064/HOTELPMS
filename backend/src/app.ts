@@ -28,6 +28,9 @@ import checkInOutRoutes from './routes/checkInOutRoute';
 import extraServiceRoutes from './routes/extraServiceRoute';
 import galleryRoutes from './routes/galleryRoute';
 import couponRoutes from './routes/couponRoute';
+import financialRoutes from './routes/financialRoute';
+import accountingRoutes from './routes/accountingRoute';
+import crmRoutes from './routes/crmRoute';
 // import facilityRoutes from './routes/facilityRoute';
 // import facilityRoutes from './routes/facilityRoute';
 
@@ -103,6 +106,9 @@ app.use('/api/admin/staff', staffRoutes);
 app.use('/api/extra-services', extraServiceRoutes);
 app.use('/api/gallery', galleryRoutes);
 app.use('/api/coupons', couponRoutes);
+app.use('/api/financials', financialRoutes);
+app.use('/api/accounting', accountingRoutes);
+app.use('/api/crm', crmRoutes);
 // app.use('/api/facilities', facilityRoutes);
 // app.use('/api/facilities', facilityRoutes);
 

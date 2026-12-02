@@ -2,10 +2,13 @@ import { z } from 'zod';
 
 export const initiatePaymentSchema = z.object({
   body: z.object({
-    bookingId: z.number().int().positive(),
+    bookingId: z.number().int().positive().optional(),
+    serviceOrderId: z.number().int().positive().optional(),
     amount: z.number().positive(),
     method: z.enum(['esewa', 'khalti', 'card', 'bank_transfer', 'cash', 'cod']),
     returnUrl: z.string().url().optional(),
+    idempotencyKey: z.string().min(8).max(150).optional(),
+    currency: z.enum(['NPR', 'USD', 'EUR']).optional(),
   }),
 });
 

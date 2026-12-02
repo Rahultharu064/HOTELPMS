@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.sendGuestWelcomeEmail = exports.sendStaffWelcomeEmail = exports.sendBookingConfirmationEmail = exports.sendResetPasswordEmail = exports.sendOTPEmail = exports.sendEmail = exports.verifyEmailConfig = exports.resetEmailTransporter = exports.isEmailConfigured = void 0;
+exports.sendBookingRefundEmail = exports.sendBookingModifiedEmail = exports.sendBookingCancellationEmail = exports.sendGuestWelcomeEmail = exports.sendStaffWelcomeEmail = exports.sendBookingConfirmationEmail = exports.sendResetPasswordEmail = exports.sendOTPEmail = exports.sendEmail = exports.verifyEmailConfig = exports.resetEmailTransporter = exports.isEmailConfigured = void 0;
 const config_1 = require("../config");
 const smtpTransport_1 = require("./email/smtpTransport");
 let smtpSession = null;
@@ -226,4 +226,118 @@ const sendGuestWelcomeEmail = async (to, guestName) => {
     return (0, exports.sendEmail)(to, subject, html);
 };
 exports.sendGuestWelcomeEmail = sendGuestWelcomeEmail;
+const emailShell = (heading, subtitle, body) => `
+  <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: auto; padding: 0; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; background-color: #ffffff;">
+    <div style="background: linear-gradient(135deg, #14532D 0%, #1F7A3A 100%); padding: 40px 20px; text-align: center; color: white;">
+      <h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.025em;">${heading}</h1>
+      <p style="margin: 10px 0 0 0; opacity: 0.9; font-size: 15px;">${subtitle}</p>
+    </div>
+    <div style="padding: 30px;">
+      ${body}
+    </div>
+    <div style="background-color: #f8fafc; padding: 24px; text-align: center; border-top: 1px solid #e2e8f0;">
+      <p style="margin: 0; font-size: 13px; color: #64748b;">Need help? Contact us at info@itaharinamuna.edu.np</p>
+      <div style="margin-top: 12px; font-size: 12px; color: #94a3b8;">&copy; 2026 Itahari Namuna Hotel. All rights reserved.</div>
+    </div>
+  </div>
+`;
+const sendBookingCancellationEmail = async (to, booking, refundAmount = 0) => {
+    const subject = `Booking Cancelled - ${booking.bookingNumber}`;
+    const refundLine = refundAmount > 0
+        ? `<tr>
+          <td style="padding: 16px 0 8px 0; color: #1e293b; font-size: 16px; font-weight: 700; border-top: 1px solid #e2e8f0;">Refund Amount:</td>
+          <td style="padding: 16px 0 8px 0; color: #14532D; font-size: 18px; font-weight: 800; text-align: right; border-top: 1px solid #e2e8f0;">Rs. ${refundAmount.toFixed(2)}</td>
+        </tr>
+        <tr>
+          <td colspan="2" style="padding: 4px 0 0 0; color: #64748b; font-size: 12px; text-align: right;">Refunds are processed to your original payment method within 5–7 business days.</td>
+        </tr>`
+        : '';
+    const body = `
+    <p style="font-size: 16px; color: #475569; margin-bottom: 24px;">Hello <strong>${booking.guest?.firstName || 'Guest'}</strong>,</p>
+    <p style="font-size: 16px; color: #475569; line-height: 1.6;">Your booking has been cancelled as requested. We're sorry to see you go and hope to welcome you another time.</p>
+    <div style="background-color: #f8fafc; border-radius: 12px; padding: 24px; margin: 30px 0; border: 1px solid #f1f5f9;">
+      <h3 style="margin: 0 0 16px 0; color: #1e293b; font-size: 14px; text-transform: uppercase; letter-spacing: 0.1em;">Cancelled Booking</h3>
+      <table style="width: 100%; border-collapse: collapse;">
+        <tr>
+          <td style="padding: 8px 0; color: #64748b; font-size: 14px;">Booking Number:</td>
+          <td style="padding: 8px 0; color: #1e293b; font-size: 14px; font-weight: 600; text-align: right;">${booking.bookingNumber}</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px 0; color: #64748b; font-size: 14px;">Room:</td>
+          <td style="padding: 8px 0; color: #1e293b; font-size: 14px; font-weight: 600; text-align: right;">${booking.room?.name || ''}</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px 0; color: #64748b; font-size: 14px;">Dates:</td>
+          <td style="padding: 8px 0; color: #1e293b; font-size: 14px; font-weight: 600; text-align: right;">${new Date(booking.checkIn).toLocaleDateString()} – ${new Date(booking.checkOut).toLocaleDateString()}</td>
+        </tr>
+        ${refundLine}
+      </table>
+    </div>
+  `;
+    return (0, exports.sendEmail)(to, subject, emailShell('Booking Cancelled', 'Your reservation has been cancelled', body));
+};
+exports.sendBookingCancellationEmail = sendBookingCancellationEmail;
+const sendBookingModifiedEmail = async (to, booking) => {
+    const subject = `Booking Updated - ${booking.bookingNumber}`;
+    const body = `
+    <p style="font-size: 16px; color: #475569; margin-bottom: 24px;">Hello <strong>${booking.guest?.firstName || 'Guest'}</strong>,</p>
+    <p style="font-size: 16px; color: #475569; line-height: 1.6;">Your booking details have been updated. Here is your latest reservation summary.</p>
+    <div style="background-color: #f8fafc; border-radius: 12px; padding: 24px; margin: 30px 0; border: 1px solid #f1f5f9;">
+      <h3 style="margin: 0 0 16px 0; color: #1e293b; font-size: 14px; text-transform: uppercase; letter-spacing: 0.1em;">Updated Booking</h3>
+      <table style="width: 100%; border-collapse: collapse;">
+        <tr>
+          <td style="padding: 8px 0; color: #64748b; font-size: 14px;">Booking Number:</td>
+          <td style="padding: 8px 0; color: #1e293b; font-size: 14px; font-weight: 600; text-align: right;">${booking.bookingNumber}</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px 0; color: #64748b; font-size: 14px;">Room:</td>
+          <td style="padding: 8px 0; color: #1e293b; font-size: 14px; font-weight: 600; text-align: right;">${booking.room?.name || ''}</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px 0; color: #64748b; font-size: 14px;">Check-in:</td>
+          <td style="padding: 8px 0; color: #1e293b; font-size: 14px; font-weight: 600; text-align: right;">${new Date(booking.checkIn).toLocaleDateString()}</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px 0; color: #64748b; font-size: 14px;">Check-out:</td>
+          <td style="padding: 8px 0; color: #1e293b; font-size: 14px; font-weight: 600; text-align: right;">${new Date(booking.checkOut).toLocaleDateString()}</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px 0; color: #64748b; font-size: 14px;">Guests:</td>
+          <td style="padding: 8px 0; color: #1e293b; font-size: 14px; font-weight: 600; text-align: right;">${booking.adults} Adult(s), ${booking.children} Child(ren)</td>
+        </tr>
+        <tr>
+          <td style="padding: 16px 0 8px 0; color: #1e293b; font-size: 16px; font-weight: 700; border-top: 1px solid #e2e8f0;">Total Amount:</td>
+          <td style="padding: 16px 0 8px 0; color: #14532D; font-size: 18px; font-weight: 800; text-align: right; border-top: 1px solid #e2e8f0;">Rs. ${booking.totalAmount}</td>
+        </tr>
+      </table>
+    </div>
+    <div style="text-align: center; margin-top: 24px;">
+      <a href="${config_1.config.frontendUrl}/profile" style="background-color: #14532D; color: white; padding: 14px 28px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 14px; display: inline-block;">View Your Booking</a>
+    </div>
+  `;
+    return (0, exports.sendEmail)(to, subject, emailShell('Booking Updated', 'Your reservation details have changed', body));
+};
+exports.sendBookingModifiedEmail = sendBookingModifiedEmail;
+const sendBookingRefundEmail = async (to, booking, amount) => {
+    const subject = `Refund Processed - ${booking.bookingNumber}`;
+    const body = `
+    <p style="font-size: 16px; color: #475569; margin-bottom: 24px;">Hello <strong>${booking.guest?.firstName || 'Guest'}</strong>,</p>
+    <p style="font-size: 16px; color: #475569; line-height: 1.6;">A refund for your booking has been processed.</p>
+    <div style="background-color: #f8fafc; border-radius: 12px; padding: 24px; margin: 30px 0; border: 1px solid #f1f5f9;">
+      <table style="width: 100%; border-collapse: collapse;">
+        <tr>
+          <td style="padding: 8px 0; color: #64748b; font-size: 14px;">Booking Number:</td>
+          <td style="padding: 8px 0; color: #1e293b; font-size: 14px; font-weight: 600; text-align: right;">${booking.bookingNumber}</td>
+        </tr>
+        <tr>
+          <td style="padding: 16px 0 8px 0; color: #1e293b; font-size: 16px; font-weight: 700; border-top: 1px solid #e2e8f0;">Refund Amount:</td>
+          <td style="padding: 16px 0 8px 0; color: #14532D; font-size: 18px; font-weight: 800; text-align: right; border-top: 1px solid #e2e8f0;">Rs. ${amount.toFixed(2)}</td>
+        </tr>
+      </table>
+      <p style="margin: 16px 0 0 0; font-size: 12px; color: #64748b;">Refunds are processed to your original payment method within 5–7 business days.</p>
+    </div>
+  `;
+    return (0, exports.sendEmail)(to, subject, emailShell('Refund Processed', 'Your refund is on its way', body));
+};
+exports.sendBookingRefundEmail = sendBookingRefundEmail;
 //# sourceMappingURL=mail.js.map

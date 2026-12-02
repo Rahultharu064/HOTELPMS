@@ -17,12 +17,14 @@ import {
   Images,
   CalendarCheck,
   Ticket,
+  HeartHandshake,
 } from "lucide-react";
 
 const menuItems = [
   { title: "Dashboard",        url: "/admin",                icon: LayoutDashboard },
   { title: "Bookings",         url: "/admin/bookings",       icon: CalendarCheck },
   { title: "Guests",           url: "/admin/guests",         icon: Users },
+  { title: "Guest CRM",        url: "/admin/crm",            icon: HeartHandshake },
   { title: "Staff",            url: "/admin/users",          icon: ShieldCheck },
   { title: "Room Types",       url: "/admin/room-types",     icon: Building2 },
   { title: "Rooms",            url: "/admin/rooms",          icon: Warehouse },

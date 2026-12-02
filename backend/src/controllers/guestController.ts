@@ -8,7 +8,7 @@ const guestService = new GuestService();
 
 export class GuestController {
   getAllGuests = asyncHandler(async (req: Request, res: Response) => {
-    const { page, limit, search, email, phone, sort } = req.query;
+    const { page, limit, search, email, phone, sort, vipLevel, isCorporate, tag } = req.query;
 
     const result = await guestService.getAllGuests({
       page: page ? Number(page) : undefined,
@@ -17,6 +17,9 @@ export class GuestController {
       email: email as string,
       phone: phone as string,
       sort: sort as string,
+      vipLevel: vipLevel ? (vipLevel as any) : undefined,
+      isCorporate: isCorporate === 'true' ? true : isCorporate === 'false' ? false : undefined,
+      tag: tag as string,
     });
 
     res.status(HttpStatus.OK).json(

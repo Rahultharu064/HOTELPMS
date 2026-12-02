@@ -8,7 +8,7 @@ const constants_1 = require("../constants");
 const guestService = new guestService_1.GuestService();
 class GuestController {
     getAllGuests = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
-        const { page, limit, search, email, phone, sort } = req.query;
+        const { page, limit, search, email, phone, sort, vipLevel, isCorporate, tag } = req.query;
         const result = await guestService.getAllGuests({
             page: page ? Number(page) : undefined,
             limit: limit ? Number(limit) : undefined,
@@ -16,6 +16,9 @@ class GuestController {
             email: email,
             phone: phone,
             sort: sort,
+            vipLevel: vipLevel ? vipLevel : undefined,
+            isCorporate: isCorporate === 'true' ? true : isCorporate === 'false' ? false : undefined,
+            tag: tag,
         });
         res.status(constants_1.HttpStatus.OK).json(ApiResponse_1.ApiResponse.success('Guests retrieved successfully', result));
     });

@@ -38,32 +38,34 @@ export declare const createBookingSchema: z.ZodObject<{
         status: z.ZodOptional<z.ZodEnum<[string, ...string[]]>>;
         source: z.ZodOptional<z.ZodEnum<["direct", "ota", "walk_in", "corporate"]>>;
         specialRequests: z.ZodOptional<z.ZodString>;
+        couponCode: z.ZodOptional<z.ZodString>;
         payment: z.ZodOptional<z.ZodObject<{
             amount: z.ZodNumber;
             method: z.ZodEnum<["cash", "esewa", "khalti"]>;
             transactionId: z.ZodOptional<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
-            amount: number;
             method: "cash" | "esewa" | "khalti";
+            amount: number;
             transactionId?: string | undefined;
         }, {
-            amount: number;
             method: "cash" | "esewa" | "khalti";
+            amount: number;
             transactionId?: string | undefined;
         }>>;
     }, "strip", z.ZodTypeAny, {
         roomId: number;
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
         adults: number;
         children: number;
         payment?: {
-            amount: number;
             method: "cash" | "esewa" | "khalti";
+            amount: number;
             transactionId?: string | undefined;
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
+        couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
         guestDetails?: {
@@ -78,17 +80,18 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
     }, {
         roomId: number;
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
         payment?: {
-            amount: number;
             method: "cash" | "esewa" | "khalti";
+            amount: number;
             transactionId?: string | undefined;
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
         adults?: number | undefined;
         children?: number | undefined;
+        couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
         guestDetails?: {
@@ -103,17 +106,18 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
     }>, {
         roomId: number;
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
         adults: number;
         children: number;
         payment?: {
-            amount: number;
             method: "cash" | "esewa" | "khalti";
+            amount: number;
             transactionId?: string | undefined;
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
+        couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
         guestDetails?: {
@@ -128,17 +132,18 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
     }, {
         roomId: number;
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
         payment?: {
-            amount: number;
             method: "cash" | "esewa" | "khalti";
+            amount: number;
             transactionId?: string | undefined;
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
         adults?: number | undefined;
         children?: number | undefined;
+        couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
         guestDetails?: {
@@ -153,17 +158,18 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
     }>, {
         roomId: number;
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
         adults: number;
         children: number;
         payment?: {
-            amount: number;
             method: "cash" | "esewa" | "khalti";
+            amount: number;
             transactionId?: string | undefined;
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
+        couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
         guestDetails?: {
@@ -178,17 +184,18 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
     }, {
         roomId: number;
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
         payment?: {
-            amount: number;
             method: "cash" | "esewa" | "khalti";
+            amount: number;
             transactionId?: string | undefined;
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
         adults?: number | undefined;
         children?: number | undefined;
+        couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
         guestDetails?: {
@@ -203,17 +210,18 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
     }>, {
         roomId: number;
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
         adults: number;
         children: number;
         payment?: {
-            amount: number;
             method: "cash" | "esewa" | "khalti";
+            amount: number;
             transactionId?: string | undefined;
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
+        couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
         guestDetails?: {
@@ -228,17 +236,18 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
     }, {
         roomId: number;
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
         payment?: {
-            amount: number;
             method: "cash" | "esewa" | "khalti";
+            amount: number;
             transactionId?: string | undefined;
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
         adults?: number | undefined;
         children?: number | undefined;
+        couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
         guestDetails?: {
@@ -255,17 +264,18 @@ export declare const createBookingSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     body: {
         roomId: number;
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
         adults: number;
         children: number;
         payment?: {
-            amount: number;
             method: "cash" | "esewa" | "khalti";
+            amount: number;
             transactionId?: string | undefined;
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
+        couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
         guestDetails?: {
@@ -282,17 +292,18 @@ export declare const createBookingSchema: z.ZodObject<{
 }, {
     body: {
         roomId: number;
-        checkOut: string;
         checkIn: string;
+        checkOut: string;
         payment?: {
-            amount: number;
             method: "cash" | "esewa" | "khalti";
+            amount: number;
             transactionId?: string | undefined;
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
         adults?: number | undefined;
         children?: number | undefined;
+        couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
         guestDetails?: {
@@ -324,15 +335,15 @@ export declare const updateBookingSchema: z.ZodObject<{
         specialRequests: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         roomId?: number | undefined;
-        checkOut?: string | undefined;
         checkIn?: string | undefined;
+        checkOut?: string | undefined;
         adults?: number | undefined;
         children?: number | undefined;
         specialRequests?: string | undefined;
     }, {
         roomId?: number | undefined;
-        checkOut?: string | undefined;
         checkIn?: string | undefined;
+        checkOut?: string | undefined;
         adults?: number | undefined;
         children?: number | undefined;
         specialRequests?: string | undefined;
@@ -343,8 +354,8 @@ export declare const updateBookingSchema: z.ZodObject<{
     };
     body: {
         roomId?: number | undefined;
-        checkOut?: string | undefined;
         checkIn?: string | undefined;
+        checkOut?: string | undefined;
         adults?: number | undefined;
         children?: number | undefined;
         specialRequests?: string | undefined;
@@ -355,8 +366,8 @@ export declare const updateBookingSchema: z.ZodObject<{
     };
     body: {
         roomId?: number | undefined;
-        checkOut?: string | undefined;
         checkIn?: string | undefined;
+        checkOut?: string | undefined;
         adults?: number | undefined;
         children?: number | undefined;
         specialRequests?: string | undefined;
@@ -443,5 +454,35 @@ export declare const updateBookingStatusSchema: z.ZodObject<{
     body: {
         status: string;
     };
+}>;
+export declare const cancelBookingSchema: z.ZodObject<{
+    params: z.ZodObject<{
+        id: z.ZodEffects<z.ZodString, number, string>;
+    }, "strip", z.ZodTypeAny, {
+        id: number;
+    }, {
+        id: string;
+    }>;
+    body: z.ZodDefault<z.ZodOptional<z.ZodObject<{
+        reason: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        reason?: string | undefined;
+    }, {
+        reason?: string | undefined;
+    }>>>;
+}, "strip", z.ZodTypeAny, {
+    params: {
+        id: number;
+    };
+    body: {
+        reason?: string | undefined;
+    };
+}, {
+    params: {
+        id: string;
+    };
+    body?: {
+        reason?: string | undefined;
+    } | undefined;
 }>;
 //# sourceMappingURL=bookingValidation.d.ts.map

@@ -61,6 +61,17 @@ class BookingController {
         }
         res.status(constants_1.HttpStatus.OK).json(ApiResponse_1.ApiResponse.success('Booking status updated successfully', booking));
     });
+    cancelBooking = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
+        const { id } = req.params;
+        const userId = req.user?.id;
+        const reason = req.body?.reason;
+        const result = await bookingService.cancelBooking(Number(id), reason, userId);
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('booking-status-updated', result.booking);
+        }
+        res.status(constants_1.HttpStatus.OK).json(ApiResponse_1.ApiResponse.success('Booking cancelled successfully', result));
+    });
     getBookingStatistics = (0, asyncHandler_1.asyncHandler)(async (_req, res) => {
         const stats = await bookingService.getBookingStatistics();
         res.status(constants_1.HttpStatus.OK).json(ApiResponse_1.ApiResponse.success('Booking statistics retrieved successfully', stats));

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updateBookingStatusSchema = exports.getBookingsSchema = exports.updateBookingSchema = exports.createBookingSchema = void 0;
+exports.cancelBookingSchema = exports.updateBookingStatusSchema = exports.getBookingsSchema = exports.updateBookingSchema = exports.createBookingSchema = void 0;
 const zod_1 = require("zod");
 const constants_1 = require("../constants");
 exports.createBookingSchema = zod_1.z.object({
@@ -24,6 +24,7 @@ exports.createBookingSchema = zod_1.z.object({
         status: zod_1.z.enum(Object.values(constants_1.BookingStatusEnum)).optional(),
         source: zod_1.z.enum(['direct', 'ota', 'walk_in', 'corporate']).optional(),
         specialRequests: zod_1.z.string().optional(),
+        couponCode: zod_1.z.string().max(50).optional(),
         payment: zod_1.z.object({
             amount: zod_1.z.number().positive(),
             method: zod_1.z.enum(['cash', 'esewa', 'khalti']),
@@ -84,5 +85,13 @@ exports.updateBookingStatusSchema = zod_1.z.object({
     body: zod_1.z.object({
         status: zod_1.z.enum(Object.values(constants_1.BookingStatusEnum)),
     }),
+});
+exports.cancelBookingSchema = zod_1.z.object({
+    params: zod_1.z.object({
+        id: zod_1.z.string().regex(/^\d+$/).transform(Number),
+    }),
+    body: zod_1.z.object({
+        reason: zod_1.z.string().max(500).optional(),
+    }).optional().default({}),
 });
 //# sourceMappingURL=bookingValidation.js.map

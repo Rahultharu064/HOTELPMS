@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Prisma, VipLevel } from '@prisma/client';
 export declare class GuestService {
     getAllGuests(filters: {
         page?: number;
@@ -7,8 +7,19 @@ export declare class GuestService {
         email?: string;
         phone?: string;
         sort?: string;
+        vipLevel?: VipLevel;
+        isCorporate?: boolean;
+        tag?: string;
     }): Promise<{
         guests: ({
+            corporateProfile: {
+                id: number;
+                companyName: string;
+            } | null;
+            tags: {
+                id: number;
+                tag: string;
+            }[];
             bookings: ({
                 room: {
                     roomType: {
@@ -44,12 +55,14 @@ export declare class GuestService {
                 status: import(".prisma/client").$Enums.BookingStatus;
                 roomId: number;
                 guestId: number;
-                checkOut: Date;
-                checkIn: Date;
+                discountAmount: Prisma.Decimal;
                 bookingNumber: string;
+                checkIn: Date;
+                checkOut: Date;
                 adults: number;
                 children: number;
                 totalAmount: Prisma.Decimal;
+                couponCode: string | null;
                 source: import(".prisma/client").$Enums.BookingSource;
                 specialRequests: string | null;
             })[];
@@ -81,6 +94,17 @@ export declare class GuestService {
             totalSpent: Prisma.Decimal;
             createdAt: Date;
             updatedAt: Date;
+            dateOfBirth: Date | null;
+            anniversaryDate: Date | null;
+            vipLevel: import(".prisma/client").$Enums.VipLevel;
+            isCorporate: boolean;
+            corporateId: number | null;
+            preferencesNote: string | null;
+            internalNotes: string | null;
+            marketingOptIn: boolean;
+            whatsappOptIn: boolean;
+            consentSource: string | null;
+            consentUpdatedAt: Date | null;
         })[];
         pagination: {
             page: number;
@@ -139,12 +163,25 @@ export declare class GuestService {
             payments: {
                 id: number;
                 createdAt: Date;
+                updatedAt: Date;
                 status: import(".prisma/client").$Enums.PaymentStatus;
                 bookingId: number | null;
-                serviceOrderId: number | null;
-                amount: Prisma.Decimal;
+                provider: string | null;
                 method: import(".prisma/client").$Enums.PaymentMethod;
+                amount: Prisma.Decimal;
+                createdBy: string | null;
+                serviceOrderId: number | null;
+                refundedAmount: Prisma.Decimal;
+                currency: string;
+                kind: import(".prisma/client").$Enums.PaymentKind;
                 transactionId: string | null;
+                reference: string | null;
+                idempotencyKey: string | null;
+                paidAt: Date | null;
+                verifiedAt: Date | null;
+                failureReason: string | null;
+                retryCount: number;
+                notes: string | null;
                 paymentData: Prisma.JsonValue | null;
             }[];
         } & {
@@ -154,12 +191,14 @@ export declare class GuestService {
             status: import(".prisma/client").$Enums.BookingStatus;
             roomId: number;
             guestId: number;
-            checkOut: Date;
-            checkIn: Date;
+            discountAmount: Prisma.Decimal;
             bookingNumber: string;
+            checkIn: Date;
+            checkOut: Date;
             adults: number;
             children: number;
             totalAmount: Prisma.Decimal;
+            couponCode: string | null;
             source: import(".prisma/client").$Enums.BookingSource;
             specialRequests: string | null;
         })[];
@@ -187,6 +226,17 @@ export declare class GuestService {
         totalSpent: Prisma.Decimal;
         createdAt: Date;
         updatedAt: Date;
+        dateOfBirth: Date | null;
+        anniversaryDate: Date | null;
+        vipLevel: import(".prisma/client").$Enums.VipLevel;
+        isCorporate: boolean;
+        corporateId: number | null;
+        preferencesNote: string | null;
+        internalNotes: string | null;
+        marketingOptIn: boolean;
+        whatsappOptIn: boolean;
+        consentSource: string | null;
+        consentUpdatedAt: Date | null;
     }>;
     createGuest(data: {
         email: string;
@@ -224,6 +274,17 @@ export declare class GuestService {
         totalSpent: Prisma.Decimal;
         createdAt: Date;
         updatedAt: Date;
+        dateOfBirth: Date | null;
+        anniversaryDate: Date | null;
+        vipLevel: import(".prisma/client").$Enums.VipLevel;
+        isCorporate: boolean;
+        corporateId: number | null;
+        preferencesNote: string | null;
+        internalNotes: string | null;
+        marketingOptIn: boolean;
+        whatsappOptIn: boolean;
+        consentSource: string | null;
+        consentUpdatedAt: Date | null;
     }>;
     updateGuest(id: number, data: {
         email?: string;
@@ -261,6 +322,17 @@ export declare class GuestService {
         totalSpent: Prisma.Decimal;
         createdAt: Date;
         updatedAt: Date;
+        dateOfBirth: Date | null;
+        anniversaryDate: Date | null;
+        vipLevel: import(".prisma/client").$Enums.VipLevel;
+        isCorporate: boolean;
+        corporateId: number | null;
+        preferencesNote: string | null;
+        internalNotes: string | null;
+        marketingOptIn: boolean;
+        whatsappOptIn: boolean;
+        consentSource: string | null;
+        consentUpdatedAt: Date | null;
     }>;
     deleteGuest(id: number): Promise<{
         message: string;
@@ -310,12 +382,25 @@ export declare class GuestService {
             payments: {
                 id: number;
                 createdAt: Date;
+                updatedAt: Date;
                 status: import(".prisma/client").$Enums.PaymentStatus;
                 bookingId: number | null;
-                serviceOrderId: number | null;
-                amount: Prisma.Decimal;
+                provider: string | null;
                 method: import(".prisma/client").$Enums.PaymentMethod;
+                amount: Prisma.Decimal;
+                createdBy: string | null;
+                serviceOrderId: number | null;
+                refundedAmount: Prisma.Decimal;
+                currency: string;
+                kind: import(".prisma/client").$Enums.PaymentKind;
                 transactionId: string | null;
+                reference: string | null;
+                idempotencyKey: string | null;
+                paidAt: Date | null;
+                verifiedAt: Date | null;
+                failureReason: string | null;
+                retryCount: number;
+                notes: string | null;
                 paymentData: Prisma.JsonValue | null;
             }[];
         } & {
@@ -325,12 +410,14 @@ export declare class GuestService {
             status: import(".prisma/client").$Enums.BookingStatus;
             roomId: number;
             guestId: number;
-            checkOut: Date;
-            checkIn: Date;
+            discountAmount: Prisma.Decimal;
             bookingNumber: string;
+            checkIn: Date;
+            checkOut: Date;
             adults: number;
             children: number;
             totalAmount: Prisma.Decimal;
+            couponCode: string | null;
             source: import(".prisma/client").$Enums.BookingSource;
             specialRequests: string | null;
         })[];

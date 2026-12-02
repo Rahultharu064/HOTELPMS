@@ -13,6 +13,8 @@ import { prisma } from './config/database';
 import { verifyEmailConfig } from './utils/mail';
 import { ensureDevAccounts } from './utils/ensureDevAccounts';
 import { validateEnvironment } from './utils/validateEnv';
+import { journeyService } from './services/journeyService';
+import { campaignService } from './services/campaignService';
 
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -254,8 +256,14 @@ io.on('connection', (socket) => {
 // Make io accessible to routes
 app.set('io', io);
 
+let automationTimer: NodeJS.Timeout | null = null;
+
 // Graceful shutdown
 const gracefulShutdown = async () => {
+  if (automationTimer) {
+    clearInterval(automationTimer);
+    automationTimer = null;
+  }
   console.log('Received shutdown signal, closing server...');
   
   // Close all socket connections
@@ -316,6 +324,18 @@ const startServer = async (): Promise<void> => {
       console.log(`📡 WebSocket server ready for connections`);
       console.log(`🔗 API endpoint: http://localhost:${config.port}/api`);
     });
+
+    // Background CRM automation sweep every 15 minutes (due journey steps + scheduled campaigns)
+    const runCrmSweep = async () => {
+      try {
+        await journeyService.processDueJourneySteps();
+        await campaignService.processScheduledCampaigns();
+      } catch (err) {
+        console.error('[CrmAutomationSweepError]:', err);
+      }
+    };
+    automationTimer = setInterval(runCrmSweep, 15 * 60 * 1000);
+    automationTimer.unref();
   } catch (error) {
     console.error('❌ Server startup failed:');
     console.error(error instanceof Error ? error.message : error);

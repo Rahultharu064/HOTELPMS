@@ -117,10 +117,10 @@ export declare class ExtraServiceService {
         createdAt: Date;
         basePrice: Prisma.Decimal;
         bookingId: number;
+        discountAmount: Prisma.Decimal;
         quantity: number;
         extraServiceId: number;
         unitPrice: Prisma.Decimal;
-        discountAmount: Prisma.Decimal;
         serviceChargeAmount: Prisma.Decimal;
         totalPrice: Prisma.Decimal;
     }>;
@@ -129,10 +129,10 @@ export declare class ExtraServiceService {
         createdAt: Date;
         basePrice: Prisma.Decimal;
         bookingId: number;
+        discountAmount: Prisma.Decimal;
         quantity: number;
         extraServiceId: number;
         unitPrice: Prisma.Decimal;
-        discountAmount: Prisma.Decimal;
         serviceChargeAmount: Prisma.Decimal;
         totalPrice: Prisma.Decimal;
     }, {
@@ -142,12 +142,14 @@ export declare class ExtraServiceService {
         status: import(".prisma/client").$Enums.BookingStatus;
         roomId: number;
         guestId: number;
-        checkOut: Date;
-        checkIn: Date;
+        discountAmount: Prisma.Decimal;
         bookingNumber: string;
+        checkIn: Date;
+        checkOut: Date;
         adults: number;
         children: number;
         totalAmount: Prisma.Decimal;
+        couponCode: string | null;
         source: import(".prisma/client").$Enums.BookingSource;
         specialRequests: string | null;
     }]>;
@@ -170,10 +172,10 @@ export declare class ExtraServiceService {
         createdAt: Date;
         basePrice: Prisma.Decimal;
         bookingId: number;
+        discountAmount: Prisma.Decimal;
         quantity: number;
         extraServiceId: number;
         unitPrice: Prisma.Decimal;
-        discountAmount: Prisma.Decimal;
         serviceChargeAmount: Prisma.Decimal;
         totalPrice: Prisma.Decimal;
     })[]>;

@@ -51,15 +51,23 @@ export class RoomService {
       };
     }
 
-    // Check availability if dates provided
+    // Check availability if dates provided (exclude booked AND actively held rooms)
     if (checkIn && checkOut) {
+      const now = new Date();
       where.bookings = {
         none: {
           AND: [
             { checkIn: { lt: checkOut } },
             { checkOut: { gt: checkIn } },
-            { status: { not: 'cancelled' } },
+            { status: { notIn: ['cancelled', 'no_show'] } },
           ],
+        },
+      };
+      where.inventoryHolds = {
+        none: {
+          status: 'active',
+          expiresAt: { gt: now },
+          AND: [{ checkIn: { lt: checkOut } }, { checkOut: { gt: checkIn } }],
         },
       };
     }

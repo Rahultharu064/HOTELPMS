@@ -1,5 +1,9 @@
 import { Prisma, BookingStatus, PaymentMethod, IdType } from '@prisma/client';
 interface OfflineReservationData {
+    idempotencyKey?: string;
+    ratePlanId?: number | null;
+    earlyCheckInRequested?: boolean;
+    lateCheckOutRequested?: boolean;
     existingGuestId?: number;
     newGuestDetails?: {
         email: string;
@@ -37,6 +41,14 @@ export declare class OfflineReservationService {
                 updatedAt: Date;
                 name: string;
                 description: string | null;
+                baseAdults: number;
+                baseChildren: number;
+                maxAdults: number;
+                maxChildren: number;
+                extraAdultCharge: Prisma.Decimal;
+                extraChildCharge: Prisma.Decimal;
+                earlyCheckInFee: Prisma.Decimal;
+                lateCheckOutFee: Prisma.Decimal;
             };
         } & {
             id: number;
@@ -97,6 +109,8 @@ export declare class OfflineReservationService {
         id: number;
         createdAt: Date;
         updatedAt: Date;
+        earlyCheckInFee: Prisma.Decimal;
+        lateCheckOutFee: Prisma.Decimal;
         status: import(".prisma/client").$Enums.BookingStatus;
         roomId: number;
         guestId: number;
@@ -104,10 +118,26 @@ export declare class OfflineReservationService {
         bookingNumber: string;
         checkIn: Date;
         checkOut: Date;
+        idempotencyKey: string | null;
+        upgradedFromRoomId: number | null;
+        ratePlanId: number | null;
+        cancellationPolicyId: number | null;
+        holdToken: string | null;
+        nights: number;
         adults: number;
         children: number;
+        baseRoomTotal: Prisma.Decimal;
+        extraPersonCharge: Prisma.Decimal;
+        earlyCheckInRequested: boolean;
+        lateCheckOutRequested: boolean;
+        serviceChargeAmount: Prisma.Decimal;
+        taxAmount: Prisma.Decimal;
         totalAmount: Prisma.Decimal;
+        pricingBreakdown: Prisma.JsonValue | null;
         couponCode: string | null;
+        cancellationPenalty: Prisma.Decimal;
+        cancelledAt: Date | null;
+        cancellationReason: string | null;
         source: import(".prisma/client").$Enums.BookingSource;
         specialRequests: string | null;
     }>;

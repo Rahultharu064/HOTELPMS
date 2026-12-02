@@ -1,10 +1,15 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.cancelBookingSchema = exports.updateBookingStatusSchema = exports.getBookingsSchema = exports.updateBookingSchema = exports.createBookingSchema = void 0;
+exports.cancelBookingSchema = exports.updateBookingStatusSchema = exports.getBookingsSchema = exports.changeRoomSchema = exports.updateBookingSchema = exports.createBookingSchema = void 0;
 const zod_1 = require("zod");
 const constants_1 = require("../constants");
 exports.createBookingSchema = zod_1.z.object({
     body: zod_1.z.object({
+        idempotencyKey: zod_1.z.string().trim().min(4).max(150).optional(),
+        holdToken: zod_1.z.string().trim().min(4).max(100).optional(),
+        ratePlanId: zod_1.z.number().int().positive().nullable().optional(),
+        earlyCheckInRequested: zod_1.z.boolean().optional(),
+        lateCheckOutRequested: zod_1.z.boolean().optional(),
         guestId: zod_1.z.number().int().positive().optional(),
         guestDetails: zod_1.z.object({
             firstName: zod_1.z.string().min(1, 'First name is required'),
@@ -59,11 +64,25 @@ exports.updateBookingSchema = zod_1.z.object({
     }),
     body: zod_1.z.object({
         roomId: zod_1.z.number().int().positive().optional(),
+        ratePlanId: zod_1.z.number().int().positive().nullable().optional(),
         checkIn: zod_1.z.string().datetime().optional(),
         checkOut: zod_1.z.string().datetime().optional(),
         adults: zod_1.z.number().int().min(1).optional(),
         children: zod_1.z.number().int().min(0).optional(),
+        earlyCheckInRequested: zod_1.z.boolean().optional(),
+        lateCheckOutRequested: zod_1.z.boolean().optional(),
         specialRequests: zod_1.z.string().optional(),
+    }),
+});
+exports.changeRoomSchema = zod_1.z.object({
+    params: zod_1.z.object({
+        id: zod_1.z.string().regex(/^\d+$/).transform(Number),
+    }),
+    body: zod_1.z.object({
+        newRoomId: zod_1.z.number().int().positive(),
+        ratePlanId: zod_1.z.number().int().positive().nullable().optional(),
+        reason: zod_1.z.string().max(500).optional(),
+        waivePriceDelta: zod_1.z.boolean().optional(),
     }),
 });
 exports.getBookingsSchema = zod_1.z.object({

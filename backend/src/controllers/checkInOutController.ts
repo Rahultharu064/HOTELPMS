@@ -10,14 +10,15 @@ export class CheckInOutController {
   
   checkIn = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
-    const { guestData, newRoomId } = req.body;
+    const { guestData, newRoomId, earlyCheckIn, earlyCheckInFee } = req.body;
     const userId = (req as any).user?.id ? `user_${(req as any).user.id}` : 'system';
 
     const booking = await checkInOutService.checkIn(
       Number(id), 
       guestData, 
       userId, 
-      newRoomId ? Number(newRoomId) : undefined
+      newRoomId ? Number(newRoomId) : undefined,
+      { earlyCheckIn: Boolean(earlyCheckIn), earlyCheckInFee: earlyCheckInFee != null ? Number(earlyCheckInFee) : undefined }
     );
 
     // Emit live status updates
@@ -35,10 +36,16 @@ export class CheckInOutController {
 
   checkOut = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
-    const { force, paymentMethod } = req.body;
+    const { force, paymentMethod, lateCheckOut, lateCheckOutFee } = req.body;
     const userId = (req as any).user?.id ? `user_${(req as any).user.id}` : 'system';
 
-    const booking = await checkInOutService.checkOut(Number(id), userId, force, paymentMethod);
+    const booking = await checkInOutService.checkOut(
+      Number(id),
+      userId,
+      force,
+      paymentMethod,
+      { lateCheckOut: Boolean(lateCheckOut), lateCheckOutFee: lateCheckOutFee != null ? Number(lateCheckOutFee) : undefined }
+    );
 
     const io = req.app.get('io');
     if (io) {

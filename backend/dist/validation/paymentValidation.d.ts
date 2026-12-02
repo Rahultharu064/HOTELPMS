@@ -12,17 +12,17 @@ export declare const initiatePaymentSchema: z.ZodObject<{
         method: "cash" | "esewa" | "khalti" | "cod" | "card" | "bank_transfer";
         amount: number;
         bookingId?: number | undefined;
+        idempotencyKey?: string | undefined;
         serviceOrderId?: number | undefined;
         currency?: "NPR" | "USD" | "EUR" | undefined;
-        idempotencyKey?: string | undefined;
         returnUrl?: string | undefined;
     }, {
         method: "cash" | "esewa" | "khalti" | "cod" | "card" | "bank_transfer";
         amount: number;
         bookingId?: number | undefined;
+        idempotencyKey?: string | undefined;
         serviceOrderId?: number | undefined;
         currency?: "NPR" | "USD" | "EUR" | undefined;
-        idempotencyKey?: string | undefined;
         returnUrl?: string | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
@@ -30,9 +30,9 @@ export declare const initiatePaymentSchema: z.ZodObject<{
         method: "cash" | "esewa" | "khalti" | "cod" | "card" | "bank_transfer";
         amount: number;
         bookingId?: number | undefined;
+        idempotencyKey?: string | undefined;
         serviceOrderId?: number | undefined;
         currency?: "NPR" | "USD" | "EUR" | undefined;
-        idempotencyKey?: string | undefined;
         returnUrl?: string | undefined;
     };
 }, {
@@ -40,9 +40,9 @@ export declare const initiatePaymentSchema: z.ZodObject<{
         method: "cash" | "esewa" | "khalti" | "cod" | "card" | "bank_transfer";
         amount: number;
         bookingId?: number | undefined;
+        idempotencyKey?: string | undefined;
         serviceOrderId?: number | undefined;
         currency?: "NPR" | "USD" | "EUR" | undefined;
-        idempotencyKey?: string | undefined;
         returnUrl?: string | undefined;
     };
 }>;

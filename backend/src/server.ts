@@ -15,6 +15,7 @@ import { ensureDevAccounts } from './utils/ensureDevAccounts';
 import { validateEnvironment } from './utils/validateEnv';
 import { journeyService } from './services/journeyService';
 import { campaignService } from './services/campaignService';
+import { inventoryLockService } from './services/inventoryLockService';
 
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -257,12 +258,17 @@ io.on('connection', (socket) => {
 app.set('io', io);
 
 let automationTimer: NodeJS.Timeout | null = null;
+let holdSweepTimer: NodeJS.Timeout | null = null;
 
 // Graceful shutdown
 const gracefulShutdown = async () => {
   if (automationTimer) {
     clearInterval(automationTimer);
     automationTimer = null;
+  }
+  if (holdSweepTimer) {
+    clearInterval(holdSweepTimer);
+    holdSweepTimer = null;
   }
   console.log('Received shutdown signal, closing server...');
   
@@ -336,6 +342,14 @@ const startServer = async (): Promise<void> => {
     };
     automationTimer = setInterval(runCrmSweep, 15 * 60 * 1000);
     automationTimer.unref();
+
+    // Release expired checkout inventory holds every 2 minutes
+    holdSweepTimer = setInterval(() => {
+      inventoryLockService.expireStaleHolds().catch((err) => {
+        console.error('[HoldExpirySweepError]:', err);
+      });
+    }, 2 * 60 * 1000);
+    holdSweepTimer.unref();
   } catch (error) {
     console.error('❌ Server startup failed:');
     console.error(error instanceof Error ? error.message : error);

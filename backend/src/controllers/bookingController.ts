@@ -112,6 +112,30 @@ export class BookingController {
     );
   });
 
+  changeOrUpgradeRoom = asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const userId = (req as any).user?.id;
+    const result = await bookingService.changeOrUpgradeRoom(Number(id), req.body, userId);
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('booking-updated', result.booking);
+      io.emit('stats-updated');
+    }
+
+    res.status(HttpStatus.OK).json(
+      ApiResponse.success('Room changed/upgraded successfully', result)
+    );
+  });
+
+  previewCancellation = asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const result = await bookingService.previewCancellation(Number(id));
+    res.status(HttpStatus.OK).json(
+      ApiResponse.success('Cancellation policy preview computed', result)
+    );
+  });
+
   getBookingStatistics = asyncHandler(async (_req: Request, res: Response) => {
     const stats = await bookingService.getBookingStatistics();
 

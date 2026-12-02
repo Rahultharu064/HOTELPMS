@@ -101,6 +101,7 @@ export declare const checkInSchema: z.ZodObject<{
         }>>;
         newRoomId: z.ZodOptional<z.ZodNumber>;
     }, "strip", z.ZodTypeAny, {
+        newRoomId?: number | undefined;
         guestData?: {
             phone?: string | undefined;
             address?: string | undefined;
@@ -109,8 +110,8 @@ export declare const checkInSchema: z.ZodObject<{
             idProofImage?: string | undefined;
             forceCheckIn?: boolean | undefined;
         } | undefined;
-        newRoomId?: number | undefined;
     }, {
+        newRoomId?: number | undefined;
         guestData?: {
             phone?: string | undefined;
             address?: string | undefined;
@@ -119,13 +120,13 @@ export declare const checkInSchema: z.ZodObject<{
             idProofImage?: string | undefined;
             forceCheckIn?: boolean | undefined;
         } | undefined;
-        newRoomId?: number | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
     params: {
         id: number;
     };
     body: {
+        newRoomId?: number | undefined;
         guestData?: {
             phone?: string | undefined;
             address?: string | undefined;
@@ -134,13 +135,13 @@ export declare const checkInSchema: z.ZodObject<{
             idProofImage?: string | undefined;
             forceCheckIn?: boolean | undefined;
         } | undefined;
-        newRoomId?: number | undefined;
     };
 }, {
     params: {
         id: string;
     };
     body: {
+        newRoomId?: number | undefined;
         guestData?: {
             phone?: string | undefined;
             address?: string | undefined;
@@ -149,7 +150,6 @@ export declare const checkInSchema: z.ZodObject<{
             idProofImage?: string | undefined;
             forceCheckIn?: boolean | undefined;
         } | undefined;
-        newRoomId?: number | undefined;
     };
 }>;
 export declare const checkOutSchema: z.ZodObject<{

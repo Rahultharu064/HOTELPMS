@@ -19,6 +19,7 @@ const ensureDevAccounts_1 = require("./utils/ensureDevAccounts");
 const validateEnv_1 = require("./utils/validateEnv");
 const journeyService_1 = require("./services/journeyService");
 const campaignService_1 = require("./services/campaignService");
+const inventoryLockService_1 = require("./services/inventoryLockService");
 const server = http_1.default.createServer(app_1.default);
 const io = new socket_io_1.Server(server, {
     cors: {
@@ -173,11 +174,16 @@ io.on('connection', (socket) => {
 // Make io accessible to routes
 app_1.default.set('io', io);
 let automationTimer = null;
+let holdSweepTimer = null;
 // Graceful shutdown
 const gracefulShutdown = async () => {
     if (automationTimer) {
         clearInterval(automationTimer);
         automationTimer = null;
+    }
+    if (holdSweepTimer) {
+        clearInterval(holdSweepTimer);
+        holdSweepTimer = null;
     }
     console.log('Received shutdown signal, closing server...');
     // Close all socket connections
@@ -242,6 +248,13 @@ const startServer = async () => {
         };
         automationTimer = setInterval(runCrmSweep, 15 * 60 * 1000);
         automationTimer.unref();
+        // Release expired checkout inventory holds every 2 minutes
+        holdSweepTimer = setInterval(() => {
+            inventoryLockService_1.inventoryLockService.expireStaleHolds().catch((err) => {
+                console.error('[HoldExpirySweepError]:', err);
+            });
+        }, 2 * 60 * 1000);
+        holdSweepTimer.unref();
     }
     catch (error) {
         console.error('❌ Server startup failed:');

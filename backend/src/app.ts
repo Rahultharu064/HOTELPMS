@@ -31,6 +31,7 @@ import couponRoutes from './routes/couponRoute';
 import financialRoutes from './routes/financialRoute';
 import accountingRoutes from './routes/accountingRoute';
 import crmRoutes from './routes/crmRoute';
+import rateRoutes from './routes/rateRoute';
 // import facilityRoutes from './routes/facilityRoute';
 // import facilityRoutes from './routes/facilityRoute';
 
@@ -109,6 +110,7 @@ app.use('/api/coupons', couponRoutes);
 app.use('/api/financials', financialRoutes);
 app.use('/api/accounting', accountingRoutes);
 app.use('/api/crm', crmRoutes);
+app.use('/api/rates', rateRoutes);
 // app.use('/api/facilities', facilityRoutes);
 // app.use('/api/facilities', facilityRoutes);
 

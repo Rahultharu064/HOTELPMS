@@ -10,6 +10,8 @@ import { sendBookingConfirmationEmail, sendGuestWelcomeEmail, sendBookingCancell
 import { sendBookingConfirmationWhatsApp } from './whatsappService';
 import { CouponService } from './couponService';
 import { journeyService } from './journeyService';
+import { pricingService } from './pricingService';
+import { inventoryLockService } from './inventoryLockService';
 
 
 export class BookingService {
@@ -130,6 +132,8 @@ export class BookingService {
             },
           },
         },
+        ratePlan: true,
+        cancellationPolicy: true,
         payments: true,
         workflowLogs: {
           orderBy: { createdAt: 'desc' },
@@ -145,6 +149,11 @@ export class BookingService {
   }
 
   async createBooking(data: {
+    idempotencyKey?: string;
+    holdToken?: string;
+    ratePlanId?: number | null;
+    earlyCheckInRequested?: boolean;
+    lateCheckOutRequested?: boolean;
     guestId?: number;
     guestDetails?: {
       firstName: string;
@@ -171,6 +180,16 @@ export class BookingService {
       transactionId?: string;
     };
   }, userId?: number) {
+    // 1. Idempotency check before doing any writes
+    if (data.idempotencyKey) {
+      const existingIdempotent = await prisma.booking.findUnique({
+        where: { idempotencyKey: data.idempotencyKey },
+      });
+      if (existingIdempotent) {
+        return this.getBookingById(existingIdempotent.id);
+      }
+    }
+
     const checkInDate = new Date(data.checkIn);
     const checkOutDate = new Date(data.checkOut);
 
@@ -184,7 +203,6 @@ export class BookingService {
         if (validation.isValid && validation.buffer) {
           try {
             const ext = (validation.mimeType?.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-            // Encrypt document before saving to disk
             const encryptedBuffer = encryptFile(validation.buffer);
             const fileName = `id_proof_${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}.enc`;
             const uploadDir = path.join(process.cwd(), 'uploads');
@@ -250,139 +268,171 @@ export class BookingService {
       throw new ApiError(HttpStatus.BAD_REQUEST, 'Guest information is required');
     }
 
-    // Check if guest exists (double check)
     const guest = await prisma.guest.findUnique({ where: { id: finalGuestId } });
     if (!guest) {
       throw new ApiError(HttpStatus.NOT_FOUND, 'Guest not found');
     }
 
-    const room = await prisma.room.findUnique({
-      where: { id: data.roomId },
-      include: { roomType: true },
+    // 2. Authoritative server-side pricing, occupancy, rate plan, and stay restriction validation
+    const quote = await pricingService.quoteStay({
+      roomId: data.roomId,
+      checkIn: checkInDate,
+      checkOut: checkOutDate,
+      adults: data.adults ?? 1,
+      children: data.children ?? 0,
+      ratePlanId: data.ratePlanId,
+      earlyCheckInRequested: data.earlyCheckInRequested,
+      lateCheckOutRequested: data.lateCheckOutRequested,
+      couponCode: data.couponCode,
+      includeTaxesAndFees: true,
     });
 
-    if (!room) {
-      throw new ApiError(HttpStatus.NOT_FOUND, 'Room not found');
-    }
-
-    if (['maintenance', 'out_of_service'].includes(room.status)) {
-      throw new ApiError(HttpStatus.BAD_REQUEST, `Room is currently under ${room.status}`);
-    }
-
-    const totalPersons = (data.adults || 1) + (data.children || 0);
-    if (room.capacity < totalPersons) {
-      throw new ApiError(HttpStatus.BAD_REQUEST, 'Room capacity exceeded');
-    }
-
-    // Check availability
-    const conflictingBookings = await prisma.booking.findMany({
-      where: {
-        roomId: data.roomId,
-        status: { not: 'cancelled' },
-        AND: [
-          { checkIn: { lt: checkOutDate } },
-          { checkOut: { gt: checkInDate } },
-        ],
-      },
-    });
-
-    if (conflictingBookings.length > 0) {
-      throw new ApiError(HttpStatus.CONFLICT, 'Room is not available for requested dates');
-    }
-
-    // Calculate total amount
-    const nights = Math.ceil(
-      (checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24)
-    );
-    const totalAmount = Number(room.basePrice) * nights;
-
-    // Apply coupon / promo code if provided
-    let discountAmount = 0;
-    let finalTotalAmount = totalAmount;
-    let appliedCouponCode: string | null = null;
-    let appliedCouponId: number | null = null;
-
-    if (data.couponCode) {
-      const result = await this.couponService.validateCoupon(data.couponCode, totalAmount);
-      discountAmount = result.discountAmount;
-      finalTotalAmount = result.finalAmount;
-      appliedCouponCode = result.coupon.code;
-      appliedCouponId = result.coupon.id;
-    }
-
-    // Generate unique booking number
     const bookingNumber = `BKG-${Math.random().toString(36).substring(2, 8).toUpperCase()}-${Date.now().toString().slice(-4)}`;
 
-    const booking = await prisma.$transaction(async (tx) => {
-      // Create booking
-      const newBooking = await tx.booking.create({
-        data: {
-          bookingNumber,
-          guestId: finalGuestId!,
-          roomId: data.roomId,
-          checkIn: checkInDate,
-          checkOut: checkOutDate,
-          adults: data.adults || 1,
-          children: data.children || 0,
-          totalAmount: finalTotalAmount,
-          couponCode: appliedCouponCode,
-          discountAmount,
-          status: data.status || 'pending',
-          source: data.source || 'direct',
-          specialRequests: data.specialRequests,
-        },
-      });
+    // 3. Transactional creation with InnoDB FOR UPDATE room lock + hold conversion + idempotency
+    let booking;
+    try {
+      booking = await inventoryLockService.withLockRetry(() =>
+        prisma.$transaction(
+          async (tx) => {
+            if (data.idempotencyKey) {
+              const dup = await tx.booking.findUnique({
+                where: { idempotencyKey: data.idempotencyKey },
+              });
+              if (dup) return dup;
+            }
 
-      // Record coupon redemption + bump usage counter
-      if (appliedCouponId) {
-        await tx.couponRedemption.create({
-          data: {
-            couponId: appliedCouponId,
-            bookingId: newBooking.id,
-            guestId: finalGuestId!,
-            amount: discountAmount,
+            // Verify hold if provided
+            let validHoldId: number | null = null;
+            if (data.holdToken) {
+              const hold = await tx.inventoryHold.findUnique({
+                where: { holdToken: data.holdToken },
+              });
+              if (!hold) {
+                throw new ApiError(HttpStatus.BAD_REQUEST, 'Invalid inventory hold token');
+              }
+              if (hold.status === 'converted' && hold.bookingId) {
+                const convertedBooking = await tx.booking.findUnique({ where: { id: hold.bookingId } });
+                if (convertedBooking) return convertedBooking;
+              }
+              if (hold.status !== 'active' || hold.expiresAt <= new Date()) {
+                throw new ApiError(HttpStatus.CONFLICT, 'Your checkout hold has expired. Please refresh availability.');
+              }
+              if (hold.roomId !== data.roomId) {
+                throw new ApiError(HttpStatus.BAD_REQUEST, 'Hold token does not match selected room');
+              }
+              validHoldId = hold.id;
+            }
+
+            // Acquire exclusive FOR UPDATE row lock on the room and verify zero overlaps
+            await inventoryLockService.assertRoomAvailableInTx(tx, {
+              roomId: data.roomId,
+              checkIn: checkInDate,
+              checkOut: checkOutDate,
+              excludeHoldToken: data.holdToken,
+            });
+
+            const newBooking = await tx.booking.create({
+              data: {
+                bookingNumber,
+                idempotencyKey: data.idempotencyKey ?? null,
+                guestId: finalGuestId!,
+                roomId: data.roomId,
+                ratePlanId: quote.ratePlan?.id ?? null,
+                cancellationPolicyId: quote.cancellationPolicy?.id ?? null,
+                holdToken: data.holdToken ?? null,
+                checkIn: checkInDate,
+                checkOut: checkOutDate,
+                nights: quote.nights,
+                adults: quote.occupancy.adults,
+                children: quote.occupancy.children,
+                baseRoomTotal: new Prisma.Decimal(quote.baseRoomTotal),
+                extraPersonCharge: new Prisma.Decimal(quote.extraPersonCharge),
+                earlyCheckInRequested: quote.earlyCheckInRequested,
+                earlyCheckInFee: new Prisma.Decimal(quote.earlyCheckInFee),
+                lateCheckOutRequested: quote.lateCheckOutRequested,
+                lateCheckOutFee: new Prisma.Decimal(quote.lateCheckOutFee),
+                serviceChargeAmount: new Prisma.Decimal(quote.serviceChargeAmount),
+                taxAmount: new Prisma.Decimal(quote.taxAmount),
+                totalAmount: new Prisma.Decimal(quote.grandTotal),
+                pricingBreakdown: quote as unknown as Prisma.InputJsonValue,
+                couponCode: quote.couponCode,
+                discountAmount: new Prisma.Decimal(quote.discountAmount),
+                status: data.status || 'pending',
+                source: data.source || 'direct',
+                specialRequests: data.specialRequests,
+              },
+            });
+
+            if (validHoldId) {
+              await tx.inventoryHold.update({
+                where: { id: validHoldId },
+                data: { status: 'converted', bookingId: newBooking.id },
+              });
+            }
+
+            if (quote.couponId) {
+              await tx.couponRedemption.create({
+                data: {
+                  couponId: quote.couponId,
+                  bookingId: newBooking.id,
+                  guestId: finalGuestId!,
+                  amount: quote.discountAmount,
+                },
+              });
+              await tx.coupon.update({
+                where: { id: quote.couponId },
+                data: { usedCount: { increment: 1 } },
+              });
+            }
+
+            if (data.payment) {
+              const isOnline = ['esewa', 'khalti'].includes(data.payment.method);
+              await tx.payment.create({
+                data: {
+                  bookingId: newBooking.id,
+                  amount: new Prisma.Decimal(data.payment.amount),
+                  method: data.payment.method,
+                  status: isOnline ? 'pending' : 'completed',
+                  transactionId: data.payment.transactionId || randomUUID(),
+                },
+              });
+            }
+
+            await tx.bookingWorkflowLog.create({
+              data: {
+                bookingId: newBooking.id,
+                action: 'booking_created',
+                description: `Booking created (${quote.ratePlan?.name ?? 'Standard'}, ${quote.nights} night(s), total Rs. ${quote.grandTotal})`,
+                performedBy: userId ? `user_${userId}` : 'system',
+              },
+            });
+
+            const today = new Date();
+            if (checkInDate <= today && checkOutDate > today) {
+              await tx.room.update({
+                where: { id: data.roomId },
+                data: { status: 'reserved' },
+              });
+            }
+
+            return newBooking;
           },
+          { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted }
+        )
+      );
+    } catch (err: any) {
+      // Handle concurrent identical idempotencyKey inserts cleanly
+      if (err?.code === 'P2002' && data.idempotencyKey) {
+        const existing = await prisma.booking.findUnique({
+          where: { idempotencyKey: data.idempotencyKey },
         });
-        await tx.coupon.update({
-          where: { id: appliedCouponId },
-          data: { usedCount: { increment: 1 } },
-        });
+        if (existing) {
+          return this.getBookingById(existing.id);
+        }
       }
-
-      // Process payment if provided
-      if (data.payment) {
-        const isOnline = ['esewa', 'khalti'].includes(data.payment.method);
-        await tx.payment.create({
-          data: {
-            bookingId: newBooking.id,
-            amount: data.payment.amount,
-            method: data.payment.method,
-            status: isOnline ? 'pending' : 'completed',
-            transactionId: data.payment.transactionId || randomUUID(),
-          },
-        });
-      }
-
-      // Add workflow log
-      await tx.bookingWorkflowLog.create({
-        data: {
-          bookingId: newBooking.id,
-          action: 'booking_created',
-          description: 'Booking created',
-          performedBy: userId ? `user_${userId}` : 'system',
-        },
-      });
-
-      const today = new Date();
-      if (checkInDate <= today && checkOutDate > today) {
-        await tx.room.update({
-          where: { id: data.roomId },
-          data: { status: 'reserved' },
-        });
-      }
-
-      return newBooking;
-    });
+      throw err;
+    }
 
     const finalBooking = await this.getBookingById(booking.id);
 
@@ -415,10 +465,13 @@ export class BookingService {
 
   async updateBooking(id: number, data: {
     roomId?: number;
+    ratePlanId?: number | null;
     checkIn?: Date | string;
     checkOut?: Date | string;
     adults?: number;
     children?: number;
+    earlyCheckInRequested?: boolean;
+    lateCheckOutRequested?: boolean;
     specialRequests?: string;
   }, userId?: number) {
     const booking = await prisma.booking.findUnique({
@@ -431,70 +484,92 @@ export class BookingService {
     if (!booking) {
       throw new ApiError(HttpStatus.NOT_FOUND, 'Booking not found');
     }
-
-    const targetCheckInDate = data.checkIn ? new Date(data.checkIn) : booking.checkIn;
-    const targetCheckOutDate = data.checkOut ? new Date(data.checkOut) : booking.checkOut;
-
-    // Checking dates/room changes availability
-    if (data.roomId || data.checkIn || data.checkOut) {
-      const targetRoomId = data.roomId || booking.roomId;
-
-      const conflictingBookings = await prisma.booking.findMany({
-        where: {
-          roomId: targetRoomId,
-          id: { not: id },
-          status: { not: 'cancelled' },
-          AND: [
-            { checkIn: { lt: targetCheckOutDate } },
-            { checkOut: { gt: targetCheckInDate } },
-          ],
-        },
-      });
-
-      if (conflictingBookings.length > 0) {
-        throw new ApiError(HttpStatus.CONFLICT, 'Room is not available for requested dates');
-      }
+    if (['cancelled', 'checked_out', 'no_show'].includes(booking.status)) {
+      throw new ApiError(HttpStatus.BAD_REQUEST, `Cannot modify a ${booking.status} booking`);
     }
 
-    await prisma.$transaction(async (tx) => {
-      let totalAmount = booking.totalAmount;
-      if (data.roomId || data.checkIn || data.checkOut) {
-        const targetRoomId = data.roomId || booking.roomId;
+    const targetRoomId = data.roomId ?? booking.roomId;
+    const targetCheckInDate = data.checkIn ? new Date(data.checkIn) : booking.checkIn;
+    const targetCheckOutDate = data.checkOut ? new Date(data.checkOut) : booking.checkOut;
+    const targetAdults = data.adults ?? booking.adults;
+    const targetChildren = data.children ?? booking.children;
+    const targetRatePlanId = data.ratePlanId !== undefined ? data.ratePlanId : booking.ratePlanId;
+    const targetEarlyCheckIn = data.earlyCheckInRequested ?? booking.earlyCheckInRequested;
+    const targetLateCheckOut = data.lateCheckOutRequested ?? booking.lateCheckOutRequested;
 
-        const room = await tx.room.findUnique({
-          where: { id: targetRoomId },
-        });
-
-        const nights = Math.ceil(
-          (targetCheckOutDate.getTime() - targetCheckInDate.getTime()) / (1000 * 60 * 60 * 24)
-        );
-        totalAmount = new Prisma.Decimal(Number(room!.basePrice) * nights);
-      }
-
-      const res = await tx.booking.update({
-        where: { id },
-        data: {
-          roomId: data.roomId,
-          checkIn: targetCheckInDate,
-          checkOut: targetCheckOutDate,
-          adults: data.adults,
-          children: data.children,
-          totalAmount: totalAmount,
-          specialRequests: data.specialRequests,
-        },
-      });
-
-      await tx.bookingWorkflowLog.create({
-        data: {
-          bookingId: id,
-          action: 'booking_updated',
-          description: 'Booking details updated',
-          performedBy: userId ? `user_${userId}` : 'system',
-        },
-      });
-
-      return res;
+    const quote = await pricingService.quoteStay({
+      roomId: targetRoomId,
+      checkIn: targetCheckInDate,
+      checkOut: targetCheckOutDate,
+      adults: targetAdults,
+      children: targetChildren,
+      ratePlanId: targetRatePlanId,
+      earlyCheckInRequested: targetEarlyCheckIn,
+      lateCheckOutRequested: targetLateCheckOut,
+      couponCode: booking.couponCode ?? undefined,
+      includeTaxesAndFees: true,
     });
+
+    await inventoryLockService.withLockRetry(() =>
+      prisma.$transaction(
+        async (tx) => {
+          // Lock both old and new rooms in deterministic order to avoid deadlocks
+          await inventoryLockService.lockRoomsForUpdate(tx, [booking.roomId, targetRoomId]);
+          await inventoryLockService.assertRoomAvailableInTx(tx, {
+            roomId: targetRoomId,
+            checkIn: targetCheckInDate,
+            checkOut: targetCheckOutDate,
+            excludeBookingId: id,
+          });
+
+          const priceDelta = Number((quote.grandTotal - Number(booking.totalAmount)).toFixed(2));
+
+          await tx.booking.update({
+            where: { id },
+            data: {
+              roomId: targetRoomId,
+              upgradedFromRoomId: targetRoomId !== booking.roomId ? booking.roomId : booking.upgradedFromRoomId,
+              ratePlanId: quote.ratePlan?.id ?? null,
+              cancellationPolicyId: quote.cancellationPolicy?.id ?? booking.cancellationPolicyId,
+              checkIn: targetCheckInDate,
+              checkOut: targetCheckOutDate,
+              nights: quote.nights,
+              adults: quote.occupancy.adults,
+              children: quote.occupancy.children,
+              baseRoomTotal: new Prisma.Decimal(quote.baseRoomTotal),
+              extraPersonCharge: new Prisma.Decimal(quote.extraPersonCharge),
+              earlyCheckInRequested: quote.earlyCheckInRequested,
+              earlyCheckInFee: new Prisma.Decimal(quote.earlyCheckInFee),
+              lateCheckOutRequested: quote.lateCheckOutRequested,
+              lateCheckOutFee: new Prisma.Decimal(quote.lateCheckOutFee),
+              serviceChargeAmount: new Prisma.Decimal(quote.serviceChargeAmount),
+              taxAmount: new Prisma.Decimal(quote.taxAmount),
+              discountAmount: new Prisma.Decimal(quote.discountAmount),
+              totalAmount: new Prisma.Decimal(quote.grandTotal),
+              pricingBreakdown: quote as unknown as Prisma.InputJsonValue,
+              specialRequests: data.specialRequests,
+            },
+          });
+
+          if (targetRoomId !== booking.roomId && booking.status === 'checked_in') {
+            await tx.room.update({ where: { id: booking.roomId }, data: { status: 'cleaning' } });
+            await tx.room.update({ where: { id: targetRoomId }, data: { status: 'occupied' } });
+          }
+
+          await tx.bookingWorkflowLog.create({
+            data: {
+              bookingId: id,
+              action: 'booking_updated',
+              description: `Reservation modified (new total Rs. ${quote.grandTotal}, delta ${
+                priceDelta >= 0 ? '+' : ''
+              }Rs. ${priceDelta})`,
+              performedBy: userId ? `user_${userId}` : 'system',
+            },
+          });
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted }
+      )
+    );
 
     const updatedBooking = await this.getBookingById(id);
 
@@ -509,8 +584,112 @@ export class BookingService {
   }
 
   /**
-   * Cancel a booking and refund any completed online payment.
-   * Returns the cancelled booking plus the refunded amount (if any).
+   * Room Upgrade / Room Change with transactional room-pair locking and price delta calculation.
+   */
+  async changeOrUpgradeRoom(
+    id: number,
+    input: {
+      newRoomId: number;
+      ratePlanId?: number | null;
+      reason?: string;
+      waivePriceDelta?: boolean;
+    },
+    userId?: number
+  ) {
+    const booking = await prisma.booking.findUnique({
+      where: { id },
+      include: { room: { include: { roomType: true } } },
+    });
+    if (!booking) {
+      throw new ApiError(HttpStatus.NOT_FOUND, 'Booking not found');
+    }
+    if (['cancelled', 'checked_out', 'no_show'].includes(booking.status)) {
+      throw new ApiError(HttpStatus.BAD_REQUEST, `Cannot change room for a ${booking.status} booking`);
+    }
+    if (input.newRoomId === booking.roomId) {
+      throw new ApiError(HttpStatus.BAD_REQUEST, 'Booking is already assigned to this room');
+    }
+
+    const quote = await pricingService.quoteStay({
+      roomId: input.newRoomId,
+      checkIn: booking.checkIn,
+      checkOut: booking.checkOut,
+      adults: booking.adults,
+      children: booking.children,
+      ratePlanId: input.ratePlanId !== undefined ? input.ratePlanId : booking.ratePlanId,
+      earlyCheckInRequested: booking.earlyCheckInRequested,
+      lateCheckOutRequested: booking.lateCheckOutRequested,
+      couponCode: booking.couponCode ?? undefined,
+      includeTaxesAndFees: true,
+    });
+
+    const previousTotal = Number(booking.totalAmount);
+    const nextTotal = input.waivePriceDelta ? previousTotal : quote.grandTotal;
+    const priceDelta = Number((nextTotal - previousTotal).toFixed(2));
+
+    await inventoryLockService.withLockRetry(() =>
+      prisma.$transaction(
+        async (tx) => {
+          await inventoryLockService.lockRoomsForUpdate(tx, [booking.roomId, input.newRoomId]);
+          await inventoryLockService.assertRoomAvailableInTx(tx, {
+            roomId: input.newRoomId,
+            checkIn: booking.checkIn,
+            checkOut: booking.checkOut,
+            excludeBookingId: id,
+          });
+
+          await tx.booking.update({
+            where: { id },
+            data: {
+              roomId: input.newRoomId,
+              upgradedFromRoomId: booking.roomId,
+              ratePlanId: quote.ratePlan?.id ?? booking.ratePlanId,
+              baseRoomTotal: new Prisma.Decimal(quote.baseRoomTotal),
+              extraPersonCharge: new Prisma.Decimal(quote.extraPersonCharge),
+              serviceChargeAmount: new Prisma.Decimal(quote.serviceChargeAmount),
+              taxAmount: new Prisma.Decimal(quote.taxAmount),
+              totalAmount: new Prisma.Decimal(nextTotal),
+              pricingBreakdown: quote as unknown as Prisma.InputJsonValue,
+            },
+          });
+
+          if (booking.status === 'checked_in') {
+            await tx.room.update({ where: { id: booking.roomId }, data: { status: 'cleaning' } });
+            await tx.room.update({ where: { id: input.newRoomId }, data: { status: 'occupied' } });
+          }
+
+          await tx.bookingWorkflowLog.create({
+            data: {
+              bookingId: id,
+              action: 'room_changed',
+              description: `Room changed from #${booking.room.roomNumber} to #${quote.roomNumber} (${
+                input.waivePriceDelta ? 'complimentary upgrade, delta waived' : `delta Rs. ${priceDelta}`
+              })${input.reason ? ` — ${input.reason}` : ''}`,
+              performedBy: userId ? `user_${userId}` : 'staff',
+            },
+          });
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted }
+      )
+    );
+
+    const updated = await this.getBookingById(id);
+    if (updated.guest?.email) {
+      sendBookingModifiedEmail(updated.guest.email, updated).catch((err) => {
+        console.error('[RoomUpgradeEmailError]:', err);
+      });
+    }
+
+    return { booking: updated, priceDelta, waived: Boolean(input.waivePriceDelta) };
+  }
+
+  async previewCancellation(id: number) {
+    return pricingService.computeCancellationOutcome(id);
+  }
+
+  /**
+   * Cancel a booking using its CancellationPolicy, computing any cancellation penalty
+   * and refunding eligible completed online payments minus the penalty.
    */
   async cancelBooking(id: number, reason?: string, userId?: number) {
     const booking = await prisma.booking.findUnique({
@@ -533,23 +712,46 @@ export class BookingService {
       );
     }
 
-    // Identify refundable completed online payments
+    const outcome = await pricingService.computeCancellationOutcome(id);
     const refundablePayments = booking.payments.filter(
       (p) => p.status === 'completed' && ['esewa', 'khalti'].includes(p.method)
     );
-    const refundAmount = refundablePayments.reduce((sum, p) => sum + Number(p.amount), 0);
+    const onlinePaid = refundablePayments.reduce((sum, p) => sum + Number(p.amount), 0);
+    const refundAmount = Math.max(
+      0,
+      Math.min(onlinePaid, outcome.refundableAmount)
+    );
 
     await prisma.$transaction(async (tx) => {
       await tx.booking.update({
         where: { id },
-        data: { status: 'cancelled' },
+        data: {
+          status: 'cancelled',
+          cancellationPenalty: new Prisma.Decimal(outcome.penaltyAmount),
+          cancelledAt: new Date(),
+          cancellationReason: reason ?? null,
+        },
       });
 
-      // Mark online payments as refunded
-      if (refundablePayments.length > 0) {
-        await tx.payment.updateMany({
-          where: { id: { in: refundablePayments.map((p) => p.id) } },
-          data: { status: 'refunded' },
+      if (refundablePayments.length > 0 && refundAmount > 0) {
+        if (refundAmount >= onlinePaid) {
+          await tx.payment.updateMany({
+            where: { id: { in: refundablePayments.map((p) => p.id) } },
+            data: { status: 'refunded' },
+          });
+        }
+        await tx.refund.create({
+          data: {
+            paymentId: refundablePayments[0].id,
+            bookingId: id,
+            amount: new Prisma.Decimal(refundAmount),
+            reason: reason || `Booking cancelled (${outcome.policy?.name || 'Policy applied'})`,
+            method: refundablePayments[0].method,
+            status: 'completed',
+            reference: `REF-CXL-${id}-${Date.now()}`,
+            processedBy: userId ? `user_${userId}` : 'system',
+            processedAt: new Date(),
+          },
         });
       }
 
@@ -557,17 +759,16 @@ export class BookingService {
         data: {
           bookingId: id,
           action: 'booking_cancelled',
-          description: reason
-            ? `Booking cancelled: ${reason}`
-            : 'Booking cancelled',
+          description: `${reason ? `Booking cancelled: ${reason}` : 'Booking cancelled'} (Penalty: Rs. ${
+            outcome.penaltyAmount
+          }, Refund: Rs. ${refundAmount})`,
           performedBy: userId ? `user_${userId}` : 'guest',
         },
       });
 
-      // Free up the room for housekeeping
       await tx.room.update({
         where: { id: booking.roomId },
-        data: { status: 'cleaning' },
+        data: { status: 'available' },
       });
     });
 
@@ -580,7 +781,12 @@ export class BookingService {
       );
     }
 
-    return { booking: finalBooking, refundAmount };
+    return {
+      booking: finalBooking,
+      refundAmount,
+      penaltyAmount: outcome.penaltyAmount,
+      isFreeCancellation: outcome.isFreeCancellation,
+    };
   }
 
   async updateBookingStatus(id: number, status: BookingStatus, userId?: number) {

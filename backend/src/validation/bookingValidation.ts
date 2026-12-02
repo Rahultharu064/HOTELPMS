@@ -3,6 +3,11 @@ import { BookingStatusEnum } from '../constants';
 
 export const createBookingSchema = z.object({
   body: z.object({
+    idempotencyKey: z.string().trim().min(4).max(150).optional(),
+    holdToken: z.string().trim().min(4).max(100).optional(),
+    ratePlanId: z.number().int().positive().nullable().optional(),
+    earlyCheckInRequested: z.boolean().optional(),
+    lateCheckOutRequested: z.boolean().optional(),
     guestId: z.number().int().positive().optional(),
     guestDetails: z.object({
       firstName: z.string().min(1, 'First name is required'),
@@ -58,11 +63,26 @@ export const updateBookingSchema = z.object({
   }),
   body: z.object({
     roomId: z.number().int().positive().optional(),
+    ratePlanId: z.number().int().positive().nullable().optional(),
     checkIn: z.string().datetime().optional(),
     checkOut: z.string().datetime().optional(),
     adults: z.number().int().min(1).optional(),
     children: z.number().int().min(0).optional(),
+    earlyCheckInRequested: z.boolean().optional(),
+    lateCheckOutRequested: z.boolean().optional(),
     specialRequests: z.string().optional(),
+  }),
+});
+
+export const changeRoomSchema = z.object({
+  params: z.object({
+    id: z.string().regex(/^\d+$/).transform(Number),
+  }),
+  body: z.object({
+    newRoomId: z.number().int().positive(),
+    ratePlanId: z.number().int().positive().nullable().optional(),
+    reason: z.string().max(500).optional(),
+    waivePriceDelta: z.boolean().optional(),
   }),
 });
 

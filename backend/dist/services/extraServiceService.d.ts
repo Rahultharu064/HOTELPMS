@@ -118,10 +118,10 @@ export declare class ExtraServiceService {
         basePrice: Prisma.Decimal;
         bookingId: number;
         discountAmount: Prisma.Decimal;
+        serviceChargeAmount: Prisma.Decimal;
         quantity: number;
         extraServiceId: number;
         unitPrice: Prisma.Decimal;
-        serviceChargeAmount: Prisma.Decimal;
         totalPrice: Prisma.Decimal;
     }>;
     removeExtraServiceFromBooking(id: number): Promise<[{
@@ -130,15 +130,17 @@ export declare class ExtraServiceService {
         basePrice: Prisma.Decimal;
         bookingId: number;
         discountAmount: Prisma.Decimal;
+        serviceChargeAmount: Prisma.Decimal;
         quantity: number;
         extraServiceId: number;
         unitPrice: Prisma.Decimal;
-        serviceChargeAmount: Prisma.Decimal;
         totalPrice: Prisma.Decimal;
     }, {
         id: number;
         createdAt: Date;
         updatedAt: Date;
+        earlyCheckInFee: Prisma.Decimal;
+        lateCheckOutFee: Prisma.Decimal;
         status: import(".prisma/client").$Enums.BookingStatus;
         roomId: number;
         guestId: number;
@@ -146,10 +148,26 @@ export declare class ExtraServiceService {
         bookingNumber: string;
         checkIn: Date;
         checkOut: Date;
+        idempotencyKey: string | null;
+        upgradedFromRoomId: number | null;
+        ratePlanId: number | null;
+        cancellationPolicyId: number | null;
+        holdToken: string | null;
+        nights: number;
         adults: number;
         children: number;
+        baseRoomTotal: Prisma.Decimal;
+        extraPersonCharge: Prisma.Decimal;
+        earlyCheckInRequested: boolean;
+        lateCheckOutRequested: boolean;
+        serviceChargeAmount: Prisma.Decimal;
+        taxAmount: Prisma.Decimal;
         totalAmount: Prisma.Decimal;
+        pricingBreakdown: Prisma.JsonValue | null;
         couponCode: string | null;
+        cancellationPenalty: Prisma.Decimal;
+        cancelledAt: Date | null;
+        cancellationReason: string | null;
         source: import(".prisma/client").$Enums.BookingSource;
         specialRequests: string | null;
     }]>;
@@ -173,10 +191,10 @@ export declare class ExtraServiceService {
         basePrice: Prisma.Decimal;
         bookingId: number;
         discountAmount: Prisma.Decimal;
+        serviceChargeAmount: Prisma.Decimal;
         quantity: number;
         extraServiceId: number;
         unitPrice: Prisma.Decimal;
-        serviceChargeAmount: Prisma.Decimal;
         totalPrice: Prisma.Decimal;
     })[]>;
 }

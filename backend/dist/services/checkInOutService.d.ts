@@ -1,23 +1,45 @@
+import { Prisma } from '@prisma/client';
 export declare class CheckInOutService {
     /**
      * Complete Check-in Logic
      * Includes: Identity updates, Room status transition, Audit logging, Room swap support
      */
-    checkIn(bookingId: number, guestData?: any, performedBy?: string, newRoomId?: number): Promise<{
+    checkIn(bookingId: number, guestData?: any, performedBy?: string, newRoomId?: number, options?: {
+        earlyCheckIn?: boolean;
+        earlyCheckInFee?: number;
+    }): Promise<{
         id: number;
         createdAt: Date;
         updatedAt: Date;
+        earlyCheckInFee: Prisma.Decimal;
+        lateCheckOutFee: Prisma.Decimal;
         status: import(".prisma/client").$Enums.BookingStatus;
         roomId: number;
         guestId: number;
-        discountAmount: import("@prisma/client/runtime/library").Decimal;
+        discountAmount: Prisma.Decimal;
         bookingNumber: string;
         checkIn: Date;
         checkOut: Date;
+        idempotencyKey: string | null;
+        upgradedFromRoomId: number | null;
+        ratePlanId: number | null;
+        cancellationPolicyId: number | null;
+        holdToken: string | null;
+        nights: number;
         adults: number;
         children: number;
-        totalAmount: import("@prisma/client/runtime/library").Decimal;
+        baseRoomTotal: Prisma.Decimal;
+        extraPersonCharge: Prisma.Decimal;
+        earlyCheckInRequested: boolean;
+        lateCheckOutRequested: boolean;
+        serviceChargeAmount: Prisma.Decimal;
+        taxAmount: Prisma.Decimal;
+        totalAmount: Prisma.Decimal;
+        pricingBreakdown: Prisma.JsonValue | null;
         couponCode: string | null;
+        cancellationPenalty: Prisma.Decimal;
+        cancelledAt: Date | null;
+        cancellationReason: string | null;
         source: import(".prisma/client").$Enums.BookingSource;
         specialRequests: string | null;
     }>;
@@ -25,21 +47,42 @@ export declare class CheckInOutService {
      * Complete Check-out Logic
      * Includes: Folio balance verification, pending service orders, room cleaning transition
      */
-    checkOut(bookingId: number, performedBy?: string, force?: boolean, paymentMethod?: string): Promise<{
+    checkOut(bookingId: number, performedBy?: string, force?: boolean, paymentMethod?: string, options?: {
+        lateCheckOut?: boolean;
+        lateCheckOutFee?: number;
+    }): Promise<{
         id: number;
         createdAt: Date;
         updatedAt: Date;
+        earlyCheckInFee: Prisma.Decimal;
+        lateCheckOutFee: Prisma.Decimal;
         status: import(".prisma/client").$Enums.BookingStatus;
         roomId: number;
         guestId: number;
-        discountAmount: import("@prisma/client/runtime/library").Decimal;
+        discountAmount: Prisma.Decimal;
         bookingNumber: string;
         checkIn: Date;
         checkOut: Date;
+        idempotencyKey: string | null;
+        upgradedFromRoomId: number | null;
+        ratePlanId: number | null;
+        cancellationPolicyId: number | null;
+        holdToken: string | null;
+        nights: number;
         adults: number;
         children: number;
-        totalAmount: import("@prisma/client/runtime/library").Decimal;
+        baseRoomTotal: Prisma.Decimal;
+        extraPersonCharge: Prisma.Decimal;
+        earlyCheckInRequested: boolean;
+        lateCheckOutRequested: boolean;
+        serviceChargeAmount: Prisma.Decimal;
+        taxAmount: Prisma.Decimal;
+        totalAmount: Prisma.Decimal;
+        pricingBreakdown: Prisma.JsonValue | null;
         couponCode: string | null;
+        cancellationPenalty: Prisma.Decimal;
+        cancelledAt: Date | null;
+        cancellationReason: string | null;
         source: import(".prisma/client").$Enums.BookingSource;
         specialRequests: string | null;
     }>;
@@ -59,7 +102,7 @@ export declare class CheckInOutService {
                 updatedAt: Date;
                 name: string;
                 description: string | null;
-                price: import("@prisma/client/runtime/library").Decimal;
+                price: Prisma.Decimal;
                 active: boolean;
                 categoryId: number;
                 discountPercentage: number;
@@ -68,14 +111,14 @@ export declare class CheckInOutService {
         } & {
             id: number;
             createdAt: Date;
-            basePrice: import("@prisma/client/runtime/library").Decimal;
+            basePrice: Prisma.Decimal;
             bookingId: number;
-            discountAmount: import("@prisma/client/runtime/library").Decimal;
+            discountAmount: Prisma.Decimal;
+            serviceChargeAmount: Prisma.Decimal;
             quantity: number;
             extraServiceId: number;
-            unitPrice: import("@prisma/client/runtime/library").Decimal;
-            serviceChargeAmount: import("@prisma/client/runtime/library").Decimal;
-            totalPrice: import("@prisma/client/runtime/library").Decimal;
+            unitPrice: Prisma.Decimal;
+            totalPrice: Prisma.Decimal;
         })[];
         extraServicesTotal: number;
         posServiceOrders: ({
@@ -89,12 +132,12 @@ export declare class CheckInOutService {
                     description: string | null;
                     status: import(".prisma/client").$Enums.ServiceStatus;
                     slug: string;
-                    price: import("@prisma/client/runtime/library").Decimal;
+                    price: Prisma.Decimal;
                     categoryId: number;
                 };
             } & {
                 id: number;
-                price: import("@prisma/client/runtime/library").Decimal;
+                price: Prisma.Decimal;
                 notes: string | null;
                 orderId: number;
                 serviceId: number;
@@ -109,7 +152,7 @@ export declare class CheckInOutService {
             guestId: number | null;
             bookingId: number | null;
             priority: import(".prisma/client").$Enums.ServicePriority;
-            totalAmount: import("@prisma/client/runtime/library").Decimal;
+            totalAmount: Prisma.Decimal;
             notes: string | null;
             orderNumber: string;
             requestedBy: string | null;
@@ -128,21 +171,21 @@ export declare class CheckInOutService {
             bookingId: number | null;
             provider: string | null;
             method: import(".prisma/client").$Enums.PaymentMethod;
-            amount: import("@prisma/client/runtime/library").Decimal;
+            amount: Prisma.Decimal;
             createdBy: string | null;
+            idempotencyKey: string | null;
             serviceOrderId: number | null;
-            refundedAmount: import("@prisma/client/runtime/library").Decimal;
+            refundedAmount: Prisma.Decimal;
             currency: string;
             kind: import(".prisma/client").$Enums.PaymentKind;
             transactionId: string | null;
             reference: string | null;
-            idempotencyKey: string | null;
             paidAt: Date | null;
             verifiedAt: Date | null;
             failureReason: string | null;
             retryCount: number;
             notes: string | null;
-            paymentData: import("@prisma/client/runtime/library").JsonValue | null;
+            paymentData: Prisma.JsonValue | null;
         }[];
     }>;
     /**
@@ -153,17 +196,35 @@ export declare class CheckInOutService {
         id: number;
         createdAt: Date;
         updatedAt: Date;
+        earlyCheckInFee: Prisma.Decimal;
+        lateCheckOutFee: Prisma.Decimal;
         status: import(".prisma/client").$Enums.BookingStatus;
         roomId: number;
         guestId: number;
-        discountAmount: import("@prisma/client/runtime/library").Decimal;
+        discountAmount: Prisma.Decimal;
         bookingNumber: string;
         checkIn: Date;
         checkOut: Date;
+        idempotencyKey: string | null;
+        upgradedFromRoomId: number | null;
+        ratePlanId: number | null;
+        cancellationPolicyId: number | null;
+        holdToken: string | null;
+        nights: number;
         adults: number;
         children: number;
-        totalAmount: import("@prisma/client/runtime/library").Decimal;
+        baseRoomTotal: Prisma.Decimal;
+        extraPersonCharge: Prisma.Decimal;
+        earlyCheckInRequested: boolean;
+        lateCheckOutRequested: boolean;
+        serviceChargeAmount: Prisma.Decimal;
+        taxAmount: Prisma.Decimal;
+        totalAmount: Prisma.Decimal;
+        pricingBreakdown: Prisma.JsonValue | null;
         couponCode: string | null;
+        cancellationPenalty: Prisma.Decimal;
+        cancelledAt: Date | null;
+        cancellationReason: string | null;
         source: import(".prisma/client").$Enums.BookingSource;
         specialRequests: string | null;
     }>;

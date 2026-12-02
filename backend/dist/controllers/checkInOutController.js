@@ -9,9 +9,9 @@ const checkInOutService = new checkInOutService_1.CheckInOutService();
 class CheckInOutController {
     checkIn = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
         const { id } = req.params;
-        const { guestData, newRoomId } = req.body;
+        const { guestData, newRoomId, earlyCheckIn, earlyCheckInFee } = req.body;
         const userId = req.user?.id ? `user_${req.user.id}` : 'system';
-        const booking = await checkInOutService.checkIn(Number(id), guestData, userId, newRoomId ? Number(newRoomId) : undefined);
+        const booking = await checkInOutService.checkIn(Number(id), guestData, userId, newRoomId ? Number(newRoomId) : undefined, { earlyCheckIn: Boolean(earlyCheckIn), earlyCheckInFee: earlyCheckInFee != null ? Number(earlyCheckInFee) : undefined });
         // Emit live status updates
         const io = req.app.get('io');
         if (io) {
@@ -23,9 +23,9 @@ class CheckInOutController {
     });
     checkOut = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
         const { id } = req.params;
-        const { force, paymentMethod } = req.body;
+        const { force, paymentMethod, lateCheckOut, lateCheckOutFee } = req.body;
         const userId = req.user?.id ? `user_${req.user.id}` : 'system';
-        const booking = await checkInOutService.checkOut(Number(id), userId, force, paymentMethod);
+        const booking = await checkInOutService.checkOut(Number(id), userId, force, paymentMethod, { lateCheckOut: Boolean(lateCheckOut), lateCheckOutFee: lateCheckOutFee != null ? Number(lateCheckOutFee) : undefined });
         const io = req.app.get('io');
         if (io) {
             io.emit('room-status-updated', { id: booking.roomId, status: 'cleaning' });

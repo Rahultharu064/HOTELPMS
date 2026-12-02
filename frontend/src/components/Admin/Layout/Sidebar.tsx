@@ -18,6 +18,7 @@ import {
   CalendarCheck,
   Ticket,
   HeartHandshake,
+  BadgePercent,
 } from "lucide-react";
 
 const menuItems = [
@@ -28,6 +29,7 @@ const menuItems = [
   { title: "Staff",            url: "/admin/users",          icon: ShieldCheck },
   { title: "Room Types",       url: "/admin/room-types",     icon: Building2 },
   { title: "Rooms",            url: "/admin/rooms",          icon: Warehouse },
+  { title: "Rates & Policies", url: "/admin/rates",          icon: BadgePercent },
   { title: "Extra Services",   url: "/admin/extra-services", icon: Zap },
   { title: "Gallery",          url: "/admin/gallery",        icon: Images },
   { title: "Promo Codes",      url: "/admin/coupons",        icon: Ticket },

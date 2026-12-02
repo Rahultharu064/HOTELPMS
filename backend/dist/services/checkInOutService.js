@@ -5,16 +5,17 @@ const client_1 = require("@prisma/client");
 const ApiError_1 = require("../utils/ApiError");
 const constants_1 = require("../constants");
 const journeyService_1 = require("./journeyService");
+const inventoryLockService_1 = require("./inventoryLockService");
 const prisma = new client_1.PrismaClient();
 class CheckInOutService {
     /**
      * Complete Check-in Logic
      * Includes: Identity updates, Room status transition, Audit logging, Room swap support
      */
-    async checkIn(bookingId, guestData, performedBy = 'system', newRoomId) {
+    async checkIn(bookingId, guestData, performedBy = 'system', newRoomId, options) {
         const booking = await prisma.booking.findUnique({
             where: { id: bookingId },
-            include: { room: true, guest: true }
+            include: { room: { include: { roomType: true } }, guest: true }
         });
         if (!booking)
             throw new ApiError_1.ApiError(constants_1.HttpStatus.NOT_FOUND, 'Booking not found');
@@ -96,8 +97,15 @@ class CheckInOutService {
                     }
                 });
             }
-            // 2. Handle Room Swap if requested
+            // 2. Handle Room Swap if requested (with transactional FOR UPDATE lock)
             if (newRoomId && newRoomId !== booking.roomId) {
+                await inventoryLockService_1.inventoryLockService.lockRoomsForUpdate(tx, [booking.roomId, newRoomId]);
+                await inventoryLockService_1.inventoryLockService.assertRoomAvailableInTx(tx, {
+                    roomId: newRoomId,
+                    checkIn: booking.checkIn,
+                    checkOut: booking.checkOut,
+                    excludeBookingId: bookingId,
+                });
                 // Log swap
                 await tx.bookingWorkflowLog.create({
                     data: {
@@ -108,13 +116,24 @@ class CheckInOutService {
                     }
                 });
             }
+            const applyEarlyFee = options?.earlyCheckIn && !booking.earlyCheckInRequested
+                ? Math.max(0, Number(options.earlyCheckInFee ?? booking.room.roomType?.earlyCheckInFee ?? 0))
+                : 0;
             // 3. Status Transitions
             const updatedBooking = await tx.booking.update({
                 where: { id: bookingId },
                 data: {
                     status: 'checked_in',
                     roomId: targetRoomId,
-                    checkIn: new Date()
+                    upgradedFromRoomId: newRoomId && newRoomId !== booking.roomId ? booking.roomId : booking.upgradedFromRoomId,
+                    checkIn: new Date(),
+                    ...(options?.earlyCheckIn
+                        ? {
+                            earlyCheckInRequested: true,
+                            earlyCheckInFee: new client_1.Prisma.Decimal(Number(booking.earlyCheckInFee) + applyEarlyFee),
+                            totalAmount: new client_1.Prisma.Decimal(Number(booking.totalAmount) + applyEarlyFee),
+                        }
+                        : {}),
                 }
             });
             await tx.room.update({
@@ -141,11 +160,11 @@ class CheckInOutService {
      * Complete Check-out Logic
      * Includes: Folio balance verification, pending service orders, room cleaning transition
      */
-    async checkOut(bookingId, performedBy = 'system', force = false, paymentMethod) {
+    async checkOut(bookingId, performedBy = 'system', force = false, paymentMethod, options) {
         const booking = await prisma.booking.findUnique({
             where: { id: bookingId },
             include: {
-                room: true,
+                room: { include: { roomType: true } },
                 serviceOrders: { where: { status: { not: 'completed' } } }
             }
         });
@@ -153,6 +172,19 @@ class CheckInOutService {
             throw new ApiError_1.ApiError(constants_1.HttpStatus.NOT_FOUND, 'Booking not found');
         if (booking.status !== 'checked_in') {
             throw new ApiError_1.ApiError(constants_1.HttpStatus.BAD_REQUEST, 'Only checked-in guests can be checked-out');
+        }
+        const applyLateFee = options?.lateCheckOut && !booking.lateCheckOutRequested
+            ? Math.max(0, Number(options.lateCheckOutFee ?? booking.room.roomType?.lateCheckOutFee ?? 0))
+            : 0;
+        if (applyLateFee > 0) {
+            await prisma.booking.update({
+                where: { id: bookingId },
+                data: {
+                    lateCheckOutRequested: true,
+                    lateCheckOutFee: new client_1.Prisma.Decimal(Number(booking.lateCheckOutFee) + applyLateFee),
+                    totalAmount: new client_1.Prisma.Decimal(Number(booking.totalAmount) + applyLateFee),
+                },
+            });
         }
         // Folio Verification
         const folio = await this.getFolio(bookingId);

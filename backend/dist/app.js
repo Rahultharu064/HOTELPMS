@@ -35,6 +35,7 @@ const couponRoute_1 = __importDefault(require("./routes/couponRoute"));
 const financialRoute_1 = __importDefault(require("./routes/financialRoute"));
 const accountingRoute_1 = __importDefault(require("./routes/accountingRoute"));
 const crmRoute_1 = __importDefault(require("./routes/crmRoute"));
+const rateRoute_1 = __importDefault(require("./routes/rateRoute"));
 // import facilityRoutes from './routes/facilityRoute';
 // import facilityRoutes from './routes/facilityRoute';
 const app = (0, express_1.default)();
@@ -104,6 +105,7 @@ app.use('/api/coupons', couponRoute_1.default);
 app.use('/api/financials', financialRoute_1.default);
 app.use('/api/accounting', accountingRoute_1.default);
 app.use('/api/crm', crmRoute_1.default);
+app.use('/api/rates', rateRoute_1.default);
 // app.use('/api/facilities', facilityRoutes);
 // app.use('/api/facilities', facilityRoutes);
 // 404 handler

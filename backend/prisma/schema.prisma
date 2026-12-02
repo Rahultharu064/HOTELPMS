@@ -9,15 +9,25 @@ datasource db {
 
 // Room Types
 model RoomType {
-  id          Int      @id @default(autoincrement())
-  name        String   @unique @db.VarChar(100)
-  image       String?  @db.VarChar(500)
-  description String?  @db.Text
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id               Int      @id @default(autoincrement())
+  name             String   @unique @db.VarChar(100)
+  image            String?  @db.VarChar(500)
+  description      String?  @db.Text
+  baseAdults       Int      @default(2)
+  baseChildren     Int      @default(0)
+  maxAdults        Int      @default(4)
+  maxChildren      Int      @default(2)
+  extraAdultCharge Decimal  @default(1000) @db.Decimal(10, 2)
+  extraChildCharge Decimal  @default(500) @db.Decimal(10, 2)
+  earlyCheckInFee  Decimal  @default(1000) @db.Decimal(10, 2)
+  lateCheckOutFee  Decimal  @default(1000) @db.Decimal(10, 2)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
-  rooms   Room[]
-  reviews Review[]
+  rooms         Room[]
+  reviews       Review[]
+  ratePlans     RatePlan[]
+  dateOverrides DateRateOverride[]
 
   @@map("room_types")
 }
@@ -48,6 +58,7 @@ model Room {
   amenities        Amenity[]         @relation("RoomAmenities")
   serviceOrders    ServiceOrder[]
   housekeepingLogs HousekeepingLog[]
+  inventoryHolds   InventoryHold[]
 
   @@index([status])
   @@index([roomTypeId])
@@ -102,38 +113,59 @@ model Video {
 
 // Bookings
 model Booking {
-  id              Int           @id @default(autoincrement())
-  bookingNumber   String        @unique @db.VarChar(50)
-  guestId         Int
-  roomId          Int
-  checkIn         DateTime
-  checkOut        DateTime
-  adults          Int           @default(1)
-  children        Int           @default(0)
-  totalAmount     Decimal       @db.Decimal(10, 2)
-  couponCode      String?       @db.VarChar(50)
-  discountAmount  Decimal       @default(0) @db.Decimal(10, 2)
-  status          BookingStatus @default(pending)
-  source          BookingSource @default(direct)
-  specialRequests String?       @db.Text
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id                    Int           @id @default(autoincrement())
+  bookingNumber         String        @unique @db.VarChar(50)
+  idempotencyKey        String?       @unique @db.VarChar(150)
+  guestId               Int
+  roomId                Int
+  upgradedFromRoomId    Int?
+  ratePlanId            Int?
+  cancellationPolicyId  Int?
+  holdToken             String?       @db.VarChar(100)
+  checkIn               DateTime
+  checkOut              DateTime
+  nights                Int           @default(1)
+  adults                Int           @default(1)
+  children              Int           @default(0)
+  baseRoomTotal         Decimal       @default(0) @db.Decimal(10, 2)
+  extraPersonCharge     Decimal       @default(0) @db.Decimal(10, 2)
+  earlyCheckInRequested Boolean       @default(false)
+  earlyCheckInFee       Decimal       @default(0) @db.Decimal(10, 2)
+  lateCheckOutRequested Boolean       @default(false)
+  lateCheckOutFee       Decimal       @default(0) @db.Decimal(10, 2)
+  serviceChargeAmount   Decimal       @default(0) @db.Decimal(10, 2)
+  taxAmount             Decimal       @default(0) @db.Decimal(10, 2)
+  totalAmount           Decimal       @db.Decimal(10, 2)
+  pricingBreakdown      Json?         @db.Json
+  couponCode            String?       @db.VarChar(50)
+  discountAmount        Decimal       @default(0) @db.Decimal(10, 2)
+  cancellationPenalty   Decimal       @default(0) @db.Decimal(10, 2)
+  cancelledAt           DateTime?
+  cancellationReason    String?       @db.VarChar(500)
+  status                BookingStatus @default(pending)
+  source                BookingSource @default(direct)
+  specialRequests       String?       @db.Text
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
 
-  guest            Guest                 @relation(fields: [guestId], references: [id])
-  room             Room                  @relation(fields: [roomId], references: [id])
-  payments         Payment[]
-  refunds          Refund[]
-  deposits         Deposit[]
-  invoices         Invoice[]
-  transactions     PaymentTransaction[]
-  workflowLogs     BookingWorkflowLog[]
-  serviceOrders    ServiceOrder[]
-  extraServices    BookingExtraService[]
-  review           Review?
-  couponRedemption CouponRedemption?
+  guest              Guest                 @relation(fields: [guestId], references: [id])
+  room               Room                  @relation(fields: [roomId], references: [id])
+  ratePlan           RatePlan?             @relation(fields: [ratePlanId], references: [id], onDelete: SetNull)
+  cancellationPolicy CancellationPolicy?   @relation(fields: [cancellationPolicyId], references: [id], onDelete: SetNull)
+  payments           Payment[]
+  refunds            Refund[]
+  deposits           Deposit[]
+  invoices           Invoice[]
+  transactions       PaymentTransaction[]
+  workflowLogs       BookingWorkflowLog[]
+  serviceOrders      ServiceOrder[]
+  extraServices      BookingExtraService[]
+  review             Review?
+  couponRedemption   CouponRedemption?
 
   @@index([guestId])
   @@index([roomId])
+  @@index([ratePlanId])
   @@index([status])
   @@index([checkIn, checkOut])
   @@map("bookings")
@@ -1285,4 +1317,149 @@ enum ReviewRequestStatus {
   expired
 
   @@map("review_request_status")
+}
+
+// ────────────────────────────────────────────────────────────────
+// Rate Plans, Date Pricing, Policies & Inventory Holds
+// ────────────────────────────────────────────────────────────────
+
+model CancellationPolicy {
+  id              Int         @id @default(autoincrement())
+  name            String      @unique @db.VarChar(120)
+  description     String?     @db.Text
+  isRefundable    Boolean     @default(true)
+  freeCancelHours Int         @default(24)
+  penaltyType     PenaltyType @default(first_night)
+  penaltyValue    Decimal     @default(0) @db.Decimal(10, 2)
+  isDefault       Boolean     @default(false)
+  isActive        Boolean     @default(true)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  ratePlans RatePlan[]
+  bookings  Booking[]
+
+  @@map("cancellation_policies")
+}
+
+model RatePlan {
+  id                   Int                @id @default(autoincrement())
+  code                 String             @unique @db.VarChar(40)
+  name                 String             @db.VarChar(120)
+  description          String?            @db.Text
+  roomTypeId           Int?
+  cancellationPolicyId Int?
+  mealPlan             MealPlan           @default(room_only)
+  priceAdjustmentType  RateAdjustmentType @default(percentage)
+  priceAdjustmentValue Decimal            @default(0) @db.Decimal(10, 2)
+  baseAdults           Int                @default(2)
+  baseChildren         Int                @default(0)
+  extraAdultCharge     Decimal?           @db.Decimal(10, 2)
+  extraChildCharge     Decimal?           @db.Decimal(10, 2)
+  minStayNights        Int                @default(1)
+  maxStayNights        Int?
+  earlyCheckInFee      Decimal?           @db.Decimal(10, 2)
+  lateCheckOutFee      Decimal?           @db.Decimal(10, 2)
+  isPublic             Boolean            @default(true)
+  isDefault            Boolean            @default(false)
+  isActive             Boolean            @default(true)
+  validFrom            DateTime?          @db.Date
+  validTo              DateTime?          @db.Date
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  roomType           RoomType?           @relation(fields: [roomTypeId], references: [id], onDelete: SetNull)
+  cancellationPolicy CancellationPolicy? @relation(fields: [cancellationPolicyId], references: [id], onDelete: SetNull)
+  dateOverrides      DateRateOverride[]
+  bookings           Booking[]
+  inventoryHolds     InventoryHold[]
+
+  @@index([roomTypeId])
+  @@index([isActive])
+  @@map("rate_plans")
+}
+
+model DateRateOverride {
+  id               Int      @id @default(autoincrement())
+  roomTypeId       Int
+  ratePlanId       Int?
+  date             DateTime @db.Date
+  price            Decimal? @db.Decimal(10, 2)
+  extraAdultCharge Decimal? @db.Decimal(10, 2)
+  extraChildCharge Decimal? @db.Decimal(10, 2)
+  minStayNights    Int?
+  maxStayNights    Int?
+  isClosed         Boolean  @default(false)
+  note             String?  @db.VarChar(255)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  roomType RoomType  @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+  ratePlan RatePlan? @relation(fields: [ratePlanId], references: [id], onDelete: Cascade)
+
+  @@index([roomTypeId, date])
+  @@index([ratePlanId, date])
+  @@map("date_rate_overrides")
+}
+
+model InventoryHold {
+  id          Int        @id @default(autoincrement())
+  holdToken   String     @unique @db.VarChar(100)
+  roomId      Int
+  ratePlanId  Int?
+  checkIn     DateTime
+  checkOut    DateTime
+  adults      Int        @default(1)
+  children    Int        @default(0)
+  sessionKey  String?    @db.VarChar(120)
+  guestEmail  String?    @db.VarChar(255)
+  quotedTotal Decimal    @db.Decimal(10, 2)
+  status      HoldStatus @default(active)
+  expiresAt   DateTime
+  bookingId   Int?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  room     Room      @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  ratePlan RatePlan? @relation(fields: [ratePlanId], references: [id], onDelete: SetNull)
+
+  @@index([roomId, status, expiresAt])
+  @@index([checkIn, checkOut])
+  @@index([expiresAt])
+  @@map("inventory_holds")
+}
+
+enum MealPlan {
+  room_only
+  breakfast
+  half_board
+  full_board
+
+  @@map("meal_plan")
+}
+
+enum RateAdjustmentType {
+  percentage
+  fixed_delta
+  fixed_rate
+
+  @@map("rate_adjustment_type")
+}
+
+enum PenaltyType {
+  percentage
+  first_night
+  fixed
+  full
+
+  @@map("penalty_type")
+}
+
+enum HoldStatus {
+  active
+  converted
+  released
+  expired
+
+  @@map("hold_status")
 }

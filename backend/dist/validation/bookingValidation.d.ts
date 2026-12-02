@@ -1,6 +1,11 @@
 import { z } from 'zod';
 export declare const createBookingSchema: z.ZodObject<{
     body: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodObject<{
+        idempotencyKey: z.ZodOptional<z.ZodString>;
+        holdToken: z.ZodOptional<z.ZodString>;
+        ratePlanId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        earlyCheckInRequested: z.ZodOptional<z.ZodBoolean>;
+        lateCheckOutRequested: z.ZodOptional<z.ZodBoolean>;
         guestId: z.ZodOptional<z.ZodNumber>;
         guestDetails: z.ZodOptional<z.ZodObject<{
             firstName: z.ZodString;
@@ -65,6 +70,11 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
+        idempotencyKey?: string | undefined;
+        ratePlanId?: number | null | undefined;
+        holdToken?: string | undefined;
+        earlyCheckInRequested?: boolean | undefined;
+        lateCheckOutRequested?: boolean | undefined;
         couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
@@ -89,8 +99,13 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
+        idempotencyKey?: string | undefined;
+        ratePlanId?: number | null | undefined;
+        holdToken?: string | undefined;
         adults?: number | undefined;
         children?: number | undefined;
+        earlyCheckInRequested?: boolean | undefined;
+        lateCheckOutRequested?: boolean | undefined;
         couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
@@ -117,6 +132,11 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
+        idempotencyKey?: string | undefined;
+        ratePlanId?: number | null | undefined;
+        holdToken?: string | undefined;
+        earlyCheckInRequested?: boolean | undefined;
+        lateCheckOutRequested?: boolean | undefined;
         couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
@@ -141,8 +161,13 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
+        idempotencyKey?: string | undefined;
+        ratePlanId?: number | null | undefined;
+        holdToken?: string | undefined;
         adults?: number | undefined;
         children?: number | undefined;
+        earlyCheckInRequested?: boolean | undefined;
+        lateCheckOutRequested?: boolean | undefined;
         couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
@@ -169,6 +194,11 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
+        idempotencyKey?: string | undefined;
+        ratePlanId?: number | null | undefined;
+        holdToken?: string | undefined;
+        earlyCheckInRequested?: boolean | undefined;
+        lateCheckOutRequested?: boolean | undefined;
         couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
@@ -193,8 +223,13 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
+        idempotencyKey?: string | undefined;
+        ratePlanId?: number | null | undefined;
+        holdToken?: string | undefined;
         adults?: number | undefined;
         children?: number | undefined;
+        earlyCheckInRequested?: boolean | undefined;
+        lateCheckOutRequested?: boolean | undefined;
         couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
@@ -221,6 +256,11 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
+        idempotencyKey?: string | undefined;
+        ratePlanId?: number | null | undefined;
+        holdToken?: string | undefined;
+        earlyCheckInRequested?: boolean | undefined;
+        lateCheckOutRequested?: boolean | undefined;
         couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
@@ -245,8 +285,13 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
+        idempotencyKey?: string | undefined;
+        ratePlanId?: number | null | undefined;
+        holdToken?: string | undefined;
         adults?: number | undefined;
         children?: number | undefined;
+        earlyCheckInRequested?: boolean | undefined;
+        lateCheckOutRequested?: boolean | undefined;
         couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
@@ -275,6 +320,11 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
+        idempotencyKey?: string | undefined;
+        ratePlanId?: number | null | undefined;
+        holdToken?: string | undefined;
+        earlyCheckInRequested?: boolean | undefined;
+        lateCheckOutRequested?: boolean | undefined;
         couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
@@ -301,8 +351,13 @@ export declare const createBookingSchema: z.ZodObject<{
         } | undefined;
         status?: string | undefined;
         guestId?: number | undefined;
+        idempotencyKey?: string | undefined;
+        ratePlanId?: number | null | undefined;
+        holdToken?: string | undefined;
         adults?: number | undefined;
         children?: number | undefined;
+        earlyCheckInRequested?: boolean | undefined;
+        lateCheckOutRequested?: boolean | undefined;
         couponCode?: string | undefined;
         source?: "direct" | "ota" | "walk_in" | "corporate" | undefined;
         specialRequests?: string | undefined;
@@ -328,24 +383,33 @@ export declare const updateBookingSchema: z.ZodObject<{
     }>;
     body: z.ZodObject<{
         roomId: z.ZodOptional<z.ZodNumber>;
+        ratePlanId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
         checkIn: z.ZodOptional<z.ZodString>;
         checkOut: z.ZodOptional<z.ZodString>;
         adults: z.ZodOptional<z.ZodNumber>;
         children: z.ZodOptional<z.ZodNumber>;
+        earlyCheckInRequested: z.ZodOptional<z.ZodBoolean>;
+        lateCheckOutRequested: z.ZodOptional<z.ZodBoolean>;
         specialRequests: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         roomId?: number | undefined;
         checkIn?: string | undefined;
         checkOut?: string | undefined;
+        ratePlanId?: number | null | undefined;
         adults?: number | undefined;
         children?: number | undefined;
+        earlyCheckInRequested?: boolean | undefined;
+        lateCheckOutRequested?: boolean | undefined;
         specialRequests?: string | undefined;
     }, {
         roomId?: number | undefined;
         checkIn?: string | undefined;
         checkOut?: string | undefined;
+        ratePlanId?: number | null | undefined;
         adults?: number | undefined;
         children?: number | undefined;
+        earlyCheckInRequested?: boolean | undefined;
+        lateCheckOutRequested?: boolean | undefined;
         specialRequests?: string | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
@@ -356,8 +420,11 @@ export declare const updateBookingSchema: z.ZodObject<{
         roomId?: number | undefined;
         checkIn?: string | undefined;
         checkOut?: string | undefined;
+        ratePlanId?: number | null | undefined;
         adults?: number | undefined;
         children?: number | undefined;
+        earlyCheckInRequested?: boolean | undefined;
+        lateCheckOutRequested?: boolean | undefined;
         specialRequests?: string | undefined;
     };
 }, {
@@ -368,9 +435,57 @@ export declare const updateBookingSchema: z.ZodObject<{
         roomId?: number | undefined;
         checkIn?: string | undefined;
         checkOut?: string | undefined;
+        ratePlanId?: number | null | undefined;
         adults?: number | undefined;
         children?: number | undefined;
+        earlyCheckInRequested?: boolean | undefined;
+        lateCheckOutRequested?: boolean | undefined;
         specialRequests?: string | undefined;
+    };
+}>;
+export declare const changeRoomSchema: z.ZodObject<{
+    params: z.ZodObject<{
+        id: z.ZodEffects<z.ZodString, number, string>;
+    }, "strip", z.ZodTypeAny, {
+        id: number;
+    }, {
+        id: string;
+    }>;
+    body: z.ZodObject<{
+        newRoomId: z.ZodNumber;
+        ratePlanId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        reason: z.ZodOptional<z.ZodString>;
+        waivePriceDelta: z.ZodOptional<z.ZodBoolean>;
+    }, "strip", z.ZodTypeAny, {
+        newRoomId: number;
+        ratePlanId?: number | null | undefined;
+        reason?: string | undefined;
+        waivePriceDelta?: boolean | undefined;
+    }, {
+        newRoomId: number;
+        ratePlanId?: number | null | undefined;
+        reason?: string | undefined;
+        waivePriceDelta?: boolean | undefined;
+    }>;
+}, "strip", z.ZodTypeAny, {
+    params: {
+        id: number;
+    };
+    body: {
+        newRoomId: number;
+        ratePlanId?: number | null | undefined;
+        reason?: string | undefined;
+        waivePriceDelta?: boolean | undefined;
+    };
+}, {
+    params: {
+        id: string;
+    };
+    body: {
+        newRoomId: number;
+        ratePlanId?: number | null | undefined;
+        reason?: string | undefined;
+        waivePriceDelta?: boolean | undefined;
     };
 }>;
 export declare const getBookingsSchema: z.ZodObject<{

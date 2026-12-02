@@ -72,6 +72,22 @@ class BookingController {
         }
         res.status(constants_1.HttpStatus.OK).json(ApiResponse_1.ApiResponse.success('Booking cancelled successfully', result));
     });
+    changeOrUpgradeRoom = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
+        const { id } = req.params;
+        const userId = req.user?.id;
+        const result = await bookingService.changeOrUpgradeRoom(Number(id), req.body, userId);
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('booking-updated', result.booking);
+            io.emit('stats-updated');
+        }
+        res.status(constants_1.HttpStatus.OK).json(ApiResponse_1.ApiResponse.success('Room changed/upgraded successfully', result));
+    });
+    previewCancellation = (0, asyncHandler_1.asyncHandler)(async (req, res) => {
+        const { id } = req.params;
+        const result = await bookingService.previewCancellation(Number(id));
+        res.status(constants_1.HttpStatus.OK).json(ApiResponse_1.ApiResponse.success('Cancellation policy preview computed', result));
+    });
     getBookingStatistics = (0, asyncHandler_1.asyncHandler)(async (_req, res) => {
         const stats = await bookingService.getBookingStatistics();
         res.status(constants_1.HttpStatus.OK).json(ApiResponse_1.ApiResponse.success('Booking statistics retrieved successfully', stats));

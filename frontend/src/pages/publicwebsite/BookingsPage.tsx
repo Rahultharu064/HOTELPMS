@@ -2,13 +2,15 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "../../components/ui/Button";
-import { Check, Download, Calendar, Users, CreditCard, ShieldCheck, Mail, Phone, Globe, MessageSquare, Info, Upload, Loader2, Ticket, Tag, X } from "lucide-react";
+import { Check, Download, Calendar, Users, CreditCard, ShieldCheck, Mail, Phone, Globe, MessageSquare, Info, Upload, Loader2, Ticket, Tag, X, Clock, AlertCircle, Sparkles } from "lucide-react";
 import { BookingPageSkeleton } from "../../components/ui/skeletons/PageSkeletons";
 import { roomService } from "../../services/roomService";
 import { bookingService } from "../../services/bookingService";
 import { paymentService } from "../../services/paymentService";
 import { couponService } from "../../services/couponService";
+import { rateService } from "../../services/rateService";
 import type { CouponValidationResult } from "../../services/couponService";
+import type { RatePlan, StayQuote } from "../../services/rateService";
 import type { Room } from "../../services/roomService";
 import { toast } from "react-hot-toast";
 import { useCurrency } from "../../context/CurrencyContext";
@@ -40,6 +42,23 @@ export const BookingsPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [bookingResult, setBookingResult] = useState<any>(null);
 
+  // Rate plans, server quote, inventory hold & idempotency
+  const [ratePlans, setRatePlans] = useState<RatePlan[]>([]);
+  const [selectedRatePlanId, setSelectedRatePlanId] = useState<number | null>(null);
+  const [earlyCheckInRequested, setEarlyCheckInRequested] = useState(false);
+  const [lateCheckOutRequested, setLateCheckOutRequested] = useState(false);
+  const [serverQuote, setServerQuote] = useState<StayQuote | null>(null);
+  const [quoteError, setQuoteError] = useState<string>('');
+  const [quoteLoading, setQuoteLoading] = useState(false);
+  const [holdToken, setHoldToken] = useState<string | null>(null);
+  const [holdExpiresAt, setHoldExpiresAt] = useState<number | null>(null);
+  const [holdSecondsLeft, setHoldSecondsLeft] = useState<number>(0);
+  const [idempotencyKey, setIdempotencyKey] = useState<string>(() =>
+    typeof crypto !== 'undefined' && crypto.randomUUID
+      ? `bk-${crypto.randomUUID()}`
+      : `bk-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+  );
+
   // Form State
   const [formData, setFormData] = useState({
     firstName: '',
@@ -58,23 +77,52 @@ export const BookingsPage: React.FC = () => {
     paymentMethod: 'esewa' as 'esewa' | 'khalti' | 'cash'
   });
 
-  // Calculate nights and prices
+  // Fallback local calculation while server quote loads, overridden by authoritative serverQuote
   const calculation = useMemo(() => {
-    if (!selectedRoom || !formData.checkIn || !formData.checkOut) return { nights: 1, roomTotal: 0, tax: 0, serviceFee: 0, grandTotal: 0 };
-    
+    if (serverQuote) {
+      return {
+        nights: serverQuote.nights,
+        roomTotal: serverQuote.baseRoomTotal,
+        extraPersonCharge: serverQuote.extraPersonCharge,
+        earlyCheckInFee: serverQuote.earlyCheckInFee,
+        lateCheckOutFee: serverQuote.lateCheckOutFee,
+        tax: serverQuote.taxAmount,
+        serviceFee: serverQuote.serviceChargeAmount,
+        grandTotal: serverQuote.preDiscountTotal,
+      };
+    }
+    if (!selectedRoom || !formData.checkIn || !formData.checkOut) {
+      return {
+        nights: 1,
+        roomTotal: 0,
+        extraPersonCharge: 0,
+        earlyCheckInFee: 0,
+        lateCheckOutFee: 0,
+        tax: 0,
+        serviceFee: 0,
+        grandTotal: 0,
+      };
+    }
     const start = new Date(formData.checkIn);
     const end = new Date(formData.checkOut);
     const diff = end.getTime() - start.getTime();
     const nights = Math.max(1, Math.ceil(diff / (1000 * 60 * 60 * 24)));
-    
     const basePrice = Number(selectedRoom.basePrice);
     const roomTotal = basePrice * nights;
     const serviceFee = Math.round(roomTotal * 0.1);
     const tax = Math.round(roomTotal * 0.13);
     const grandTotal = roomTotal + serviceFee + tax;
-    
-    return { nights, roomTotal, tax, serviceFee, grandTotal };
-  }, [selectedRoom, formData.checkIn, formData.checkOut]);
+    return {
+      nights,
+      roomTotal,
+      extraPersonCharge: 0,
+      earlyCheckInFee: 0,
+      lateCheckOutFee: 0,
+      tax,
+      serviceFee,
+      grandTotal,
+    };
+  }, [serverQuote, selectedRoom, formData.checkIn, formData.checkOut]);
 
   // Promo code state
   const [couponInput, setCouponInput] = useState('');
@@ -82,15 +130,105 @@ export const BookingsPage: React.FC = () => {
   const [couponLoading, setCouponLoading] = useState(false);
   const [couponError, setCouponError] = useState('');
 
-  const discount = appliedCoupon?.discountAmount || 0;
-  const finalTotal = Math.max(0, calculation.grandTotal - discount);
+  const discount = serverQuote ? serverQuote.discountAmount : (appliedCoupon?.discountAmount || 0);
+  const finalTotal = serverQuote ? serverQuote.grandTotal : Math.max(0, calculation.grandTotal - discount);
 
   // A stale discount must never carry over to different stay details.
   useEffect(() => {
     setAppliedCoupon(null);
     setCouponInput('');
     setCouponError('');
-  }, [selectedRoom?.id, formData.checkIn, formData.checkOut]);
+  }, [selectedRoom?.id, formData.checkIn, formData.checkOut, selectedRatePlanId]);
+
+  // Load public rate plans for the selected room type
+  useEffect(() => {
+    if (!selectedRoom?.roomTypeId) return;
+    rateService
+      .listPublicRatePlans(selectedRoom.roomTypeId)
+      .then((res) => {
+        if (res.success && Array.isArray(res.data)) {
+          setRatePlans(res.data);
+          const def = res.data.find((p) => p.isDefault) || res.data[0];
+          if (def && !selectedRatePlanId) {
+            setSelectedRatePlanId(def.id);
+          }
+        }
+      })
+      .catch(() => {});
+  }, [selectedRoom?.roomTypeId]);
+
+  // Authoritative server-side quote whenever stay parameters change
+  useEffect(() => {
+    if (!selectedRoom || !formData.checkIn || !formData.checkOut) {
+      setServerQuote(null);
+      setQuoteError('');
+      return;
+    }
+    const start = new Date(formData.checkIn);
+    const end = new Date(formData.checkOut);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) {
+      setServerQuote(null);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setQuoteLoading(true);
+      setQuoteError('');
+      try {
+        const res = await rateService.quoteStay({
+          roomId: selectedRoom.id,
+          checkIn: start.toISOString(),
+          checkOut: end.toISOString(),
+          adults: Number(formData.adults),
+          children: Number(formData.children),
+          ratePlanId: selectedRatePlanId,
+          earlyCheckInRequested,
+          lateCheckOutRequested,
+          couponCode: appliedCoupon?.code,
+          includeTaxesAndFees: true,
+        });
+        if (res.success) {
+          setServerQuote(res.data);
+        }
+      } catch (err: any) {
+        setServerQuote(null);
+        setQuoteError(err?.response?.data?.message || 'Selected dates or occupancy are not eligible');
+      } finally {
+        setQuoteLoading(false);
+      }
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [
+    selectedRoom?.id,
+    formData.checkIn,
+    formData.checkOut,
+    formData.adults,
+    formData.children,
+    selectedRatePlanId,
+    earlyCheckInRequested,
+    lateCheckOutRequested,
+    appliedCoupon?.code,
+  ]);
+
+  // Live countdown for temporary checkout inventory hold
+  useEffect(() => {
+    if (!holdExpiresAt) {
+      setHoldSecondsLeft(0);
+      return;
+    }
+    const tick = () => {
+      const diff = Math.max(0, Math.floor((holdExpiresAt - Date.now()) / 1000));
+      setHoldSecondsLeft(diff);
+      if (diff === 0 && holdToken) {
+        setHoldToken(null);
+        setHoldExpiresAt(null);
+      }
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [holdExpiresAt, holdToken]);
 
   const handleApplyCoupon = async () => {
     const code = couponInput.trim();
@@ -208,18 +346,64 @@ export const BookingsPage: React.FC = () => {
         toast.error("Check-out must be after check-in");
         return false;
       }
+      if (quoteError) {
+        toast.error(quoteError);
+        return false;
+      }
     }
     return true;
   };
 
-  const handleNext = () => {
-    if (validateStep()) {
-      setStep(s => Math.min(s + 1, 3));
-      window.scrollTo(0, 0);
+  const handleNext = async () => {
+    if (!validateStep()) return;
+
+    // Step 1 -> Step 2 (Payment): lock room with a temporary 10-minute checkout inventory hold
+    if (step === 1 && selectedRoom) {
+      try {
+        setIsSubmitting(true);
+        const holdRes = await rateService.createHold({
+          roomId: selectedRoom.id,
+          ratePlanId: selectedRatePlanId,
+          checkIn: new Date(formData.checkIn).toISOString(),
+          checkOut: new Date(formData.checkOut).toISOString(),
+          adults: Number(formData.adults),
+          children: Number(formData.children),
+          guestEmail: formData.email,
+          existingHoldToken: holdToken || undefined,
+          ttlMinutes: 10,
+        });
+        if (holdRes.success) {
+          setHoldToken(holdRes.data.hold.holdToken);
+          setHoldExpiresAt(new Date(holdRes.data.hold.expiresAt).getTime());
+          setServerQuote(holdRes.data.quote);
+          // Fresh idempotency key for this checkout hold
+          setIdempotencyKey(
+            typeof crypto !== 'undefined' && crypto.randomUUID
+              ? `bk-${crypto.randomUUID()}`
+              : `bk-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+          );
+          toast.success("Room reserved for 10 minutes while you complete payment");
+        }
+      } catch (err: any) {
+        toast.error(err?.response?.data?.message || "Room is no longer available for these dates");
+        return;
+      } finally {
+        setIsSubmitting(false);
+      }
     }
+
+    setStep(s => Math.min(s + 1, 3));
+    window.scrollTo(0, 0);
   };
 
-  const handlePrev = () => setStep(s => Math.max(s - 1, 0));
+  const handlePrev = () => {
+    if (step === 2 && holdToken) {
+      rateService.releaseHold(holdToken).catch(() => {});
+      setHoldToken(null);
+      setHoldExpiresAt(null);
+    }
+    setStep(s => Math.max(s - 1, 0));
+  };
 
   const handleConfirmBooking = async () => {
     if (!selectedRoom) return;
@@ -227,6 +411,11 @@ export const BookingsPage: React.FC = () => {
     try {
       setIsSubmitting(true);
       const payload = {
+        idempotencyKey,
+        holdToken: holdToken || undefined,
+        ratePlanId: selectedRatePlanId,
+        earlyCheckInRequested,
+        lateCheckOutRequested,
         guestDetails: {
           firstName: formData.firstName,
           lastName: formData.lastName,
@@ -503,6 +692,79 @@ export const BookingsPage: React.FC = () => {
                         </select>
                       </div>
                     </div>
+
+                    {/* Rate Plans */}
+                    {ratePlans.length > 0 && (
+                      <div className="space-y-3">
+                        <label className="text-[11px] font-black text-neutral-text-secondary uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
+                          <Sparkles size={12} /> Select Rate Plan
+                        </label>
+                        <div className="grid sm:grid-cols-3 gap-4">
+                          {ratePlans.map((plan) => {
+                            const selected = selectedRatePlanId === plan.id;
+                            return (
+                              <button
+                                key={plan.id}
+                                type="button"
+                                onClick={() => setSelectedRatePlanId(plan.id)}
+                                className={`p-4 rounded-2xl border-2 text-left transition-all ${
+                                  selected
+                                    ? 'border-primary-green bg-primary-green/5 shadow-sm'
+                                    : 'border-neutral-border/50 hover:border-primary-green/30'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-xs font-black text-primary-dark">{plan.name}</span>
+                                  {selected && <Check size={14} className="text-primary-green" strokeWidth={3} />}
+                                </div>
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-primary-gold mt-1">
+                                  {plan.mealPlan.replace('_', ' ')}
+                                </p>
+                                <p className="text-[11px] text-neutral-text-secondary mt-1.5 line-clamp-2">
+                                  {plan.cancellationPolicy?.name || 'Flexible'}
+                                </p>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Early Check-in & Late Check-out */}
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <label className="flex items-center justify-between p-4 rounded-2xl bg-neutral-light cursor-pointer">
+                        <div>
+                          <p className="text-xs font-black text-primary-dark">Early Check-in</p>
+                          <p className="text-[11px] text-neutral-text-secondary">Subject to availability</p>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={earlyCheckInRequested}
+                          onChange={(e) => setEarlyCheckInRequested(e.target.checked)}
+                          className="h-4 w-4 accent-primary-green"
+                        />
+                      </label>
+                      <label className="flex items-center justify-between p-4 rounded-2xl bg-neutral-light cursor-pointer">
+                        <div>
+                          <p className="text-xs font-black text-primary-dark">Late Check-out</p>
+                          <p className="text-[11px] text-neutral-text-secondary">Extend departure time</p>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={lateCheckOutRequested}
+                          onChange={(e) => setLateCheckOutRequested(e.target.checked)}
+                          className="h-4 w-4 accent-primary-green"
+                        />
+                      </label>
+                    </div>
+
+                    {quoteError && (
+                      <div className="flex items-center gap-3 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+                        <AlertCircle size={16} className="shrink-0" />
+                        <span>{quoteError}</span>
+                      </div>
+                    )}
+
                     <div className="space-y-2">
                       <label className="text-[11px] font-black text-neutral-text-secondary uppercase tracking-[0.2em] ml-1 flex items-center gap-2"><MessageSquare size={12} /> Special Requests</label>
                       <textarea name="specialRequests" value={formData.specialRequests} onChange={handleInputChange} className="w-full h-32 px-6 py-4 rounded-2xl border-none text-sm font-medium bg-neutral-light focus:bg-white focus:ring-2 focus:ring-primary-green transition-all outline-none resize-none" placeholder="E.g. Anniversary setup, Late check-in, Airport pickup request..." title="Special Requests" />
@@ -512,12 +774,21 @@ export const BookingsPage: React.FC = () => {
 
                 {step === 2 && (
                   <div className="space-y-8">
-                    <div className="flex items-center gap-4 mb-2">
-                       <div className="h-12 w-12 rounded-2xl bg-primary-green/10 flex items-center justify-center text-primary-green"><CreditCard size={24} /></div>
-                       <div>
+                    <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
+                      <div className="flex items-center gap-4">
+                        <div className="h-12 w-12 rounded-2xl bg-primary-green/10 flex items-center justify-center text-primary-green"><CreditCard size={24} /></div>
+                        <div>
                           <h2 className="text-3xl font-black text-primary-dark tracking-tight">Payment</h2>
                           <p className="text-xs font-bold text-neutral-text-secondary uppercase tracking-widest mt-1">Choose how you'll pay</p>
-                       </div>
+                        </div>
+                      </div>
+                      {holdToken && holdSecondsLeft > 0 && (
+                        <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-black">
+                          <Clock size={14} />
+                          Room held for {String(Math.floor(holdSecondsLeft / 60)).padStart(2, '0')}:
+                          {String(holdSecondsLeft % 60).padStart(2, '0')}
+                        </div>
+                      )}
                     </div>
                     
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -704,13 +975,35 @@ export const BookingsPage: React.FC = () => {
 
                   <div className="space-y-5">
                     <div className="flex justify-between items-center text-sm">
-                       <span className="text-neutral-text-secondary font-bold">Price per Night</span>
-                       <span className="font-black text-primary-dark">{format(selectedRoom?.basePrice || 0)}</span>
+                       <span className="text-neutral-text-secondary font-bold">
+                         Room ({calculation.nights} {calculation.nights === 1 ? 'Night' : 'Nights'})
+                         {quoteLoading && <Loader2 className="inline ml-1.5 h-3 w-3 animate-spin" />}
+                       </span>
+                       <span className="font-black text-primary-dark">{format(calculation.roomTotal)}</span>
                     </div>
-                    <div className="flex justify-between items-center text-sm">
-                       <span className="text-neutral-text-secondary font-bold">Duration ({calculation.nights} {calculation.nights === 1 ? 'Night' : 'Nights'})</span>
-                       <span className="font-black text-primary-dark">× {calculation.nights}</span>
-                    </div>
+                    {calculation.extraPersonCharge > 0 && (
+                      <div className="flex justify-between items-center text-sm">
+                        <span className="text-neutral-text-secondary font-bold">Extra Guests</span>
+                        <span className="font-black text-primary-dark">{format(calculation.extraPersonCharge)}</span>
+                      </div>
+                    )}
+                    {calculation.earlyCheckInFee > 0 && (
+                      <div className="flex justify-between items-center text-sm">
+                        <span className="text-neutral-text-secondary font-bold">Early Check-in</span>
+                        <span className="font-black text-primary-dark">{format(calculation.earlyCheckInFee)}</span>
+                      </div>
+                    )}
+                    {calculation.lateCheckOutFee > 0 && (
+                      <div className="flex justify-between items-center text-sm">
+                        <span className="text-neutral-text-secondary font-bold">Late Check-out</span>
+                        <span className="font-black text-primary-dark">{format(calculation.lateCheckOutFee)}</span>
+                      </div>
+                    )}
+                    {serverQuote?.cancellationPolicy && (
+                      <div className="rounded-xl bg-neutral-light px-3 py-2 text-[11px] font-bold text-neutral-text-secondary">
+                        Policy: <span className="text-primary-dark">{serverQuote.cancellationPolicy.name}</span>
+                      </div>
+                    )}
                     
                     <div className="pt-5 mt-2 space-y-4 border-t border-neutral-border border-dashed">
                       <div className="flex justify-between items-center text-[13px]">

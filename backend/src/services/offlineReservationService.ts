@@ -5,8 +5,14 @@ import { HttpStatus } from '../constants';
 import fs from 'fs';
 import path from 'path';
 import { encryptFile, validateBase64Image } from '../utils/security';
+import { pricingService } from './pricingService';
+import { inventoryLockService } from './inventoryLockService';
 
 interface OfflineReservationData {
+  idempotencyKey?: string;
+  ratePlanId?: number | null;
+  earlyCheckInRequested?: boolean;
+  lateCheckOutRequested?: boolean;
   existingGuestId?: number;
   newGuestDetails?: {
     email: string;
@@ -114,49 +120,77 @@ export class OfflineReservationService {
     const checkInDate = new Date(data.checkIn);
     const checkOutDate = new Date(data.checkOut);
 
-    // 3. Check room availability
-    const conflictingBookings = await prisma.booking.findMany({
-      where: {
-        roomId: data.roomId,
-        status: { not: 'cancelled' },
-        AND: [
-          { checkIn: { lt: checkOutDate } },
-          { checkOut: { gt: checkInDate } },
-        ],
-      },
-    });
-
-    if (conflictingBookings.length > 0) {
-      throw new ApiError(HttpStatus.CONFLICT, 'Room is not available for requested dates');
+    if (data.idempotencyKey) {
+      const existing = await prisma.booking.findUnique({
+        where: { idempotencyKey: data.idempotencyKey },
+        include: { guest: true, room: { include: { roomType: true } } },
+      });
+      if (existing) return existing;
     }
 
-    // 4. Calculate amount
-    const nights = Math.ceil(
-      (checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24)
-    );
-    const totalAmount = new Prisma.Decimal(Number(room.basePrice) * nights);
+    // 3. Authoritative server-side pricing, occupancy & restriction validation
+    const quote = await pricingService.quoteStay({
+      roomId: data.roomId,
+      checkIn: checkInDate,
+      checkOut: checkOutDate,
+      adults: data.adults || 1,
+      children: data.children || 0,
+      ratePlanId: data.ratePlanId,
+      earlyCheckInRequested: data.earlyCheckInRequested,
+      lateCheckOutRequested: data.lateCheckOutRequested,
+      includeTaxesAndFees: true,
+    });
 
-    // 5. Generate booking number
+    const totalAmount = new Prisma.Decimal(quote.grandTotal);
     const bookingNumber = `WALK-${Math.random().toString(36).substring(2, 8).toUpperCase()}-${Date.now().toString().slice(-4)}`;
 
-    // 6. Transactional creation
-    return await prisma.$transaction(async (tx) => {
-      const booking = await tx.booking.create({
-        data: {
-          bookingNumber,
-          guestId,
-          roomId: data.roomId,
-          checkIn: checkInDate,
-          checkOut: checkOutDate,
-          adults: data.adults || 1,
-          children: data.children || 0,
-          totalAmount,
-          status: data.status || 'confirmed',
-          source: 'walk_in',
-          specialRequests: data.specialRequests,
-        },
-        include: { guest: true, room: { include: { roomType: true } } }
-      });
+    // 4. Transactional creation with InnoDB FOR UPDATE row lock
+    return await inventoryLockService.withLockRetry(() =>
+      prisma.$transaction(
+        async (tx) => {
+          if (data.idempotencyKey) {
+            const dup = await tx.booking.findUnique({
+              where: { idempotencyKey: data.idempotencyKey },
+              include: { guest: true, room: { include: { roomType: true } } },
+            });
+            if (dup) return dup;
+          }
+
+          await inventoryLockService.assertRoomAvailableInTx(tx, {
+            roomId: data.roomId,
+            checkIn: checkInDate,
+            checkOut: checkOutDate,
+          });
+
+          const booking = await tx.booking.create({
+            data: {
+              bookingNumber,
+              idempotencyKey: data.idempotencyKey ?? null,
+              guestId,
+              roomId: data.roomId,
+              ratePlanId: quote.ratePlan?.id ?? null,
+              cancellationPolicyId: quote.cancellationPolicy?.id ?? null,
+              checkIn: checkInDate,
+              checkOut: checkOutDate,
+              nights: quote.nights,
+              adults: quote.occupancy.adults,
+              children: quote.occupancy.children,
+              baseRoomTotal: new Prisma.Decimal(quote.baseRoomTotal),
+              extraPersonCharge: new Prisma.Decimal(quote.extraPersonCharge),
+              earlyCheckInRequested: quote.earlyCheckInRequested,
+              earlyCheckInFee: new Prisma.Decimal(quote.earlyCheckInFee),
+              lateCheckOutRequested: quote.lateCheckOutRequested,
+              lateCheckOutFee: new Prisma.Decimal(quote.lateCheckOutFee),
+              serviceChargeAmount: new Prisma.Decimal(quote.serviceChargeAmount),
+              taxAmount: new Prisma.Decimal(quote.taxAmount),
+              totalAmount,
+              pricingBreakdown: quote as unknown as Prisma.InputJsonValue,
+              status: data.status || 'confirmed',
+              source: 'walk_in',
+              specialRequests: data.specialRequests,
+            },
+            include: { guest: true, room: { include: { roomType: true } } }
+          });
 
       // Update Guest's total bookings and spent
       await tx.guest.update({
@@ -204,6 +238,9 @@ export class OfflineReservationService {
        }
 
        return booking;
-    });
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted }
+      )
+    );
   }
 }

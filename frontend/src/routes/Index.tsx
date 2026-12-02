@@ -60,6 +60,7 @@ import GalleryVenuesPage from '../pages/Admin/GalleryVenuesPage';
 import CouponsPage from '../pages/Admin/CouponsPage';
 import FinancialsPage from '../pages/Admin/Financials/FinancialsPage';
 import GuestCrmPage from '../pages/Admin/CRM/GuestCrmPage';
+import RatesPage from '../pages/Admin/Rates/RatesPage';
 import GuestReviewPage from '../pages/publicwebsite/GuestReviewPage';
 import AdminUsersPage from '../pages/Admin/UsersPage';
 import RoomEditPage from '../pages/Admin/RoomEditPage';
@@ -348,6 +349,10 @@ const routes: RouteObject[] = [
       {
         path: 'financials',
         element: <FinancialsPage />,
+      },
+      {
+        path: 'rates',
+        element: <RatesPage />,
       },
       {
         path: 'reports',

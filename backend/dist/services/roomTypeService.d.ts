@@ -24,6 +24,14 @@ export declare class RoomTypeService {
             updatedAt: Date;
             name: string;
             description: string | null;
+            baseAdults: number;
+            baseChildren: number;
+            maxAdults: number;
+            maxChildren: number;
+            extraAdultCharge: Prisma.Decimal;
+            extraChildCharge: Prisma.Decimal;
+            earlyCheckInFee: Prisma.Decimal;
+            lateCheckOutFee: Prisma.Decimal;
         }[];
         pagination: {
             page: number;
@@ -72,6 +80,14 @@ export declare class RoomTypeService {
         updatedAt: Date;
         name: string;
         description: string | null;
+        baseAdults: number;
+        baseChildren: number;
+        maxAdults: number;
+        maxChildren: number;
+        extraAdultCharge: Prisma.Decimal;
+        extraChildCharge: Prisma.Decimal;
+        earlyCheckInFee: Prisma.Decimal;
+        lateCheckOutFee: Prisma.Decimal;
     }>;
     createRoomType(data: {
         name: string;
@@ -84,6 +100,14 @@ export declare class RoomTypeService {
         updatedAt: Date;
         name: string;
         description: string | null;
+        baseAdults: number;
+        baseChildren: number;
+        maxAdults: number;
+        maxChildren: number;
+        extraAdultCharge: Prisma.Decimal;
+        extraChildCharge: Prisma.Decimal;
+        earlyCheckInFee: Prisma.Decimal;
+        lateCheckOutFee: Prisma.Decimal;
     }>;
     updateRoomType(id: number, data: {
         name?: string;
@@ -125,6 +149,14 @@ export declare class RoomTypeService {
         updatedAt: Date;
         name: string;
         description: string | null;
+        baseAdults: number;
+        baseChildren: number;
+        maxAdults: number;
+        maxChildren: number;
+        extraAdultCharge: Prisma.Decimal;
+        extraChildCharge: Prisma.Decimal;
+        earlyCheckInFee: Prisma.Decimal;
+        lateCheckOutFee: Prisma.Decimal;
     }>;
     deleteRoomType(id: number): Promise<{
         message: string;

@@ -1,7 +1,8 @@
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { ApiError } from '../utils/ApiError';
 import { HttpStatus } from '../constants';
 import { journeyService } from './journeyService';
+import { inventoryLockService } from './inventoryLockService';
 
 const prisma = new PrismaClient();
 
@@ -10,10 +11,16 @@ export class CheckInOutService {
    * Complete Check-in Logic
    * Includes: Identity updates, Room status transition, Audit logging, Room swap support
    */
-  async checkIn(bookingId: number, guestData?: any, performedBy: string = 'system', newRoomId?: number) {
+  async checkIn(
+    bookingId: number,
+    guestData?: any,
+    performedBy: string = 'system',
+    newRoomId?: number,
+    options?: { earlyCheckIn?: boolean; earlyCheckInFee?: number }
+  ) {
     const booking = await prisma.booking.findUnique({
       where: { id: bookingId },
-      include: { room: true, guest: true }
+      include: { room: { include: { roomType: true } }, guest: true }
     });
 
     if (!booking) throw new ApiError(HttpStatus.NOT_FOUND, 'Booking not found');
@@ -106,8 +113,15 @@ export class CheckInOutService {
         });
       }
 
-      // 2. Handle Room Swap if requested
+      // 2. Handle Room Swap if requested (with transactional FOR UPDATE lock)
       if (newRoomId && newRoomId !== booking.roomId) {
+          await inventoryLockService.lockRoomsForUpdate(tx, [booking.roomId, newRoomId]);
+          await inventoryLockService.assertRoomAvailableInTx(tx, {
+              roomId: newRoomId,
+              checkIn: booking.checkIn,
+              checkOut: booking.checkOut,
+              excludeBookingId: bookingId,
+          });
           // Log swap
           await tx.bookingWorkflowLog.create({
               data: {
@@ -119,13 +133,36 @@ export class CheckInOutService {
           });
       }
 
+      const applyEarlyFee =
+        options?.earlyCheckIn && !booking.earlyCheckInRequested
+          ? Math.max(
+              0,
+              Number(
+                options.earlyCheckInFee ?? booking.room.roomType?.earlyCheckInFee ?? 0
+              )
+            )
+          : 0;
+
       // 3. Status Transitions
       const updatedBooking = await tx.booking.update({
         where: { id: bookingId },
         data: {
           status: 'checked_in',
           roomId: targetRoomId,
-          checkIn: new Date()
+          upgradedFromRoomId:
+            newRoomId && newRoomId !== booking.roomId ? booking.roomId : booking.upgradedFromRoomId,
+          checkIn: new Date(),
+          ...(options?.earlyCheckIn
+            ? {
+                earlyCheckInRequested: true,
+                earlyCheckInFee: new Prisma.Decimal(
+                  Number(booking.earlyCheckInFee) + applyEarlyFee
+                ),
+                totalAmount: new Prisma.Decimal(
+                  Number(booking.totalAmount) + applyEarlyFee
+                ),
+              }
+            : {}),
         }
       });
 
@@ -158,11 +195,17 @@ export class CheckInOutService {
    * Complete Check-out Logic
    * Includes: Folio balance verification, pending service orders, room cleaning transition
    */
-  async checkOut(bookingId: number, performedBy: string = 'system', force: boolean = false, paymentMethod?: string) {
+  async checkOut(
+    bookingId: number,
+    performedBy: string = 'system',
+    force: boolean = false,
+    paymentMethod?: string,
+    options?: { lateCheckOut?: boolean; lateCheckOutFee?: number }
+  ) {
     const booking = await prisma.booking.findUnique({
       where: { id: bookingId },
       include: { 
-        room: true,
+        room: { include: { roomType: true } },
         serviceOrders: { where: { status: { not: 'completed' } } }
       }
     });
@@ -170,6 +213,25 @@ export class CheckInOutService {
     if (!booking) throw new ApiError(HttpStatus.NOT_FOUND, 'Booking not found');
     if (booking.status !== 'checked_in') {
       throw new ApiError(HttpStatus.BAD_REQUEST, 'Only checked-in guests can be checked-out');
+    }
+
+    const applyLateFee =
+      options?.lateCheckOut && !booking.lateCheckOutRequested
+        ? Math.max(
+            0,
+            Number(options.lateCheckOutFee ?? booking.room.roomType?.lateCheckOutFee ?? 0)
+          )
+        : 0;
+
+    if (applyLateFee > 0) {
+      await prisma.booking.update({
+        where: { id: bookingId },
+        data: {
+          lateCheckOutRequested: true,
+          lateCheckOutFee: new Prisma.Decimal(Number(booking.lateCheckOutFee) + applyLateFee),
+          totalAmount: new Prisma.Decimal(Number(booking.totalAmount) + applyLateFee),
+        },
+      });
     }
 
     // Folio Verification
